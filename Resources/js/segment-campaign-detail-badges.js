@@ -63,7 +63,7 @@
         list.SEGMENT_FLAGS.forEach(function (f) {
             if (marker.flags.indexOf(f.key) === -1) { return; }
             var count = f.key === 'rebuild' ? marker.rebuild : marker.slow;
-            badges.push({icon: f.icon, text: f.holder ? cfg[f.word].replace('%count%', count) : cfg[f.word], modifier: f.modifier, wide: !!f.holder});
+            badges.push({icon: f.icon, text: f.holder ? cfg[f.word].replace('%count%', count) : cfg[f.word], modifier: f.modifier});
         });
         // only the details page has it: the segment has the Distinct setting on (orange)
         if (marker.flags.indexOf('distinct') !== -1) { badges.push({icon: 'ri-number-1', text: cfg.distinct, modifier: 'distinct'}); }

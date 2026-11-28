@@ -104,7 +104,7 @@
                 var sentence = holder.getAttribute('data-original-title') || '', count = /\d+(?:[.,]\d+)?/.exec(sentence);
                 text = count ? text.replace('%count%', String(Math.round(parseFloat(count[0].replace(',', '.'))))) : sentence; // core prints 72.0219 hours
             }
-            box.appendChild(extraBadge(doc, {icon: f.icon, text: text || '', modifier: f.modifier, wide: !!f.holder}));
+            box.appendChild(extraBadge(doc, {icon: f.icon, text: text || '', modifier: f.modifier}));
             holder.parentNode.removeChild(holder);
         }
     }
