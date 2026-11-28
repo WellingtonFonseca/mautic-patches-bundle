@@ -3,6 +3,7 @@
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
 ## 2026-11-28 · v0.7.1
+<!-- v0.9.0 -->
 - Os selos (badges) das listas, do canvas da campanha e dos detalhes agora seguem um único sistema de cores por nome (verde, vermelho, laranja, azul, roxo, verde-azulado, cinza), mantendo as cores de hoje; o selo de teste tem cor própria (roxo) e as animações dos selos foram unificadas (a animação respeita a opção de reduzir movimento)
 <!-- v0.8.0 -->
 <!-- v0.8.1 -->
