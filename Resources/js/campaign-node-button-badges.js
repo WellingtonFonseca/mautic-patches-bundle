@@ -63,11 +63,12 @@
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-1:not(.hide) #CampaignPasteContainer:not(.hide)){width:333px!important}'
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-2:not(.hide) #CampaignPasteContainer:not(.hide)){width:500px!important}'
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-3:not(.hide) #CampaignPasteContainer:not(.hide)){width:667px!important}'
-        // the badge itself is the badge system (mp-badge badge-icon badge-md, Assets/css/badges.css); only what core's `.btn` would win is repeated here
-        + BADGE + '{display:inline-flex;box-sizing:border-box;width:auto;height:29px;margin:0;padding:0;gap:0;justify-content:flex-start;overflow:hidden;line-height:normal;white-space:nowrap}'
-        + BADGE + ':hover{transform:none;text-decoration:none}'
-        + BADGE + '>i{order:0;font-size:17px}'
-        + BADGE + ' .badge-text{display:inline;width:auto;max-width:none;position:static;white-space:nowrap}';
+        + BADGE + '{display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box;flex:0 0 auto;width:29px;height:29px;min-width:0;margin:0;padding:0;gap:0;overflow:hidden;border-radius:14.5px;'
+        + 'font-size:14px;font-weight:600;line-height:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:width var(--badge-motion,200ms) ease,box-shadow var(--badge-motion,200ms) ease}'
+        + BADGE + ':hover{box-shadow:rgba(0,0,0,.2) 0 1px 4px 0;transform:none;text-decoration:none}'
+        + BADGE + '>i{order:0;flex:0 0 29px;width:29px;height:29px;font-size:17px;display:flex;align-items:center;justify-content:center;pointer-events:none}'
+        + BADGE + '__text{padding:0 12px 0 0;opacity:0;pointer-events:none;transition:opacity calc(var(--badge-motion,200ms)*.75) ease calc(var(--badge-motion,200ms)*.25)}'
+        + BADGE + ':hover .patches-node-badge__text{opacity:1}';
 
     // `#CampaignCanvas` has a transform (the zoom), and a transformed box is the reference of its `position:fixed` children: the panel goes to
     // `#campaign-builder`, outside the canvas (core finds it by id, so nothing else changes)
@@ -89,6 +90,9 @@
         card.insertBefore(heading, card.firstChild);
     }
 
+    function openBadge() { this.style.width = (29 + this.querySelector('.patches-node-badge__text').scrollWidth + 4) + 'px'; }
+    function closeBadge() { this.style.width = ''; }
+
     // Decorates every node button inside `scope` that is not decorated yet. Returns how many it decorated.
     function decorate(scope, labels, doc) {
         var links = scope.querySelectorAll('.campaign-event-buttons > a.btn, #CampaignEventPanelLists h4 > .btn');
@@ -106,10 +110,13 @@
             }
             if (!kind) { continue; }
             var span = doc.createElement('span');
-            span.className = 'badge-text';
+            span.className = 'patches-node-badge__text';
             span.textContent = labels[kind] || (link.getAttribute('aria-label') || '').trim();
-            link.classList.add('mp-badge', 'badge-icon', 'badge-md', 'patches-node-badge');
+            link.classList.add('patches-node-badge');
             link.appendChild(span);
+            // core's `.btn span` rules make the intrinsic width of the link just the icon, so the opening is an explicit width, measured when the mouse comes in
+            link.addEventListener('mouseenter', openBadge);
+            link.addEventListener('mouseleave', closeBadge);
             done++;
         }
 

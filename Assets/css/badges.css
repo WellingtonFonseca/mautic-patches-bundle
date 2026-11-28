@@ -110,6 +110,11 @@
 .mp-badge.badge-icon:hover .badge-text,
 .mp-badge.badge-icon.badge-open .badge-text { opacity: 1; }
 
+/* animation true/false: an icon badge is animated by default (the opening above). `badge-anim-off` = false: it opens and closes at once, no transition.
+   A badge with its own animation (the node buttons of the campaign builder, moved by `width` in campaign-node-button-badges.js) is not an mp-badge: it keeps its file. */
+.mp-badge.badge-anim-off,
+.mp-badge.badge-anim-off .badge-text { transition: none; }
+
 /* motion: pulse = opacity (also runs with reduced motion on purpose: it only fades, it says "working"); ping = a ring */
 @keyframes badge-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes badge-ping {
