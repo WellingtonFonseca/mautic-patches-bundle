@@ -64,10 +64,10 @@
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-2:not(.hide) #CampaignPasteContainer:not(.hide)){width:500px!important}'
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-3:not(.hide) #CampaignPasteContainer:not(.hide)){width:667px!important}'
         + BADGE + '{display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box;flex:0 0 auto;width:29px;height:29px;min-width:0;margin:0;padding:0;gap:0;overflow:hidden;border-radius:14.5px;'
-        + 'font-size:14px;font-weight:600;line-height:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:width var(--badge-motion,200ms) ease,box-shadow var(--badge-motion,200ms) ease}'
+        + 'font-size:14px;font-weight:600;line-height:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:width var(--badge-motion,50ms) ease,box-shadow var(--badge-motion,50ms) ease}'
         + BADGE + ':hover{box-shadow:rgba(0,0,0,.2) 0 1px 4px 0;transform:none;text-decoration:none}'
         + BADGE + '>i{order:0;flex:0 0 29px;width:29px;height:29px;font-size:17px;display:flex;align-items:center;justify-content:center;pointer-events:none}'
-        + BADGE + '__text{padding:0 12px 0 0;opacity:0;pointer-events:none;transition:opacity calc(var(--badge-motion,200ms)*.75) ease calc(var(--badge-motion,200ms)*.25)}'
+        + BADGE + '__text{padding:0 12px 0 0;opacity:0;pointer-events:none;transition:opacity calc(var(--badge-motion,50ms)*.75) ease calc(var(--badge-motion,50ms)*.25)}'
         + BADGE + ':hover .patches-node-badge__text{opacity:1}';
 
     // `#CampaignCanvas` has a transform (the zoom), and a transformed box is the reference of its `position:fixed` children: the panel goes to
