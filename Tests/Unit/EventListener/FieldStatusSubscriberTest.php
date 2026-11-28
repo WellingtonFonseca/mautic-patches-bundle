@@ -71,9 +71,9 @@ class FieldStatusSubscriberTest extends TestCase
         $this->assertStringContainsString('[data-field-status-action="activate"]:hover{background-color:var(--support-success)', $css);
     }
 
-    public function testALockedFieldBadgeIsGrayAndTheFieldTableCellsDoNotWrap(): void
+    public function testTheFieldTableCellsDoNotWrapAndNoBadgeColorIsInTheStyle(): void
     {
-        $this->assertStringContainsString('.patches-badge--locked{background-color:#9e9e9e}', AbstractListStatusSubscriber::ICON_BADGE_STYLE);
+        $this->assertStringNotContainsString('patches-badge', AbstractListStatusSubscriber::ICON_BADGE_STYLE, 'the colors are the badge system\'s (a locked field is badge-gray)');
         $this->assertStringContainsString('#leadFieldTable td{white-space:nowrap}', AbstractListStatusSubscriber::ICON_BADGE_STYLE);
     }
 

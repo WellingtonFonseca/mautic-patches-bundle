@@ -66,9 +66,8 @@ class SegmentUpdateLockSubscriberTest extends TestCase
         $this->assertStringContainsString('mQuery(".segment-last-built")', $js);
         $this->assertStringContainsString('if(!locked[id]||$line.data("mauticPatchesUpdating")){return;}', $js);
         $this->assertStringContainsString('$line.data("updating-text")', $js);
-        $this->assertStringContainsString('<svg viewBox="0 0 24 24"', $js, 'an inline SVG, symmetric around its center');
+        $this->assertStringContainsString('<svg class="ri-spin" viewBox="0 0 24 24"', $js, 'an inline SVG, symmetric around its center');
         $this->assertStringContainsString('M3.05469 13H5.07065', $js, 'the loader-3-line shape');
-        $this->assertStringContainsString('animation:ri-spin', $js, "core's own keyframes");
     }
 
     public function testTheUpdatingTextIsBoldInTheThemesLinkColorAndPulses(): void
@@ -79,15 +78,14 @@ class SegmentUpdateLockSubscriberTest extends TestCase
 
         // segment: the spinner and the text go inside the row's contact count badge (soft warning); the old spot only holds a "."
         $this->assertStringContainsString('$line.closest("tr").find("a.col-count")', $all);
-        $this->assertStringContainsString('.addClass("patches-badge patches-badge--soft patches-badge--warning patches-badge--updating").empty().append($spinner)', $all);
-        $this->assertStringContainsString('removeClass("label label-gray label-blue patches-badge--info patches-badge--neutral")', $all);
+        $this->assertStringContainsString('.addClass("mp-badge badge-soft badge-orange badge-updating").empty().append($spinner)', $all);
+        $this->assertStringContainsString('removeClass("label label-gray label-blue badge-blue badge-gray")', $all);
         $this->assertStringContainsString('$line.empty().append(mQuery("<small></small>").text("."));', $all);
         $this->assertStringNotContainsString('<small class=\\"mautic-patches-updating\\">', $all, 'the segment line no longer carries the spinner');
         $this->assertStringContainsString('<span class=\\"mautic-patches-updating-text\\">', $all);
-        $this->assertStringContainsString('.patches-badge--updating>.mautic-patches-updating-text{display:inline;animation:none;line-height:inherit}', $all);
+        $this->assertStringContainsString('.badge-updating>.mautic-patches-updating-text{display:inline;animation:none;line-height:inherit}', $all);
         $this->assertStringContainsString('.mautic-patches-updating{color:var(--link-primary);font-weight:600}', $all);
-        $this->assertStringContainsString('@keyframes mauticPatchesPulse', $all);
-        $this->assertStringContainsString('.mautic-patches-updating-text{display:inline-block;animation:mauticPatchesPulse 1.2s ease-in-out infinite}', $all);
+        $this->assertStringContainsString('.mautic-patches-updating-text{display:inline-block;animation:badge-pulse 1.2s ease-in-out infinite}', $all);
     }
 
     public function testThePulseIsNotSwitchedOffByTheReducedMotionSetting(): void

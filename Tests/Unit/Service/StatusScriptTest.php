@@ -69,7 +69,11 @@ class StatusScriptTest extends TestCase
 
     public function testNoCompanionScriptByDefault(): void
     {
-        $this->assertSame(1, substr_count($this->html(), '<script src='));
+        $html = $this->html();
+
+        // the badge map and the list script; no third one
+        $this->assertSame(2, substr_count($html, '<script src='));
+        $this->assertLessThan(strpos($html, 'Resources/js/list-status-toggle.js'), strpos($html, 'Assets/js/badge-color.js'), 'the script reads the badge map, so it loads first');
     }
 
     public function testTheVersionOfTheFileIsItsModificationTime(): void

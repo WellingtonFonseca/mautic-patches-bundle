@@ -48,13 +48,14 @@ test('the unlink control is an icon badge with the translated label, not a Boots
     const {button} = setup('Desconectar');
     assert.ok(button, 'a button is made for the line');
     assert.match(button.className, /(^|\s)mautic-patches-trash(\s|$)/);
+    for (const c of ['mp-badge', 'badge-red', 'badge-icon', 'badge-md']) { assert.ok(button.className.split(' ').includes(c), c); }
     assert.doesNotMatch(button.className, /\bbtn\b/);
     assert.strictEqual(button.title, 'Desconectar');
     assert.strictEqual(button.attrs['aria-label'], 'Desconectar');
     const [icon, text] = button.children;
     assert.strictEqual(icon.className, 'ri-subtract-line');
     assert.strictEqual(icon.attrs['aria-hidden'], 'true');
-    assert.strictEqual(text.className, 'mautic-patches-trash__text');
+    assert.strictEqual(text.className, 'badge-text');
     assert.strictEqual(text.textContent, 'Desconectar');
 });
 
@@ -62,14 +63,12 @@ test('the label follows the language of the config', () => {
     assert.strictEqual(setup('Disconnect').button.children[1].textContent, 'Disconnect');
 });
 
-test('the badge starts hidden, and the label opens only on hover', () => {
+test('the badge starts hidden; its look is the badge system\'s, not a copy in this script', () => {
     const {button, styles} = setup('Desconectar');
     assert.strictEqual(button.style.cssText.includes('display:none'), true);
     const css = styles.join('');
-    assert.match(css, /\.mautic-patches-trash\{[^}]*max-width:29px/);
-    assert.match(css, /\.mautic-patches-trash:hover\{[^}]*max-width:160px/);
-    assert.match(css, /\.mautic-patches-trash__text\{[^}]*opacity:0/);
-    assert.match(css, /\.mautic-patches-trash:hover \.mautic-patches-trash__text\{opacity:1\}/);
+    assert.doesNotMatch(css, /max-width:29px|mautic-patches-trash__text|background-color:#e53935/);
+    assert.match(css, /\.mautic-patches-connect-dot svg text\{display:none!important\}/);
 });
 
 test('clicking the badge unlinks that line', () => {

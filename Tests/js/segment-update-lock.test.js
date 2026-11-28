@@ -305,12 +305,12 @@ test('the clicked segment\'s line becomes the spinner and "Atualizando..."; the 
     const [line7, line8] = env.page.lines;
 
     const small = line7.badge;
-    assert.ok(small.classes.has('patches-badge--warning') && small.classes.has('patches-badge--soft') && !small.classes.has('label'));
+    assert.ok(small.classes.has('badge-orange') && small.classes.has('badge-soft') && !small.classes.has('label'));
     assert.deepStrictEqual(line7.children[0].children, ['.'], 'the old spot only holds a dot');
-    assert.strictEqual(line8.badge.classes.has('patches-badge--warning'), false);
+    assert.strictEqual(line8.badge.classes.has('badge-orange'), false);
     assert.strictEqual(small.children[0].tag, 'svg');
     // the spinner is an inline SVG
-    assert.ok(small.children[0].html.includes('animation:ri-spin'));
+    assert.ok(small.children[0].html.includes('class="ri-spin"'), "core's own spin class");
     assert.strictEqual(small.children[1].tag, 'span');
     assert.ok(small.children[1].classes.has('mautic-patches-updating-text'));
     assert.deepStrictEqual(small.children[1].children, ['Atualizando...']);

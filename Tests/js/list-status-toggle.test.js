@@ -7,6 +7,7 @@
 
 const test   = require('node:test');
 const assert = require('node:assert');
+require('./badge-setup.js'); // the meaning -> color map of the badges, on window as in the browser
 const api    = require('../../Resources/js/list-status-toggle.js');
 
 const cfg = {active: 'Ativo', inactive: 'Inativo', activate: 'Ativar', deactivate: 'Desativar'};
@@ -30,13 +31,13 @@ test('statusOf: expired, pending, no icon or no answer are "not active"', () => 
 
 test('view: an active segment is a green label and the menu offers to deactivate it', () => {
     assert.deepStrictEqual(api.view('published', cfg), {
-        labelClass: 'patches-badge--production', labelText: 'Ativo', labelIcon: 'ri-play-fill', action: 'deactivate', actionText: 'Desativar', actionIcon: 'ri-close-circle-line',
+        labelClass: 'badge-green', labelText: 'Ativo', labelIcon: 'ri-play-fill', action: 'deactivate', actionText: 'Desativar', actionIcon: 'ri-close-circle-line',
     });
 });
 
 test('view: an inactive segment is a red label and the menu offers to activate it', () => {
     assert.deepStrictEqual(api.view('unpublished', cfg), {
-        labelClass: 'patches-badge--failed', labelText: 'Inativo', labelIcon: 'ri-stop-fill', action: 'activate', actionText: 'Ativar', actionIcon: 'ri-checkbox-circle-line',
+        labelClass: 'badge-red', labelText: 'Inativo', labelIcon: 'ri-stop-fill', action: 'activate', actionText: 'Ativar', actionIcon: 'ri-checkbox-circle-line',
     });
 });
 
@@ -111,16 +112,16 @@ test('colorCounts: a count with contacts is blue, an empty one is gray, and it f
     const doc = {querySelectorAll: () => [full, empty, none]};
 
     api.colorCounts(doc);
-    assert.ok(full.classes.has('patches-badge--info') && !full.classes.has('patches-badge--neutral'));
-    assert.ok(empty.classes.has('patches-badge--neutral') && !empty.classes.has('patches-badge--info'));
-    assert.ok(none.classes.has('patches-badge--neutral') && !none.classes.has('patches-badge--info'), 'a text without a number is an empty segment');
+    assert.ok(full.classes.has('badge-blue') && !full.classes.has('badge-gray'));
+    assert.ok(empty.classes.has('badge-gray') && !empty.classes.has('badge-blue'));
+    assert.ok(none.classes.has('badge-gray') && !none.classes.has('badge-blue'), 'a text without a number is an empty segment');
 
     empty.textContent = 'Ver 3 Contatos';
-    none.classes.add('patches-badge--info');
+    none.classes.add('badge-blue');
     none.textContent = 'Sem contatos';
     api.colorCounts(doc);
-    assert.ok(empty.classes.has('patches-badge--info') && !empty.classes.has('patches-badge--neutral'));
-    assert.ok(none.classes.has('patches-badge--neutral') && !none.classes.has('patches-badge--info'), 'a blue badge goes back to gray when the segment is emptied');
+    assert.ok(empty.classes.has('badge-blue') && !empty.classes.has('badge-gray'));
+    assert.ok(none.classes.has('badge-gray') && !none.classes.has('badge-blue'), 'a blue badge goes back to gray when the segment is emptied');
 });
 
 test('colorCounts: every count gets the --soft extra, also one that already has the right color without it', () => {
@@ -128,21 +129,21 @@ test('colorCounts: every count gets the --soft extra, also one that already has 
         const classes = new Set(['col-count', ...own]);
         return {textContent: text, removeAttribute: () => {}, classList: {contains: (n) => classes.has(n), add: (...n) => n.forEach((x) => classes.add(x)), remove: (...n) => n.forEach((x) => classes.delete(x))}, classes};
     };
-    const fresh = badge('Ver 6 Contatos'), solid = badge('Ver 6 Contatos', 'patches-badge', 'patches-badge--info');
+    const fresh = badge('Ver 6 Contatos'), solid = badge('Ver 6 Contatos', 'mp-badge', 'badge-blue');
     api.colorCounts({querySelectorAll: () => [fresh, solid]});
 
-    assert.ok(fresh.classes.has('patches-badge--soft'), 'a new count is translucent');
-    assert.ok(solid.classes.has('patches-badge--soft'), 'a solid blue count with the right color still becomes translucent');
+    assert.ok(fresh.classes.has('badge-soft'), 'a new count is translucent');
+    assert.ok(solid.classes.has('badge-soft'), 'a solid blue count with the right color still becomes translucent');
 });
 
 test('colorCounts: a count badge that is rebuilding (spinner + "Updating") keeps its warning look and is not recolored', () => {
-    const classes = new Set(['col-count', 'patches-badge', 'patches-badge--soft', 'patches-badge--warning', 'patches-badge--updating']);
+    const classes = new Set(['col-count', 'mp-badge', 'badge-soft', 'badge-orange', 'badge-updating']);
     const updating = {textContent: 'Atualizando', removeAttribute: () => {}, classList: {contains: (n) => classes.has(n), add: (...n) => n.forEach((x) => classes.add(x)), remove: (...n) => n.forEach((x) => classes.delete(x)), toggle: (name, on) => { if (on) { classes.add(name); } else { classes.delete(name); } }}};
 
     api.colorCounts({querySelectorAll: () => [updating]});
 
-    assert.ok(classes.has('patches-badge--warning') && classes.has('patches-badge--updating'));
-    assert.ok(!classes.has('patches-badge--neutral') && !classes.has('patches-badge--info'), 'no number in the text must not turn it into the gray "no contacts" badge');
+    assert.ok(classes.has('badge-orange') && classes.has('badge-updating'));
+    assert.ok(!classes.has('badge-gray') && !classes.has('badge-blue'), 'no number in the text must not turn it into the gray "no contacts" badge');
 });
 
 test('toggleUpdate: the Update item of the row is shown while the campaign is active and hidden otherwise, only the one of that campaign', () => {
@@ -170,6 +171,14 @@ function node(name) {
         set textContent(v) { this._text = v; this.children.forEach((c) => { c.parentNode = null; }); this.children = []; },
         setAttribute(k, v) { this.attrs[k] = v; },
         getAttribute(k) { return this.attrs[k]; },
+        get classList() { // writes go to className, which the assertions read
+            const self = this, list = () => self.className.split(' ').filter(Boolean);
+            return {
+                add: (...c) => { self.className = [...new Set(list().concat(c))].join(' '); },
+                remove: (...c) => { self.className = list().filter((x) => !c.includes(x)).join(' '); },
+                contains: (c) => list().includes(c),
+            };
+        },
         closest(selector) {
             const cls = selector.replace(/^td\./, '');
             for (let n = this; n; n = n.parentNode) { if (n.className && n.className.split(' ').includes(cls)) { return n; } }
@@ -303,7 +312,7 @@ function statusLabelIn(status, restart = false) {
 test('addStatusColumn: an active label becomes a play icon plus the word, and the word is its title', () => {
     const label = statusLabelIn('published');
 
-    assert.deepStrictEqual(label.children.map((c) => [c.name, c.className, c.textContent]), [['i', 'ri-play-fill', ''], ['span', 'patches-icon-badge__text', 'Ativo']]);
+    assert.deepStrictEqual(label.children.map((c) => [c.name, c.className, c.textContent]), [['i', 'ri-play-fill', ''], ['span', 'badge-text', 'Ativo']]);
     assert.strictEqual(label.children[0].attrs['aria-hidden'], 'true');
     assert.strictEqual(label.attrs.title, 'Ativo');
     assert.strictEqual(label.attrs['aria-label'], 'Ativo');
@@ -312,7 +321,7 @@ test('addStatusColumn: an active label becomes a play icon plus the word, and th
 test('addStatusColumn: an inactive label becomes a stop icon plus the word', () => {
     const label = statusLabelIn('unpublished');
 
-    assert.deepStrictEqual(label.children.map((c) => [c.className, c.textContent]), [['ri-stop-fill', ''], ['patches-icon-badge__text', 'Inativo']]);
+    assert.deepStrictEqual(label.children.map((c) => [c.className, c.textContent]), [['ri-stop-fill', ''], ['badge-text', 'Inativo']]);
     assert.strictEqual(label.attrs.title, 'Inativo');
 });
 
@@ -333,11 +342,13 @@ test('addStatusColumn: a campaign that allows reentry gets a reload badge next t
     assert.strictEqual(items(cell)[0], rows[0].label, 'the status badge comes first');
     const badge = items(cell)[1];
     assert.strictEqual(badge.name, 'span');
-    assert.match(badge.className, /patches-badge/);
-    assert.match(badge.className, /patches-badge--restart/);
-    assert.match(badge.className, /patches-icon-badge/);
+    assert.match(badge.className, /mp-badge/);
+    assert.match(badge.className, /badge-blue/);
+    assert.match(badge.className, /mp-badge/);
+    assert.match(badge.className, /badge-icon badge-sm/);
+    assert.doesNotMatch(badge.className, /badge-left/);
     assert.match(badge.className, /patches-restart-badge/);
-    assert.deepStrictEqual(badge.children.map((c) => [c.name, c.className, c.textContent]), [['i', 'ri-arrow-go-back-line', ''], ['span', 'patches-icon-badge__text', 'Reingresso']]);
+    assert.deepStrictEqual(badge.children.map((c) => [c.name, c.className, c.textContent]), [['i', 'ri-arrow-go-back-line', ''], ['span', 'badge-text', 'Reingresso']]);
     assert.strictEqual(badge.children[0].attrs['aria-hidden'], 'true');
     assert.strictEqual(badge.attrs.title, 'Reingresso');
     assert.strictEqual(badge.attrs['aria-label'], 'Reingresso');
@@ -380,7 +391,7 @@ test('addStatusColumn: every list gets the same column, with its own kind in the
 
         assert.strictEqual(headRow.children[at].className, `col-patches-status col-${spec.kind}-status pa-0`);
         assert.strictEqual(rows[0].children[at].className, `col-patches-status col-${spec.kind}-status`);
-        assert.deepStrictEqual(items(rows[0].children[at])[0].children.map((c) => c.className), ['ri-stop-fill', 'patches-icon-badge__text']);
+        assert.deepStrictEqual(items(rows[0].children[at])[0].children.map((c) => c.className), ['ri-stop-fill', 'badge-text']);
     }
 });
 
@@ -420,7 +431,7 @@ function segmentTable(present) {
     return {row, status: row.children[1].children[0] || row.children[1], nameCell};
 }
 
-const badgeParts = (b) => [b.className.split(' ').filter((c) => /^patches-badge--|^patches-extra-badge/.test(c)).join(' '), b.children[0].className, b.children[1].textContent, b.attrs.title];
+const badgeParts = (b) => [b.className.split(' ').filter((c) => /^badge-(green|red|orange|blue|purple|teal|gray|cool-gray)$|^patches-extra-badge$/.test(c)).join(' '), b.children[0].className, b.children[1].textContent, b.attrs.title];
 
 test('SEGMENT_FLAGS: the four icons core prints next to the segment name, in the order they are shown', () => {
     assert.deepStrictEqual(api.SEGMENT_FLAGS.map((f) => f.key), ['global', 'filters', 'rebuild', 'slow']);
@@ -432,17 +443,17 @@ test('addStatusColumn (segment): the global and filters icons leave the name cel
     const {status, nameCell} = segmentTable(['global', 'filters']);
 
     assert.strictEqual(status.children.length, 3);
-    assert.deepStrictEqual(badgeParts(status.children[1]), ['patches-badge--flag patches-extra-badge', 'ri-global-line', 'Global', 'Global']);
-    assert.deepStrictEqual(badgeParts(status.children[2]), ['patches-badge--flag patches-extra-badge', 'ri-filter-2-fill', 'Filtros', 'Filtros']);
+    assert.deepStrictEqual(badgeParts(status.children[1]), ['badge-blue patches-extra-badge', 'ri-global-line', 'Global', 'Global']);
+    assert.deepStrictEqual(badgeParts(status.children[2]), ['badge-blue patches-extra-badge', 'ri-filter-2-fill', 'Filtros', 'Filtros']);
     assert.strictEqual(nameCell.children.length, 0, 'the icons of core are gone from the name');
 });
 
-test('addStatusColumn (segment): the two warnings become red badges with a short word that carries the number of the tooltip of core, and are wide', () => {
+test('addStatusColumn (segment): the two warnings become red badges with a short word that carries the number of the tooltip of core, ', () => {
     const {status, nameCell} = segmentTable(['rebuild', 'slow']);
 
     assert.strictEqual(status.children.length, 3);
-    assert.deepStrictEqual(badgeParts(status.children[1]), ['patches-badge--failed patches-extra-badge patches-extra-badge--wide', 'ri-error-warning-line', 'Not rebuilt for 3 h', 'Not rebuilt for 3 h']);
-    assert.deepStrictEqual(badgeParts(status.children[2]), ['patches-badge--failed patches-extra-badge patches-extra-badge--wide', 'ri-time-line', 'Slow build: 45 s', 'Slow build: 45 s']);
+    assert.deepStrictEqual(badgeParts(status.children[1]), ['badge-red patches-extra-badge', 'ri-error-warning-line', 'Not rebuilt for 3 h', 'Not rebuilt for 3 h']);
+    assert.deepStrictEqual(badgeParts(status.children[2]), ['badge-red patches-extra-badge', 'ri-time-line', 'Slow build: 45 s', 'Slow build: 45 s']);
     assert.strictEqual(nameCell.children.length, 0, 'the label holding each warning goes with its icon');
 });
 
@@ -585,13 +596,13 @@ test('addStatusColumn (email): an email of campaigns has the Campanha badge afte
     const {status} = emailTable([]);
 
     assert.strictEqual(status.children.length, 2);
-    assert.deepStrictEqual(badgeParts(status.children[1]), ['patches-badge--emailtype patches-extra-badge', 'ri-mail-send-fill', 'Campanha', 'Campanha']);
+    assert.deepStrictEqual(badgeParts(status.children[1]), ['badge-teal patches-extra-badge', 'ri-mail-send-fill', 'Campanha', 'Campanha']);
 });
 
 test('addStatusColumn (email): the pie chart of core is the Broadcast badge, the same color as Campanha, and its span leaves the name', () => {
     const {status, nameCell} = emailTable(['broadcast']);
 
-    assert.deepStrictEqual(badgeParts(status.children[1]), ['patches-badge--emailtype patches-extra-badge', 'ri-pie-chart-fill', 'Broadcast', 'Broadcast']);
+    assert.deepStrictEqual(badgeParts(status.children[1]), ['badge-teal patches-extra-badge', 'ri-pie-chart-fill', 'Broadcast', 'Broadcast']);
     assert.strictEqual(nameCell.children.length, 0);
 });
 
@@ -599,10 +610,10 @@ test('addStatusColumn (email): the type comes first, then A/B test, translation 
     const {status, nameCell} = emailTable(['draft', 'translation', 'broadcast', 'abtest']);
 
     assert.deepStrictEqual(status.children.slice(1).map(badgeParts), [
-        ['patches-badge--emailtype patches-extra-badge', 'ri-pie-chart-fill', 'Broadcast', 'Broadcast'],
-        ['patches-badge--abtest patches-extra-badge', 'ri-test-tube-fill', 'Teste A/B', 'Teste A/B'],
-        ['patches-badge--translation patches-extra-badge', 'ri-translate-2', 'Tradução', 'Tradução'],
-        ['patches-badge--draft patches-extra-badge', 'ri-draft-line', 'Rascunho', 'Rascunho'],
+        ['badge-teal patches-extra-badge', 'ri-pie-chart-fill', 'Broadcast', 'Broadcast'],
+        ['badge-purple patches-extra-badge', 'ri-test-tube-fill', 'Teste A/B', 'Teste A/B'],
+        ['badge-blue patches-extra-badge', 'ri-translate-2', 'Tradução', 'Tradução'],
+        ['badge-cool-gray patches-extra-badge', 'ri-draft-line', 'Rascunho', 'Rascunho'],
     ]);
     assert.strictEqual(nameCell.children.length, 0, 'the icons of core are gone from the name');
 });
@@ -655,24 +666,42 @@ test('lockFields: a field whose core icon is disabled gets the gray badge in pla
         const label = {classList: classes(labelClasses)}, icon = {classList: classes(iconClasses)};
         return {label, icon, querySelector: (s) => (s === '.patches-status-label' ? label : (s.includes('lead-field-publish-icon') ? icon : null))};
     };
-    const locked = row(['disabled'], ['patches-badge--production']), open = row([], ['patches-badge--failed']), noIcon = row([], ['patches-badge--production']);
+    const locked = row(['disabled'], ['badge-green']), open = row([], ['badge-red']), noIcon = row([], ['badge-green']);
     noIcon.querySelector = (s) => (s === '.patches-status-label' ? noIcon.label : null);
     const doc = {querySelectorAll: (s) => (s === '#leadFieldTable tbody tr' ? [locked, open, noIcon] : [])};
 
     api.lockFields(doc);
 
-    assert.deepStrictEqual([...locked.label.classList.set], ['patches-badge--locked']);
-    assert.deepStrictEqual([...open.label.classList.set], ['patches-badge--failed']);
-    assert.deepStrictEqual([...noIcon.label.classList.set], ['patches-badge--production']);
+    assert.deepStrictEqual([...locked.label.classList.set], ['badge-gray']);
+    assert.deepStrictEqual([...open.label.classList.set], ['badge-red']);
+    assert.deepStrictEqual([...noIcon.label.classList.set], ['badge-green']);
 });
 
 test('lockFields: a badge that is already gray is not written again (a class write wakes the observer of the list and would loop)', () => {
     const writes = [];
-    const label = {classList: {contains: (c) => c === 'patches-badge--locked', add: (...c) => writes.push(c), remove: (...c) => writes.push(c)}};
+    const label = {classList: {contains: (c) => c === 'badge-gray', add: (...c) => writes.push(c), remove: (...c) => writes.push(c)}};
     const icon = {classList: {contains: (c) => c === 'disabled'}};
     const row = {querySelector: (s) => (s === '.patches-status-label' ? label : icon)};
 
     api.lockFields({querySelectorAll: () => [row]});
 
     assert.deepStrictEqual(writes, []);
+});
+
+test('extraBadge: an mp-badge icon badge, small by default, the color of the meaning, no wide class; the size and the left side are asked for', () => {
+    const doc = {createElement: (tag) => node(tag)};
+    const small = api.extraBadge(doc, {icon: 'ri-global-line', text: 'Global', modifier: 'flag'});
+    const big   = api.extraBadge(doc, {icon: 'ri-global-line', text: 'Global', modifier: 'failed', size: 'lg', side: 'left'});
+
+    assert.deepStrictEqual(small.className.split(' '), ['mp-badge', 'badge-blue', 'badge-icon', 'badge-sm', 'patches-extra-badge']);
+    assert.deepStrictEqual(big.className.split(' '), ['mp-badge', 'badge-red', 'badge-icon', 'badge-lg', 'patches-extra-badge', 'badge-left']);
+    assert.strictEqual(small.children[1].className, 'badge-text');
+});
+
+test('restartBadge: blue, small unless a size is given', () => {
+    const doc = {createElement: (tag) => node(tag)};
+
+    assert.ok(api.restartBadge(doc, 'Reingresso').className.split(' ').includes('badge-sm'));
+    assert.ok(api.restartBadge(doc, 'Reingresso', 'lg').className.split(' ').includes('badge-lg'));
+    assert.ok(api.restartBadge(doc, 'Reingresso').className.split(' ').includes('badge-blue'));
 });

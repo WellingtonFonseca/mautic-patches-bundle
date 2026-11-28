@@ -67,15 +67,12 @@ class ContactDetailStatusSubscriberTest extends TestCase
         }
     }
 
-    public function testTheBadgeIsAsTallAsTheRoundButtonWithTheIconAndWordOfTheButtonsTextSize(): void
+    public function testTheBoxHasTheHeightOfTheRoundButtonsAndTheGapOfTheToolbar(): void
     {
         $style = ContactDetailStatusSubscriber::STYLE;
 
-        $this->assertStringContainsString('height:40px;min-width:0;max-width:40px', $style, 'a closed badge is a 40px circle');
-        $this->assertStringContainsString('font-size:14px', $style, 'the text size of core\'s buttons');
-        $this->assertStringContainsString('flex:0 0 40px;width:40px;height:40px', $style, 'the icon box fills the circle');
-        $this->assertStringContainsString('max-width:140px', $style, 'the open badge: the width of the list');
-        $this->assertStringContainsString('border-radius:20px', $style);
+        // the size of the circle is badge-lg of the badge system (set by contact-detail-badges.js); here only the box
+        $this->assertStringNotContainsString('max-width:40px', $style);
         $this->assertStringContainsString('gap:8px', $style, 'the gap of the toolbar buttons');
         $this->assertStringContainsString('margin-right:5px', $style);
     }
@@ -101,7 +98,7 @@ class ContactDetailStatusSubscriberTest extends TestCase
 
         $this->assertStringNotContainsString('.patches-contact-badges', $style, 'the box of the component is .patches-details-badges');
         $this->assertStringContainsString('.patches-details-badges{display:inline-flex', $style);
-        $this->assertStringContainsString('height:40px;min-width:0;max-width:40px', $style);
+        $this->assertStringContainsString('height:40px', $style);
         $this->assertStringEndsWith(ContactDetailStatusSubscriber::TITLE_STYLE, $style);
         $this->assertStringStartsWith('.patches-contact-header', ContactDetailStatusSubscriber::TITLE_STYLE);
     }

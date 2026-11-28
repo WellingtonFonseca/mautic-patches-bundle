@@ -7,6 +7,7 @@
 
 const test   = require('node:test');
 const assert = require('node:assert');
+require('./badge-setup.js'); // the meaning -> color map of the badges, on window as in the browser
 const api    = require('../../Resources/js/segment-campaign-detail-badges.js');
 
 const cfg = {emailBroadcast: 'Broadcast', emailCampaign: 'Campanha', emailAbtest: 'Teste A/B', emailTranslation: 'Tradução', emailDraft: 'Rascunho', active: 'Ativo', inactive: 'Inativo', restart: 'Reentrada', global: 'Global', filters: 'Filtros', rebuild: 'Sem atualizar há %count% h', slow: 'Montagem lenta: %count% s'};
@@ -90,7 +91,7 @@ test('the box is the first thing of the toolbar, with the status badge and then 
     assert.strictEqual(box.className, 'patches-details-badges');
     assert.strictEqual(p.bar.children[1], p.edit);
     assert.deepStrictEqual(box.children.map((b) => b.attrs.title), ['Inativo', 'Reentrada']);
-    assert.ok(box.children[0].className.indexOf('patches-badge--failed') > -1);
+    assert.ok(box.children[0].className.indexOf('badge-red') > -1);
     assert.ok(box.children[1].className.indexOf('patches-restart-badge') > -1);
 });
 
@@ -255,13 +256,13 @@ test('the contacts badge is the first of the box, a link to the contacts of the 
     const box = p.bar.children[0], badge = box.children[0];
     assert.strictEqual(badge.textContent, '6 contatos');
     assert.strictEqual(badge.attrs.href, '/s/contacts?search=segment:x');
-    assert.ok(badge.className.indexOf('patches-count-badge') > -1 && badge.className.indexOf('patches-badge--info') > -1);
+    assert.ok(badge.className.indexOf('patches-count-badge') > -1 && badge.className.indexOf('badge-blue') > -1);
     assert.strictEqual(badge.attrs['data-segment-id'], '9');
     assert.strictEqual(box.children[1].attrs.title, 'Ativo');
 
     const empty = segmentPage(segMarker({'data-count': '0', 'data-count-text': '0 contatos'}));
     api.addDetailBadges(empty.doc, cfg);
-    assert.ok(empty.bar.children[0].children[0].className.indexOf('patches-badge--neutral') > -1);
+    assert.ok(empty.bar.children[0].children[0].className.indexOf('badge-gray') > -1);
 });
 
 test('a campaign page gets neither the contacts badge nor the line', () => {

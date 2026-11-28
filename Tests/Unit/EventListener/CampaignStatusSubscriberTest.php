@@ -78,12 +78,12 @@ class CampaignStatusSubscriberTest extends TestCase
 
     public function testTheLabelTellsTheStatusAndIsNotALinkItself(): void
     {
-        foreach ([[true, 'patches-badge--production', 'published', 'mautic.core.form.active'], [false, 'patches-badge--failed', 'unpublished', 'mautic.core.form.inactive']] as [$published, $class, $status, $text]) {
+        foreach ([[true, 'badge-green', 'published', 'mautic.core.form.active'], [false, 'badge-red', 'unpublished', 'mautic.core.form.inactive']] as [$published, $class, $status, $text]) {
             $event = new CustomContentEvent('some_view', 'campaign.name', ['item' => $this->campaign($published)]);
             $this->subscriber()->injectViewCustomContent($event);
             $html = implode('', $event->getContent());
 
-            $this->assertStringContainsString($class.' patches-status-label', $html);
+            $this->assertStringContainsString('mp-badge '.$class.' patches-status-label', $html);
             $this->assertStringContainsString('data-status="'.$status.'"', $html);
             $this->assertStringContainsString('data-campaign-id="9"', $html);
             $this->assertStringContainsString('>'.$text.'<', $html);

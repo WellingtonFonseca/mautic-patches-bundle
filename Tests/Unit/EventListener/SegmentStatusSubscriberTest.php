@@ -61,12 +61,12 @@ class SegmentStatusSubscriberTest extends TestCase
 
     public function testTheLabelTellsTheStatusAndIsNotALink(): void
     {
-        foreach ([[true, 'patches-badge--production', 'published', 'mautic.core.form.active'], [false, 'patches-badge--failed', 'unpublished', 'mautic.core.form.inactive']] as [$published, $class, $status, $text]) {
+        foreach ([[true, 'badge-green', 'published', 'mautic.core.form.active'], [false, 'badge-red', 'unpublished', 'mautic.core.form.inactive']] as [$published, $class, $status, $text]) {
             $event = new CustomContentEvent('some_view', 'segment.name', ['item' => $this->segment($published)]);
             $this->subscriber()->injectViewCustomContent($event);
             $html = implode('', $event->getContent());
 
-            $this->assertStringContainsString($class.' patches-status-label', $html);
+            $this->assertStringContainsString('mp-badge '.$class.' patches-status-label', $html);
             $this->assertStringContainsString('data-status="'.$status.'"', $html);
             $this->assertStringContainsString('data-segment-id="7"', $html);
             // the alias goes with the label: the script takes "(alias)" off the name
@@ -95,27 +95,17 @@ class SegmentStatusSubscriberTest extends TestCase
         $this->assertStringContainsString('i[class*="lead-list-publish-icon"]{display:none!important}', $css);
         // the description under the name is hidden in the lists whose label moved to the Status column (segment, campaign, email)
         $this->assertStringContainsString('#leadListTable td > div.text-muted,#campaignTable td > div.text-muted,table.email-list td > div.text-muted{display:none!important}', $css);
-        // the icon badge of the Status column is part of the style, with no fixed width
-        $this->assertStringContainsString('td.col-patches-status :is(.patches-status-label,.patches-extra-badge){position:relative;z-index:2;flex:none;display:inline-flex;', $css);
-        $this->assertStringContainsString('max-width:22px;', $css);
+        // the look of the pills (size, colors, hover) lives in the badge system, not in this style
+        $this->assertStringNotContainsString('patches-badge', $css);
+        $this->assertStringNotContainsString('patches-extra-badge--wide', $css);
         // the badges sit in a box that keeps the table from reflowing while one opens
         $this->assertStringContainsString('td.col-patches-status .patches-status-box{display:flex;align-items:center;gap:6px;height:22px}', $css);
         // the icons of core next to the name are hidden from the first paint, and the badges beside the status are blue (flag) or get more room (wide)
         $this->assertStringContainsString('#leadListTable td:not(.col-patches-status) :is(i.ri-group-2-fill,i.ri-filter-2-fill,label:has(>i.ri-error-warning-line-circle),label:has(>i.ri-time-line)){display:none!important}', $css);
-        $this->assertStringContainsString('.patches-badge--flag,.patches-badge--restart{background-color:#1e88e5}', $css);
-        $this->assertStringContainsString('.patches-extra-badge--wide:hover{max-width:260px}', $css);
         // "Atualizado em ..." is as large as the table
         $this->assertStringContainsString('.segment-last-built small{font-size:14px}', $css);
-        // the contact count is a translucent badge of the same family
-        $this->assertStringContainsString('.patches-badge--info{', $css);
-        $this->assertStringContainsString('.patches-badge--neutral{', $css);
-        $this->assertStringContainsString('text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}', $css, 'the status badge is the twin of the n8n badge');
-        $this->assertStringContainsString('.patches-badge--failed{background-color:#e53935}', $css);
         // the cells of the lists never wrap, so an open badge widens its column and no row changes height under the pointer
         $this->assertStringContainsString('#leadListTable td,#campaignTable td,#userTable td,table.email-list td,#leadTable td,#leadFieldTable td{white-space:nowrap}', $css);
-        // the email list: one color for the type (campaign and broadcast), one for each of A/B test, translation and draft
-        $this->assertStringContainsString('.patches-badge--emailtype{background-color:#00897b}.patches-badge--abtest{background-color:#7e57c2}', $css);
-        $this->assertStringContainsString('.patches-badge--translation{background-color:#4285f4}.patches-badge--draft{background-color:#546e7a}', $css);
         // the script puts the label at the start of the name; until then it is invisible
         $this->assertStringContainsString('.patches-status-label:not([data-placed]){visibility:hidden}', $css);
         // all the labels have the same width
@@ -188,13 +178,13 @@ class SegmentStatusSubscriberTest extends TestCase
         $html = implode('', $event->getContent());
 
         $this->assertStringContainsString('lead-list-publish-icon', $html);
-        $this->assertStringContainsString('.patches-badge--production', $html);
+        $this->assertStringContainsString('Assets/js/badge-color.js', $html, 'the color map is on the page');
     }
 
-    public function testTheBadgeStyleKeepsTheStatusColorsAndIsPartOfTheSegmentStyle(): void
+    public function testTheBadgeColorsAreTheBadgeSystemsAndNotThisStyles(): void
     {
-        $this->assertStringContainsString('.patches-badge--production{background-color:#43a047}', AbstractListStatusSubscriber::BADGE_STYLE);
-        $this->assertStringContainsString('.patches-badge--failed{background-color:#e53935}', AbstractListStatusSubscriber::BADGE_STYLE);
-        $this->assertStringStartsWith(AbstractListStatusSubscriber::BADGE_STYLE, SegmentStatusSubscriber::STYLE);
+        $this->assertFalse(defined(AbstractListStatusSubscriber::class.'::BADGE_STYLE'), 'the old per-plugin pill style is gone');
+        $this->assertStringNotContainsString('background-color:#43a047', SegmentStatusSubscriber::STYLE);
+        $this->assertStringNotContainsString('.patches-badge', SegmentStatusSubscriber::STYLE);
     }
 }

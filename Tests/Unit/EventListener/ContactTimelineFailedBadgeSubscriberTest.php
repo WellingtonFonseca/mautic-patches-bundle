@@ -87,7 +87,7 @@ class ContactTimelineFailedBadgeSubscriberTest extends TestCase
         $style = ContactTimelineFailedBadgeSubscriber::style();
 
         $this->assertStringContainsString('box-shadow:rgba(0,0,0,.2) 0 1px 4px 0;', $style);
-        $this->assertStringContainsString('transition:max-width .2s ease}', $style);
+        $this->assertStringContainsString('transition:max-width var(--badge-motion,200ms) ease}', $style, 'the motion switches off with the reduce-motion setting');
     }
 
     public function testTheWordHasItsOwnFontBecauseTheIconFontIsForced(): void

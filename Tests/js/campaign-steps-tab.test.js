@@ -37,9 +37,9 @@ function element(tag = 'div') {
 }
 
 // A badge button of a step row: the modifier class and the icon the pane draws, the word of data-heading, and the row with the step name.
-function button({state = 'failed', modifier = 'failed', icon = 'ri-error-warning-line', heading = 'Falhou', name = 'Enviar HSM', eventId = '41'} = {}) {
+function button({state = 'failed', modifier = 'red', empty = false, icon = 'ri-error-warning-line', heading = 'Falhou', name = 'Enviar HSM', eventId = '41'} = {}) {
     const b = element('button');
-    b.className = `patches-badge patches-badge--${modifier} patches-steps-badge`;
+    b.className = `mp-badge badge-${modifier} patches-steps-badge${empty ? ' badge-empty' : ''}`;
     b.attrs = {'data-state': state, 'data-heading': heading, 'data-target-url': `/s/campaign-step/${eventId}/${state}/1`};
     const i = element('i');
     i.className = icon;
@@ -93,19 +93,29 @@ test('a click on the failed badge fills the title with the red badge, the word a
 
     assert.strictEqual(t.heading.hidden, false);
     const [badge, title] = t.heading.children;
-    assert.deepStrictEqual(badge.className.split(' ').sort(), ['patches-badge', 'patches-badge--failed', 'patches-steps-heading-badge']);
+    assert.deepStrictEqual(badge.className.split(' ').sort(), ['badge-red', 'mp-badge', 'patches-steps-heading-badge']);
     assert.strictEqual(badge.children[0].className, 'ri-error-warning-line');
     assert.strictEqual(badge.children[1].textContent, 'Falhou');
     assert.strictEqual(title.textContent, 'Enviar HSM');
 });
 
+test('the heading badge keeps the color of the clicked badge but not its badge-empty look', () => {
+    const t = load();
+
+    t.click(button({empty: true}));
+
+    const [badge] = t.heading.children;
+    assert.ok(badge.className.split(' ').includes('badge-red'));
+    assert.ok(!badge.className.split(' ').includes('badge-empty'), 'an empty step is gray in the row only');
+});
+
 test('a click on the waiting badge gives the blue hourglass badge with its own word', () => {
     const t = load();
 
-    t.click(button({state: 'waiting', modifier: 'info', icon: 'ri-hourglass-line', heading: 'Em espera', name: 'Esperar'}));
+    t.click(button({state: 'waiting', modifier: 'blue', icon: 'ri-hourglass-line', heading: 'Em espera', name: 'Esperar'}));
 
     const [badge, title] = t.heading.children;
-    assert.ok(badge.classList.contains('patches-badge--info'));
+    assert.ok(badge.classList.contains('badge-blue') && badge.classList.contains('mp-badge'));
     assert.strictEqual(badge.children[0].className, 'ri-hourglass-line');
     assert.strictEqual(badge.children[1].textContent, 'Em espera');
     assert.strictEqual(title.textContent, 'Esperar');
@@ -123,7 +133,7 @@ test('a second click replaces the title, it does not add to it', () => {
     const t = load();
 
     t.click(button({name: 'A'}));
-    t.click(button({state: 'waiting', modifier: 'info', icon: 'ri-hourglass-line', heading: 'Em espera', name: 'B', eventId: '42'}));
+    t.click(button({state: 'waiting', modifier: 'blue', icon: 'ri-hourglass-line', heading: 'Em espera', name: 'B', eventId: '42'}));
 
     assert.strictEqual(t.heading.children.length, 2);
     assert.strictEqual(t.heading.children[1].textContent, 'B');

@@ -7,6 +7,7 @@
 
 const test   = require('node:test');
 const assert = require('node:assert');
+require('./badge-setup.js'); // the meaning -> color map of the badges, on window as in the browser
 const api    = require('../../Resources/js/contact-detail-badges.js');
 
 const cfg = {contactEmail: 'Email', contactSms: 'SMS', contactHsm: 'HSM'};
@@ -118,11 +119,12 @@ test('addContactDetailBadges: the header takes the place of core\'s heading, the
     const box = host.children[1];
     assert.strictEqual(box.className, 'patches-details-badges', 'right after the title');
     assert.deepStrictEqual(box.children.map((b) => b.attrs.title), ['Email', 'SMS', 'HSM']);
-    assert.ok(box.children.every((b) => b.className.includes('patches-badge--production')));
+    assert.ok(box.children.every((b) => b.className.includes('badge-green')));
+    assert.ok(box.children.every((b) => b.className.includes('mp-badge') && b.className.includes('badge-icon') && b.className.includes('badge-lg')), 'the toolbar circles are the lg size');
 });
 
 test('addContactDetailBadges: a blocked email makes only the email badge red; a blocked sms makes SMS and HSM red', () => {
-    const colors = (box) => box.children.map((b) => (b.className.includes('patches-badge--failed') ? 'red' : 'green'));
+    const colors = (box) => box.children.map((b) => (b.className.includes('badge-red') ? 'red' : 'green'));
 
     const mail = page(['Do Not Contact: EMAIL']);
     api.addContactDetailBadges(mail.doc, cfg);
@@ -165,7 +167,7 @@ test('addContactDetailBadges: when the label is removed the box is replaced by a
     assert.strictEqual(api.addContactDetailBadges(doc, cfg), true);
 
     assert.strictEqual(host.children.filter((c) => c.className === 'patches-details-badges').length, 1);
-    assert.ok(host.children[1].children.every((b) => b.className.includes('patches-badge--production')));
+    assert.ok(host.children[1].children.every((b) => b.className.includes('badge-green')));
 });
 
 test('addContactDetailBadges: the header of the "Ver" modal is excluded: the page header is placed, the modal one is left as it is', () => {
@@ -232,7 +234,7 @@ function modalHead(blocked, {title = true} = {}) {
     return {doc, host, name, marker};
 }
 
-const colors = (box) => box.children.map((b) => (b.className.includes('patches-badge--failed') ? 'red' : 'green'));
+const colors = (box) => box.children.map((b) => (b.className.includes('badge-red') ? 'red' : 'green'));
 
 test('renderContactModalHead: the badges go right after the title, before the hidden marker, all green when nothing is blocked', () => {
     const {doc, host, name, marker} = modalHead('');

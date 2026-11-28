@@ -256,7 +256,6 @@ class SegmentCampaignDetailStatusSubscriberTest extends TestCase
             str_replace('.patches-contact-badges', '.patches-details-badges', ContactDetailStatusSubscriber::STYLE),
             $style
         );
-        $this->assertStringContainsString('.patches-details-badges .patches-extra-badge', $style);
         $this->assertStringContainsString('height:40px', $style);
     }
 

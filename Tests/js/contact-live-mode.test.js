@@ -67,7 +67,7 @@ test('on: the icon is replaced by a spinning loader', () => {
     assert.strictEqual(p.icon.children.length, 1);
     assert.match(p.icon.children[0].html, /<svg/);
     assert.match(p.icon.children[0].html, /mautic-patches-live-spin/);
-    assert.match(p.icon.children[0].html, /animation:ri-spin 1s linear infinite/);
+    assert.match(p.icon.children[0].html, /class="mautic-patches-live-spin ri-spin"/, "core's own spin class turns it");
     assert.ok(p.icon.classList.contains('mautic-patches-live-on'), 'the font glyph is hidden by this class');
 });
 
