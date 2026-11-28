@@ -6,6 +6,8 @@ This folder is the wiki of the MauticPatchesBundle plugin (core UI fixes and sma
 
 ### ui
 
+- [ui-badge-system.md](ui-badge-system.md) — mp-badge + badge-{color} classes, the BadgeColor map (PHP/JS twins), motion, one CSS copy per plugin.
+
 - [ui-badge.md](../../wiki/ui-badge.md) (shared, root wiki) — the status badge look, the icon badge, the hover opening and the nowrap rule; twins of the n8n badge.
 - [ui-status-column.md](../../wiki/ui-status-column.md) (shared, root wiki) — the Status column of the lists and the Ativar / Desativar item of the row menu.
 - [ui-button.md](ui-button.md) — button hover, danger items of the row menu, the dark theme text of buttons.
