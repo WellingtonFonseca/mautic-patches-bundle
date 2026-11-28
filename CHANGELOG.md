@@ -4,9 +4,10 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 
 ## 2026-11-28 · v0.7.1
 <!-- v0.9.0 -->
-- Os selos (badges) das listas, do canvas da campanha e dos detalhes agora seguem um único sistema de cores por nome (verde, vermelho, laranja, azul, roxo, verde-azulado, cinza), mantendo as cores de hoje; o selo de teste tem cor própria (roxo) e as animações dos selos foram unificadas (a animação respeita a opção de reduzir movimento)
+- Os selos (badges) das listas, do canvas da campanha e dos detalhes agora seguem um único sistema de cores por nome (verde, vermelho, laranja, azul, roxo, verde-azulado, cinza), mantendo as cores de hoje; o selo de teste tem cor própria (roxo) e as animações dos selos foram unificadas (50 ms)
 <!-- v0.8.0 -->
 <!-- v0.8.1 -->
+- A animação dos selos agora dura 50 ms e não é mais desligada pela opção de reduzir movimento
 - Nova rota da API GET /api/plugins-installed (somente leitura, permissão plugin:plugins:manage): retorna a versão do Mautic e a lista de plugins instalados (nome, bundle, versão, ausente, publicado)
 - Na aba Sobre da janela do plugin, o nome agora aparece como Mautic Patches • versão (a versão instalada, lida de Config/config.php)
 
