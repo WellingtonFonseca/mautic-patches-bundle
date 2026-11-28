@@ -59,18 +59,20 @@
 /* state, not a color: a counter at zero */
 .mp-badge.badge-empty { background-color: var(--badge-empty); color: #fff; }
 
-/* the icon badge: a circle that opens to the right on hover and shows its word (no script: max-width is the only thing that moves) */
-.mp-badge.badge-sm { --badge-size: 22px; --badge-pad: 10px; --badge-open: 140px; }
-.mp-badge.badge-md { --badge-size: 29px; --badge-pad: 12px; --badge-open: 200px; --badge-glyph: 21px; font-size: 14px; }
-.mp-badge.badge-lg { --badge-size: 40px; --badge-pad: 14px; --badge-open: 140px; font-size: 14px; }
+/* the icon badge: a circle that opens on hover and shows its word. ONE animation for every badge, same speed (--badge-motion): the word grows to its own
+   width (`width: auto` is animated: interpolate-size), so it always stops exactly at the end of the text. No script.
+   Direction: right (default) = the badge grows to the right and shows the word; badge-left = it grows to the left (the icon stays, the word comes out on its left). */
+.mp-badge.badge-sm { --badge-size: 22px; --badge-pad: 10px; }
+.mp-badge.badge-md { --badge-size: 29px; --badge-pad: 12px; --badge-glyph: 21px; font-size: 14px; }
+.mp-badge.badge-lg { --badge-size: 40px; --badge-pad: 14px; font-size: 14px; }
 .mp-badge.badge-icon {
+    interpolate-size: allow-keywords;
     position: relative;
     z-index: 2;
     flex: none;
     box-sizing: border-box;
     height: var(--badge-size);
     min-width: 0;
-    max-width: var(--badge-size);
     margin: 0;
     padding: 0;
     gap: 0;
@@ -78,19 +80,14 @@
     overflow: hidden;
     border-radius: calc(var(--badge-size) / 2);
     text-decoration: none;
-    transition: max-width var(--badge-motion) ease, box-shadow var(--badge-motion) ease;
+    transition: box-shadow var(--badge-motion) ease;
 }
 .mp-badge.badge-icon:hover {
     z-index: 3;
-    max-width: var(--badge-open);
     box-shadow: rgba(0, 0, 0, .2) 0 1px 4px 0;
     color: #fff;
     text-decoration: none;
 }
-.mp-badge.badge-icon.badge-wide:hover { --badge-open: 260px; }
-/* open for good (a title, not a button): no hover needed */
-.mp-badge.badge-icon.badge-open { max-width: none; }
-.mp-badge.badge-icon.badge-open:hover { box-shadow: none; }
 .mp-badge.badge-icon > i {
     flex: 0 0 var(--badge-size);
     width: var(--badge-size);
@@ -102,13 +99,47 @@
     pointer-events: none;
 }
 .mp-badge.badge-icon .badge-text {
-    padding: 0 var(--badge-pad) 0 0;
+    display: block;
+    box-sizing: content-box;
+    width: 0;
+    padding: 0;
+    overflow: hidden;
     opacity: 0;
     pointer-events: none;
-    transition: opacity calc(var(--badge-motion) * .75) ease calc(var(--badge-motion) * .25);
+    transition: width var(--badge-motion) ease, padding var(--badge-motion) ease, opacity calc(var(--badge-motion) * .75) ease calc(var(--badge-motion) * .25);
 }
 .mp-badge.badge-icon:hover .badge-text,
-.mp-badge.badge-icon.badge-open .badge-text { opacity: 1; }
+.mp-badge.badge-icon.badge-open .badge-text {
+    width: auto;
+    padding: 0 var(--badge-pad) 0 0;
+    opacity: 1;
+}
+/* open for good (a title, not a button): no hover needed */
+.mp-badge.badge-icon.badge-open:hover { box-shadow: none; }
+
+/* badge-left: the circle stays where it is and the word comes out to its left */
+.mp-badge.badge-icon.badge-left {
+    width: var(--badge-size);
+    overflow: visible;
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    transition: filter var(--badge-motion) ease;
+}
+.mp-badge.badge-icon.badge-left:hover { box-shadow: none; filter: drop-shadow(rgba(0, 0, 0, .25) 0 1px 3px); }
+.mp-badge.badge-icon.badge-left > i { position: relative; z-index: 1; background-color: var(--badge-c); border-radius: 50%; }
+.mp-badge.badge-icon.badge-left .badge-text {
+    position: absolute;
+    top: 0;
+    right: calc(var(--badge-size) / 2);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    background-color: var(--badge-c);
+    border-radius: calc(var(--badge-size) / 2) 0 0 calc(var(--badge-size) / 2);
+}
+.mp-badge.badge-icon.badge-left:hover .badge-text,
+.mp-badge.badge-icon.badge-left.badge-open .badge-text { padding: 0 calc(var(--badge-size) / 2) 0 var(--badge-pad); }
 
 /* animation true/false: an icon badge is animated by default (the opening above). `badge-anim-off` = false: it opens and closes at once, no transition.
    A badge with its own animation (the node buttons of the campaign builder, moved by `width` in campaign-node-button-badges.js) is not an mp-badge: it keeps its file. */

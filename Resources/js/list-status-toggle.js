@@ -59,11 +59,11 @@
     /**
      * An informative icon badge beside the status in the Status column: an icon that opens on hover to show the word (also its title and
      * aria-label), blue (`flag`, `restart`) or red (`failed`). `o`: icon, text, modifier, and optionally `extra` (more classes) and
-     * `wide` (a long word, such as the warning of core).
+     * `side` ("left": the badge opens to the left; default right).
      */
     function extraBadge(doc, o) {
         var badge = doc.createElement('span'), icon = doc.createElement('i'), word = doc.createElement('span');
-        badge.className = 'mp-badge ' + root.mpBadgeClass(o.modifier) + ' badge-icon badge-' + (o.size || 'sm') + ' patches-extra-badge' + (o.wide ? ' badge-wide' : '') + (o.extra ? ' ' + o.extra : '');
+        badge.className = 'mp-badge ' + root.mpBadgeClass(o.modifier) + ' badge-icon badge-' + (o.size || 'sm') + ' patches-extra-badge' + (o.side === 'left' ? ' badge-left' : '') + (o.extra ? ' ' + o.extra : '');
         badge.setAttribute('title', o.text);
         badge.setAttribute('aria-label', o.text);
         icon.className = o.icon;

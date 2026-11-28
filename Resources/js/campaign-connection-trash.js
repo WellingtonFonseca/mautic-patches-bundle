@@ -204,8 +204,7 @@
         connectTitle = cfg.connect || connectTitle;
         var style = root.document.createElement('style');
         // the badge itself is the badge system (mp-badge badge-icon badge-md, Assets/css/badges.css; red, green for the connect one): a 29px circle that opens to the right on hover; only the width of the word is set here
-        style.textContent = '.mautic-patches-trash{--badge-open:160px}'
-            + '.mautic-patches-connect-dot svg text{display:none!important}'
+        style.textContent = '.mautic-patches-connect-dot svg text{display:none!important}'
             + '#preview-container .jtk-endpoint svg{display:block!important}';
         root.document.head.appendChild(style);
 
