@@ -39,7 +39,7 @@
         // dressed like the cards of Decision / Action / Condition: a heading (lilac, the colour of the "test" status badge, the icon of the clone badge), no coloured top bar, a footer without the white left border
         + '#CampaignPasteContainer::before{display:none}'
         + '#CampaignEventPanelGroups .campaign-group-container.mt-xs{margin-top:0!important}'
-        + '#CampaignPasteContainer>.panel-heading{color:#fff;background-color:#7e57c2;border-color:transparent}'
+        + '#CampaignPasteContainer>.panel-heading{color:#fff;background-color:var(--badge-purple,#7e57c2);border-color:transparent}'
         + '#CampaignPasteContainer>.panel-heading .panel-title,#CampaignPasteContainer>.panel-heading i{color:#fff}'
         + '#CampaignEventPanelGroups #CampaignPasteContainer .panel-footer{display:block;width:auto;min-width:0;border-left:0;text-align:center}'
         // the whole footer of the four cards is the button: it has the hover of the button (see install(): the click goes to the button)
@@ -53,22 +53,21 @@
         // the back badge of the list of each group has the colour of the heading of the card of that group
         + '#DecisionGroupList .patches-node-badge{background-color:var(--support-info);color:#fff}'
         + '#ActionGroupList .patches-node-badge{background-color:var(--background-brand);color:#fff}'
-        + '#ConditionGroupList .patches-node-badge{background-color:#fb8c00;color:var(--text-primary)}'
+        + '#ConditionGroupList .patches-node-badge{background-color:var(--badge-orange,#fb8c00);color:var(--text-primary)}'
         + '#ConditionGroupList .patches-node-badge>i{color:var(--text-primary)}'
         // the heading of the Condition card is orange (the colour of the "paused" status badge)
-        + '#ConditionGroupSelector>.panel>.panel-heading{background-color:#fb8c00}'
+        + '#ConditionGroupSelector>.panel>.panel-heading{background-color:var(--badge-orange,#fb8c00)}'
         + '#CampaignEventPanelGroups #CampaignPasteContainer .panel-body{flex:1 1 auto}'
         + '#CampaignEventPanelGroups #CampaignPasteContainer .panel-body>div{max-width:none;white-space:normal;overflow:visible;text-overflow:clip}'
         // and the panel is one column wider (core sets 167px per group inline)
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-1:not(.hide) #CampaignPasteContainer:not(.hide)){width:333px!important}'
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-2:not(.hide) #CampaignPasteContainer:not(.hide)){width:500px!important}'
         + '#CampaignEventPanel:has(#CampaignEventPanelGroups.groups-enabled-3:not(.hide) #CampaignPasteContainer:not(.hide)){width:667px!important}'
-        + BADGE + '{display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box;flex:0 0 auto;width:29px;height:29px;min-width:0;margin:0;padding:0;gap:0;overflow:hidden;border-radius:14.5px;'
-        + 'font-size:14px;font-weight:600;line-height:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:width .2s ease,box-shadow .2s ease}'
-        + BADGE + ':hover{box-shadow:rgba(0,0,0,.2) 0 1px 4px 0;transform:none;text-decoration:none}'
-        + BADGE + '>i{order:0;flex:0 0 29px;width:29px;height:29px;font-size:17px;display:flex;align-items:center;justify-content:center;pointer-events:none}'
-        + BADGE + '__text{padding:0 12px 0 0;opacity:0;pointer-events:none;transition:opacity .15s ease .05s}'
-        + BADGE + ':hover .patches-node-badge__text{opacity:1}';
+        // the badge itself is the badge system (mp-badge badge-icon badge-md, Assets/css/badges.css); only what core's `.btn` would win is repeated here
+        + BADGE + '{display:inline-flex;box-sizing:border-box;width:auto;height:29px;margin:0;padding:0;gap:0;justify-content:flex-start;overflow:hidden;line-height:normal;white-space:nowrap}'
+        + BADGE + ':hover{transform:none;text-decoration:none}'
+        + BADGE + '>i{order:0;font-size:17px}'
+        + BADGE + ' .badge-text{display:inline;width:auto;max-width:none;position:static;white-space:nowrap}';
 
     // `#CampaignCanvas` has a transform (the zoom), and a transformed box is the reference of its `position:fixed` children: the panel goes to
     // `#campaign-builder`, outside the canvas (core finds it by id, so nothing else changes)
@@ -90,9 +89,6 @@
         card.insertBefore(heading, card.firstChild);
     }
 
-    function openBadge() { this.style.width = (29 + this.querySelector('.patches-node-badge__text').scrollWidth + 4) + 'px'; }
-    function closeBadge() { this.style.width = ''; }
-
     // Decorates every node button inside `scope` that is not decorated yet. Returns how many it decorated.
     function decorate(scope, labels, doc) {
         var links = scope.querySelectorAll('.campaign-event-buttons > a.btn, #CampaignEventPanelLists h4 > .btn');
@@ -110,13 +106,10 @@
             }
             if (!kind) { continue; }
             var span = doc.createElement('span');
-            span.className = 'patches-node-badge__text';
+            span.className = 'badge-text';
             span.textContent = labels[kind] || (link.getAttribute('aria-label') || '').trim();
-            link.classList.add('patches-node-badge');
+            link.classList.add('mp-badge', 'badge-icon', 'badge-md', 'patches-node-badge');
             link.appendChild(span);
-            // core's `.btn span` rules make the intrinsic width of the link just the icon, so the opening is an explicit width, measured when the mouse comes in
-            link.addEventListener('mouseenter', openBadge);
-            link.addEventListener('mouseleave', closeBadge);
             done++;
         }
 

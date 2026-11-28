@@ -12,7 +12,7 @@
 (function (root) {
     'use strict';
 
-    var STATES = 'patches-badge--production patches-badge--failed patches-badge--pending';
+    var STATES = 'badge-green badge-red badge-orange';
 
     /** The status the answer says: published or not (unpublished, expired and pending are "not active"). */
     function statusOf(response) {
@@ -27,7 +27,7 @@
         var active = status === 'published';
 
         return {
-            labelClass: active ? 'patches-badge--production' : 'patches-badge--failed',
+            labelClass: root.mpBadgeClass(active ? 'production' : 'failed'),
             labelText:  active ? cfg.active : cfg.inactive,
             labelIcon:  active ? 'ri-play-fill' : 'ri-stop-fill',
             action:     active ? 'deactivate' : 'activate',
@@ -46,9 +46,10 @@
         var doc = label.ownerDocument, icon = doc.createElement('i'), text = doc.createElement('span');
         icon.className = v.labelIcon;
         icon.setAttribute('aria-hidden', 'true');
-        text.className = 'patches-icon-badge__text';
+        text.className = 'badge-text';
         text.textContent = v.labelText;
         label.textContent = '';
+        label.classList.add('badge-icon', 'badge-sm');
         label.appendChild(icon);
         label.appendChild(text);
         label.setAttribute('title', v.labelText);
@@ -62,12 +63,12 @@
      */
     function extraBadge(doc, o) {
         var badge = doc.createElement('span'), icon = doc.createElement('i'), word = doc.createElement('span');
-        badge.className = 'patches-badge patches-badge--' + o.modifier + ' patches-icon-badge patches-extra-badge' + (o.wide ? ' patches-extra-badge--wide' : '') + (o.extra ? ' ' + o.extra : '');
+        badge.className = 'mp-badge ' + root.mpBadgeClass(o.modifier) + ' badge-icon badge-' + (o.size || 'sm') + ' patches-extra-badge' + (o.wide ? ' badge-wide' : '') + (o.extra ? ' ' + o.extra : '');
         badge.setAttribute('title', o.text);
         badge.setAttribute('aria-label', o.text);
         icon.className = o.icon;
         icon.setAttribute('aria-hidden', 'true');
-        word.className = 'patches-icon-badge__text';
+        word.className = 'badge-text';
         word.textContent = o.text;
         badge.appendChild(icon);
         badge.appendChild(word);
@@ -76,8 +77,8 @@
     }
 
     /** The badge next to the status of a campaign that lets its contacts enter again (allowRestart). Informative only, it is not touched after the table is drawn. */
-    function restartBadge(doc, text) {
-        return extraBadge(doc, {icon: 'ri-arrow-go-back-line', text: text, modifier: 'restart', extra: 'patches-restart-badge'});
+    function restartBadge(doc, text, size) {
+        return extraBadge(doc, {icon: 'ri-arrow-go-back-line', text: text, modifier: 'restart', size: size, extra: 'patches-restart-badge'});
     }
 
     /**
@@ -191,7 +192,7 @@
     }
 
     /**
-     * The contact count of a segment row (`a.col-count`, "Ver 6 Contatos") is a patches-badge like the status: translucent blue
+     * The contact count of a segment row (`a.col-count`, "Ver 6 Contatos") is an mp-badge like the status: translucent blue
      * (--info) when the segment has contacts, translucent gray (--neutral) when it is empty. Core prints it as `label label-gray`
      * with size="sm" and fills the text by ajax after the page loads, so this runs on every change.
      */
@@ -199,17 +200,17 @@
         var badges = doc.querySelectorAll('a.col-count');
         for (var k = 0; k < badges.length; k++) {
             // rebuilding: SegmentUpdateLockSubscriber owns this badge (spinner + "Updating...") until the page reloads
-            if (badges[k].classList.contains('patches-badge--updating')) { continue; }
+            if (badges[k].classList.contains('badge-updating')) { continue; }
             var match = /\d+/.exec(badges[k].textContent);
             // core writes "Sem contatos" / "No contacts" for an empty segment: no number means empty
             var filled = !!match && parseInt(match[0], 10) > 0;
-            var modifier = filled ? 'patches-badge--info' : 'patches-badge--neutral';
-            var other = filled ? 'patches-badge--neutral' : 'patches-badge--info';
+            var modifier = root.mpBadgeClass(filled ? 'info' : 'neutral');
+            var other = root.mpBadgeClass(filled ? 'neutral' : 'info');
             // already right: no DOM write, so no mutation to wake the observers
-            if (badges[k].classList.contains(modifier) && badges[k].classList.contains('patches-badge--soft') && !badges[k].classList.contains(other)) { continue; }
+            if (badges[k].classList.contains(modifier) && badges[k].classList.contains('badge-soft') && !badges[k].classList.contains(other)) { continue; }
             badges[k].removeAttribute('size');
-            badges[k].classList.remove('label', 'label-gray', 'label-blue', 'patches-badge--info', 'patches-badge--neutral', 'patches-badge--soft');
-            badges[k].classList.add('patches-badge', 'patches-badge--soft', modifier);
+            badges[k].classList.remove('label', 'label-gray', 'label-blue', 'badge-blue', 'badge-gray', 'badge-soft');
+            badges[k].classList.add('mp-badge', 'badge-soft', modifier);
         }
     }
 
@@ -253,7 +254,7 @@
 
             var $label = $('.patches-status-label[data-segment-id="' + id + '"]');
             var before = $label.attr('data-status') || 'unpublished';
-            $label.removeClass(STATES).addClass('patches-badge--pending')
+            $label.removeClass(STATES).addClass('badge-orange')
                 .html('<i class="ri-loader-3-line ri-spin" aria-hidden="true"></i>');
 
             if (root.MauticVars) { root.MauticVars.liveCache = []; }
@@ -285,7 +286,7 @@
      */
     function paint($, label, icon, status, $links, attr, cfg) {
         if (icon && /\bri-spin\b/.test(icon.className)) {
-            $(label).removeClass(STATES).addClass('patches-badge--pending')
+            $(label).removeClass(STATES).addClass('badge-orange')
                 .html('<i class="ri-loader-3-line ri-spin" aria-hidden="true"></i>').attr('data-status', 'busy');
             return;
         }
@@ -522,7 +523,7 @@
                 var name = row.querySelector(nameSelector);
                 if (!name) { continue; }
                 label = root.document.createElement('span');
-                label.className = 'patches-badge patches-status-label';
+                label.className = 'mp-badge patches-status-label';
                 label.setAttribute('data-placed', '1');
                 label.setAttribute('data-status', '');
                 name.insertBefore(label, name.firstChild);
@@ -549,9 +550,9 @@
         var rows = doc.querySelectorAll('#leadFieldTable tbody tr');
         for (var k = 0; k < rows.length; k++) {
             var label = rows[k].querySelector('.patches-status-label'), icon = iconOf(rows[k], 'lead-field');
-            if (!label || !icon || !icon.classList.contains('disabled') || label.classList.contains('patches-badge--locked')) { continue; }
-            label.classList.remove('patches-badge--production', 'patches-badge--failed');
-            label.classList.add('patches-badge--locked');
+            if (!label || !icon || !icon.classList.contains('disabled') || label.classList.contains('badge-gray')) { continue; }
+            label.classList.remove('badge-green', 'badge-red');
+            label.classList.add('badge-gray');
         }
     }
 

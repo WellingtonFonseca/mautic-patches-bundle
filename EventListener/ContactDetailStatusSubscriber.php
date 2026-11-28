@@ -20,14 +20,8 @@ class ContactDetailStatusSubscriber implements EventSubscriberInterface
 {
     private const SCRIPT = 'Resources/js/contact-detail-badges.js';
 
-    // 40px is the height of core's buttons in the toolbar; the 8px gap between them is a 5px margin plus the space between inline buttons (about 3px), so the box has the 5px margin. Scoped to the box, so the list's badges keep their size.
-    public const STYLE = '.patches-contact-badges{display:inline-flex;align-items:center;gap:8px;height:40px;margin-right:5px;vertical-align:top}'
-        .'.patches-contact-badges .patches-extra-badge{position:relative;z-index:2;flex:none;display:inline-flex;box-sizing:border-box;height:40px;min-width:0;max-width:40px;margin:0;padding:0;gap:0;'
-        .'justify-content:flex-start;overflow:hidden;border-radius:20px;font-size:14px;transition:max-width .2s ease,box-shadow .2s ease}'
-        .'.patches-contact-badges .patches-extra-badge:hover{z-index:3;max-width:140px;box-shadow:rgba(0,0,0,.2) 0 1px 4px 0}'
-        .'.patches-contact-badges .patches-extra-badge>i{flex:0 0 40px;width:40px;height:40px;display:flex;align-items:center;justify-content:center}'
-        .'.patches-contact-badges .patches-icon-badge__text{padding:0 14px 0 0;opacity:0;transition:opacity .15s ease .05s}'
-        .'.patches-contact-badges .patches-extra-badge:hover .patches-icon-badge__text{opacity:1}';
+    // 40px is the height of core's buttons in the toolbar; the 8px gap between them is a 5px margin plus the space between inline buttons (about 3px), so the box has the 5px margin. The circles are lg badges (badge-lg, 40px), set by the script.
+    public const STYLE = '.patches-contact-badges{display:inline-flex;align-items:center;gap:8px;height:40px;margin-right:5px;vertical-align:top}';
 
     // the title of the component, scoped to it (the modal adds its own margin in the controller)
     public const TITLE_STYLE = '.patches-contact-header .patches-modal-name{margin:0 0 12px;word-break:break-word;float:none}';

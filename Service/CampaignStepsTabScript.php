@@ -50,7 +50,7 @@ class CampaignStepsTabScript
         .'var heading=document.getElementById("patches-steps-heading"),row=button.closest("[data-event-id]");'
         .'if(!heading||!row){return;}'
         .'var badge=document.createElement("span"),icon=document.createElement("i"),word=document.createElement("span"),title=document.createElement("h4"),source=button.querySelector("i");'
-        .'badge.className=button.className.split(" ").filter(function(name){return 0===name.indexOf("patches-badge--");}).concat(["patches-badge","patches-steps-heading-badge"]).join(" ");'
+        .'badge.className=button.className.split(" ").filter(function(name){return 0===name.indexOf("badge-")&&"badge-empty"!==name;}).concat(["mp-badge","patches-steps-heading-badge"]).join(" ");'
         .'icon.className=source?source.className:"";'
         .'icon.setAttribute("aria-hidden","true");'
         .'word.textContent=button.getAttribute("data-heading")||"";'

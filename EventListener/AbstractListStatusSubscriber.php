@@ -9,6 +9,7 @@ use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
+use MauticPlugin\MauticPatchesBundle\Service\BadgeColor;
 use MauticPlugin\MauticPatchesBundle\Service\StatusScript;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -21,44 +22,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 abstract class AbstractListStatusSubscriber implements EventSubscriberInterface
 {
-    // The status badge of the Mautic lists (segment, campaign, user, email) and the contact count of the segment list. It is the twin of N8nDispatchBundle's badge
-    // (.n8ndispatch-badge in n8ndispatch.css), with the same modifiers: a 13px bold uppercase pill, white text, no
-    // icon, 76px wide, green (--production) / red (--failed) / orange while it works (--pending). Keep the two in step.
-    // It does not use core's .label, so core's size and colors do not reach it; .patches-status-label is only the hook of the script.
-    public const BADGE_STYLE = '.patches-badge{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:2px 10px;border-radius:11px;'
-        .'color:#fff;font-size:13px;font-weight:600;line-height:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}'
-        .'.patches-badge--production{background-color:#43a047}'
-        .'.patches-badge--failed{background-color:#e53935}'
-        .'.patches-badge--pending{background-color:#fb8c00}'
-        .'.patches-badge--info{background-color:#1e88e5}'
-        .'.patches-badge--neutral{background-color:#787878}'
-        // --soft: the translucent extra (like a Tailwind opacity) for the colors that have one: the contact count of the segment list
-        .'.patches-badge--info.patches-badge--soft{background-color:rgba(30,136,229,.16);color:#1e88e5;box-shadow:inset 0 0 0 1px rgba(30,136,229,.45)}'
-        .'.patches-badge--neutral.patches-badge--soft{background-color:rgba(120,120,120,.16);color:var(--text-secondary,#6f6f6f);box-shadow:inset 0 0 0 1px rgba(120,120,120,.4)}'
-        // --warning: the count badge while its segment is rebuilding ("<spinner> Updating...")
-        .'.patches-badge--warning.patches-badge--soft{background-color:rgba(251,140,0,.16);color:#fb8c00;box-shadow:inset 0 0 0 1px rgba(251,140,0,.45)}';
-
     /**
      * The badges of the Status column of the lists (segment, campaign, user, email: Resources/js/list-status-toggle.js, addStatusColumn): the status and,
-     * in the campaign list the reentry one, in the segment list the global / filters / warning ones, beside it are 22px circles with a play / stop / reload icon; on hover one opens to the right and
+     * in the campaign list the reentry one, in the segment list the global / filters / warning ones, beside it are 22px circles (`mp-badge badge-icon badge-sm`, Assets/css/badges.css) with a play / stop / reload icon; on hover one opens to the right and
      * shows the word, as the status badge of the n8n campaign card. They sit side by side in the flow of the cell; opening one widens the column and the browser lays out the table (no script). The 76px minimum of the word badge does not apply to them.
+     * Only the layout of the cell is here: the look of the pill is the badge system (colors by name, `badge-green`...).
      */
     public const ICON_BADGE_STYLE = '#leadListTable td,#campaignTable td,#userTable td,table.email-list td,#leadTable td,#leadFieldTable td{white-space:nowrap}'
-        .'td.col-patches-status .patches-status-box{display:flex;align-items:center;gap:6px;height:22px}'
-        .'td.col-patches-status :is(.patches-status-label,.patches-extra-badge){position:relative;z-index:2;flex:none;display:inline-flex;box-sizing:border-box;height:22px;min-width:0;max-width:22px;margin:0;padding:0;gap:0;'
-        .'justify-content:flex-start;overflow:hidden;transition:max-width .2s ease,box-shadow .2s ease}'
-        .'td.col-patches-status :is(.patches-status-label,.patches-extra-badge):hover{z-index:3;max-width:140px;box-shadow:rgba(0,0,0,.2) 0 1px 4px 0}'
-        .'td.col-patches-status :is(.patches-status-label,.patches-extra-badge)>i{flex:0 0 22px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}'
-        .'td.col-patches-status .patches-icon-badge__text{padding:0 10px 0 0;opacity:0;transition:opacity .15s ease .05s}'
-        .'td.col-patches-status :is(.patches-status-label,.patches-extra-badge):hover .patches-icon-badge__text{opacity:1}'
-        // the badges beside the status: informative blue (reentry, global, filters; the red ones are patches-badge--failed); a long word (the warnings of the segment list) gets more room
-        .'.patches-badge--flag,.patches-badge--restart{background-color:#1e88e5}'
-        .'td.col-patches-status .patches-extra-badge--wide:hover{max-width:260px}'
-        // the badges of the email list: one color for the type (campaign and broadcast share it), one for each of A/B test, translation and draft
-        .'.patches-badge--emailtype{background-color:#00897b}.patches-badge--abtest{background-color:#7e57c2}'
-        .'.patches-badge--translation{background-color:#4285f4}.patches-badge--draft{background-color:#546e7a}'
-        // the field list: a field whose status core does not let change (email, a column still being made) is gray
-        .'.patches-badge--locked{background-color:#9e9e9e}';
+        .'td.col-patches-status .patches-status-box{display:flex;align-items:center;gap:6px;height:22px}';
 
     public function __construct(
         protected TranslatorInterface $translator,
@@ -121,8 +92,8 @@ abstract class AbstractListStatusSubscriber implements EventSubscriberInterface
 
         $published = $item->isPublished();
         $customContentEvent->addContent(sprintf(
-            '<span class="patches-badge %s patches-status-label" data-%s-id="%d" data-status="%s"%s>%s</span>',
-            $published ? 'patches-badge--production' : 'patches-badge--failed',
+            '<span class="mp-badge %s patches-status-label" data-%s-id="%d" data-status="%s"%s>%s</span>',
+            BadgeColor::cssClass($published ? 'production' : 'failed'),
             $this->key(),
             $item->getId(),
             $published ? 'published' : 'unpublished',

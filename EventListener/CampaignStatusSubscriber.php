@@ -23,7 +23,7 @@ use Mautic\CampaignBundle\Entity\Campaign;
  */
 class CampaignStatusSubscriber extends AbstractListStatusSubscriber
 {
-    // the badge's own style (the pill, its width, hidden until placed) is AbstractListStatusSubscriber::BADGE_STYLE and SegmentStatusSubscriber::STYLE, on every page
+    // the badge's own style (the pill, its width, hidden until placed) is Assets/css/badges.css (mp-badge) and SegmentStatusSubscriber::STYLE, on every page
     public const STYLE = 'tr i[class*="campaign-publish-icon"]{display:none!important}'
         .'a[data-campaign-status-action]:hover{color:var(--text-inverse)!important}'
         .'a[data-campaign-status-action="deactivate"]:hover{background-color:var(--support-error)!important}'

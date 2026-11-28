@@ -49,7 +49,8 @@ final class StatusScript
             'style'      => $style,
         ];
 
-        return self::tag(self::PATH)
+        return self::tag('Assets/js/badge-color.js')
+            .self::tag(self::PATH)
             .('' !== $companionScript ? self::tag($companionScript) : '')
             .'<script>window.mauticPatchesListStatusApi&&mauticPatchesListStatusApi.'.$installFunction.'&&mauticPatchesListStatusApi.'.$installFunction.'(mQuery,Mautic,'.json_encode($config, JSON_UNESCAPED_UNICODE).');</script>';
     }

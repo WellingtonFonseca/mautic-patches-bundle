@@ -40,14 +40,9 @@ class SegmentCampaignDetailStatusSubscriber implements EventSubscriberInterface
     private const SCRIPT = 'Resources/js/segment-campaign-detail-badges.js';
 
     // The contacts badge of the segment (the pill of the list's contacts column, as tall as the circles beside it) and the "Updated on ..." line
-    // under the toolbar (14px, right-aligned). Colors as .patches-badge--info / --neutral / --warning with --soft of AbstractListStatusSubscriber.
+    // under the toolbar (14px, right-aligned). Colors: badge-soft + badge-blue / badge-gray / badge-orange (Assets/css/badges.css).
     private const SEGMENT_STYLE = '.patches-details-badges .patches-count-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;height:40px;margin:0;padding:0 14px;'
         .'border-radius:20px;gap:4px;font-size:14px;font-weight:600;line-height:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;text-decoration:none}'
-        .'.patches-count-badge.patches-badge--info{background-color:rgba(30,136,229,.16);color:#1e88e5;box-shadow:inset 0 0 0 1px rgba(30,136,229,.45)}'
-        .'.patches-count-badge.patches-badge--neutral{background-color:rgba(120,120,120,.16);color:var(--text-secondary,#6f6f6f);box-shadow:inset 0 0 0 1px rgba(120,120,120,.4)}'
-        .'.patches-count-badge.patches-badge--warning{background-color:rgba(251,140,0,.16);color:#fb8c00;box-shadow:inset 0 0 0 1px rgba(251,140,0,.45)}'
-        // the Distinct badge of a segment that has the setting on (orange, like the pending one)
-        .'.patches-badge--distinct{background-color:#fb8c00}'
         .'.patches-count-badge>svg{display:block;flex:none;margin:0!important;vertical-align:baseline!important}'
         .'.patches-count-badge>.mautic-patches-updating-text{display:inline;animation:none;line-height:inherit}'
         .'.patches-segment-updated{display:block;margin:4px 0 0;font-size:14px;text-align:right}'

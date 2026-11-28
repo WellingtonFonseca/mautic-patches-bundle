@@ -102,7 +102,7 @@ class SegmentUpdateLockSubscriber implements EventSubscriberInterface
                 ? '$line.empty().append(mQuery("<small class=\\"mautic-patches-updating\\"></small>").append($spinner).append(mQuery("<span class=\\"mautic-patches-updating-text\\"></span>").text($line.data("updating-text"))));'
                 // Segment: the spinner and "Updating..." go inside the row's contact count badge (soft orange, "warn"); the old spot only holds a ".".
                 : 'var $badge=$line.closest("tr").find("a.col-count");'
-                .'$badge.removeClass("label label-gray label-blue patches-badge--info patches-badge--neutral").addClass("patches-badge patches-badge--soft patches-badge--warning patches-badge--updating").empty().append($spinner).append(mQuery("<span class=\\"mautic-patches-updating-text\\"></span>").text($line.data("updating-text")));'
+                .'$badge.removeClass("label label-gray label-blue badge-blue badge-gray").addClass("mp-badge badge-soft badge-orange badge-updating").empty().append($spinner).append(mQuery("<span class=\\"mautic-patches-updating-text\\"></span>").text($line.data("updating-text")));'
                 .'$line.empty().append(mQuery("<small></small>").text("."));')
             .'});'
             // The segment's own page (segment-campaign-detail-badges.js): its contacts badge and "Updated on" line get the same swap.
@@ -110,7 +110,7 @@ class SegmentUpdateLockSubscriber implements EventSubscriberInterface
                 .'var $b=mQuery(this),id=String($b.data("segment-id"));'
                 .'if(!locked[id]||$b.data("mauticPatchesUpdating")){return;}'
                 .'$b.data("mauticPatchesUpdating",true);'
-                .'$b.removeClass("patches-badge--info patches-badge--neutral").addClass("patches-badge--warning").empty().append(mQuery(\''.self::SPINNER_SVG.'\')).append(mQuery("<span class=\\"mautic-patches-updating-text\\"></span>").text($b.data("updating-text")));'
+                .'$b.removeClass("badge-blue badge-gray").addClass("badge-orange").empty().append(mQuery(\''.self::SPINNER_SVG.'\')).append(mQuery("<span class=\\"mautic-patches-updating-text\\"></span>").text($b.data("updating-text")));'
                 .'});'
                 .'mQuery(".patches-segment-updated").each(function(){'
                 .'var $l=mQuery(this),id=String($l.data("segment-id"));'

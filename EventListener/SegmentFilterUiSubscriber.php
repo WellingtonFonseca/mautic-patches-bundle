@@ -119,15 +119,7 @@ class SegmentFilterUiSubscriber implements EventSubscriberInterface
         .'.patches-sf-field .patches-field-group .input-group-addon{display:flex;align-items:center;flex:none;box-sizing:border-box;width:auto;min-width:33.333%;white-space:nowrap}'
         .'.patches-sf-field .patches-field-group .patches-field-input{flex:1 1 auto;min-width:0;width:100%}'
         .'.patches-sf-main>.patches-filter-actions{flex:none;margin:0;display:flex;align-items:center;gap:6px;height:34px}'
-        .'.patches-sf-row .patches-filter-badge{position:relative;z-index:2;flex:none;display:inline-flex;box-sizing:border-box;height:29px;min-width:0;max-width:29px;margin:0;padding:0;gap:0;'
-        .'justify-content:flex-start;overflow:hidden;border-radius:14.5px;font-size:14px;color:#fff;text-decoration:none;transition:max-width .2s ease,box-shadow .2s ease}'
-        // the clone badge: the lilac of the test badge of the campaign builder (#patches-steps-container .patches-badge--test)
-        .'.patches-badge--test{background-color:#7e57c2}'
-        .'.patches-sf-row .patches-filter-badge.patches-off{visibility:hidden;pointer-events:none}'
-        .'.patches-sf-row .patches-filter-badge:hover{z-index:3;max-width:200px;box-shadow:rgba(0,0,0,.2) 0 1px 4px 0;color:#fff}'
-        .'.patches-sf-row .patches-filter-badge>i{flex:0 0 29px;width:29px;height:29px;font-size:21px;display:flex;align-items:center;justify-content:center}'
-        .'.patches-sf-row .patches-filter-badge .patches-icon-badge__text{padding:0 12px 0 0;opacity:0;transition:opacity .15s ease .05s}'
-        .'.patches-sf-row .patches-filter-badge:hover .patches-icon-badge__text{opacity:1}';
+        .'.patches-sf-row .patches-filter-badge.patches-off{visibility:hidden;pointer-events:none}';
 
     public function __construct(private ?CoreParametersHelper $coreParametersHelper = null, private ?RequestStack $requestStack = null, private ?TranslatorInterface $translator = null)
     {
@@ -159,7 +151,7 @@ class SegmentFilterUiSubscriber implements EventSubscriberInterface
         $js = __DIR__.'/../Resources/js/';
 
         $customContentEvent->addContent(
-            '<style>'.AbstractListStatusSubscriber::BADGE_STYLE.self::DOCK_STYLE.self::STYLE.'</style>'
+            BadgeAssetsSubscriber::html().'<style>'.self::DOCK_STYLE.self::STYLE.'</style>'
             .'<script>'.file_get_contents($js.'segment-filter-form.js').file_get_contents($js.'segment-filter-ui.js')
             .';MauticPatchesSegmentFilterUi.install(mQuery,Mautic,'.json_encode($this->relativeDates(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE).');</script>'
         );

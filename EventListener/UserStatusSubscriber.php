@@ -23,7 +23,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class UserStatusSubscriber extends AbstractListStatusSubscriber
 {
-    // the badge's own style (the pill, its width, hidden until placed) is AbstractListStatusSubscriber::BADGE_STYLE and SegmentStatusSubscriber::STYLE, on every page
+    // the badge's own style (the pill, its width, hidden until placed) is Assets/css/badges.css (mp-badge) and SegmentStatusSubscriber::STYLE, on every page
     public const STYLE = '#userTable i[class*="user-publish-icon"]{display:none!important}'
         .'a[data-user-status-action]:hover{color:var(--text-inverse)!important}'
         .'a[data-user-status-action="deactivate"]:hover{background-color:var(--support-error)!important}'

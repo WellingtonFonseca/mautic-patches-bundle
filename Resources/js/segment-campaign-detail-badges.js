@@ -77,7 +77,7 @@
      */
     function countBadge(doc, seg) {
         var a = doc.createElement('a');
-        a.className = 'patches-count-badge patches-badge ' + (seg.count > 0 ? 'patches-badge--info' : 'patches-badge--neutral');
+        a.className = 'patches-count-badge mp-badge badge-soft ' + (seg.count > 0 ? 'badge-blue' : 'badge-gray');
         a.setAttribute('data-segment-id', seg.id);
         a.setAttribute('data-updating-text', seg.updatingText);
         a.setAttribute('data-toggle', 'ajax');
@@ -92,7 +92,8 @@
         var box = doc.createElement('div');
         box.className = BOX_CLASS;
         badgesOf(marker, cfg).forEach(function (b) {
-            box.appendChild(b.channel === 'restart' ? list.restartBadge(doc, cfg.restart) : list.extraBadge(doc, b));
+            b.size = 'lg';
+            box.appendChild(b.channel === 'restart' ? list.restartBadge(doc, cfg.restart, 'lg') : list.extraBadge(doc, b));
         });
         if (marker.segment) { box.insertBefore(countBadge(doc, marker.segment), box.firstChild); }
 

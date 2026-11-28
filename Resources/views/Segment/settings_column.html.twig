@@ -1,10 +1,10 @@
 {#
   The read-only twin of the right column of the segment edit form (SegmentDistinctTabSubscriber builds the edit one with JS): same
-  classes, so the same look (badge styles come from that subscriber's <style>, present on every page). Fed by SegmentSettingsColumn from the saved
+  classes, so the same look (badge styles: Assets/css/badges.css, on every page). Fed by SegmentSettingsColumn from the saved
   data: no form, no inputs. Used by the segment page (SegmentSettingsController) and the details modal.
 #}
 {% macro title(icon, modifier, text) %}
-    <div class="row"><div class="form-group col-xs-12 patches-segment-distinct-title"><span class="patches-badge patches-badge--{{ modifier }} patches-icon-badge patches-extra-badge"><i class="{{ icon }}" aria-hidden="true"></i><span class="patches-icon-badge__text">{{ text }}</span></span></div></div>
+    <div class="row"><div class="form-group col-xs-12 patches-segment-distinct-title"><span class="mp-badge {{ modifier|badge_color }} badge-icon badge-lg badge-open patches-extra-badge"><i class="{{ icon }}" aria-hidden="true"></i><span class="badge-text">{{ text }}</span></span></div></div>
 {% endmacro %}
 {% macro toggle(item) %}
     <div class="row">

@@ -18,9 +18,9 @@
     var Form = null;
 
     var BADGES = [
-        {key: 'copy', icon: 'ri-add-line', css: 'patches-badge--test', label: 'Clone'},
-        {key: 'duplicate', icon: 'ri-add-line', css: 'patches-badge--flag', label: LABEL},
-        {key: 'remove', icon: 'ri-subtract-line', css: 'patches-badge--failed', label: 'Remover'}
+        {key: 'copy', icon: 'ri-add-line', css: 'clone', label: 'Clone'},
+        {key: 'duplicate', icon: 'ri-add-line', css: 'duplicate', label: LABEL},
+        {key: 'remove', icon: 'ri-subtract-line', css: 'remove', label: 'Remover'}
     ];
 
     function blockTyping(e) {
@@ -51,10 +51,10 @@
     function badges($) {
         var $actions = $('<div class="patches-filter-actions"></div>');
         BADGES.forEach(function (def) {
-            $('<a href="javascript: void(0);" role="button" class="patches-badge patches-filter-badge ' + def.css + '"></a>')
+            $('<a href="javascript: void(0);" role="button" class="mp-badge badge-icon badge-md patches-filter-badge ' + window.mpBadgeClass(def.css) + '"></a>')
                 .attr({'aria-label': def.label, 'data-action': def.key})
                 .append('<i class="' + def.icon + '" aria-hidden="true"></i>')
-                .append($('<span class="patches-icon-badge__text"></span>').text(def.label))
+                .append($('<span class="badge-text"></span>').text(def.label))
                 .appendTo($actions);
         });
 
@@ -67,8 +67,8 @@
         // the cells and the badges are one line (main), the alerts sit in the value column, below the value field
         var $main = $('<div class="patches-sf-main"></div>').appendTo($body);
         // the column of the move badge (press and hold it to move the filter: the only drag handle of the row); on hover the badge opens and pushes the other cells
-        $main.append($('<div class="patches-sf-move"></div>').append($('<a href="javascript: void(0);" role="button" class="patches-badge patches-badge--neutral patches-filter-badge patches-sf-drag" data-action="drag" aria-label="Mover"></a>')
-            .append('<i class="ri-expand-up-down-line" aria-hidden="true"></i>').append('<span class="patches-icon-badge__text">Mover</span>')));
+        $main.append($('<div class="patches-sf-move"></div>').append($('<a href="javascript: void(0);" role="button" class="mp-badge badge-gray badge-icon badge-md patches-filter-badge patches-sf-drag" data-action="drag" aria-label="Mover"></a>')
+            .append('<i class="ri-expand-up-down-line" aria-hidden="true"></i>').append('<span class="badge-text">Mover</span>')));
         $main.append('<div class="patches-sf-glue"><select class="form-control not-chosen" data-patches-sf="glue"></select></div>');
         $main.append($('<div class="patches-sf-field"></div>').append(fieldCell($, data)));
         $main.append('<div class="patches-sf-operator"><select class="form-control not-chosen" data-patches-sf="operator"></select></div>');

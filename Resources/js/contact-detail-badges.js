@@ -46,7 +46,7 @@
         var box = doc.createElement('div');
         box.className = 'patches-details-badges';
         box.setAttribute('data-state', sign);
-        for (var k = 0; k < badges.length; k++) { box.appendChild(list.extraBadge(doc, badges[k])); }
+        for (var k = 0; k < badges.length; k++) { badges[k].size = 'lg'; box.appendChild(list.extraBadge(doc, badges[k])); }
         var title = host.querySelector('.patches-modal-name');
         host.insertBefore(box, title ? title.nextSibling : host.firstChild);
 

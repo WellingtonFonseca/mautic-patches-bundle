@@ -28,7 +28,7 @@ class SegmentStatusSubscriber extends AbstractListStatusSubscriber
 {
     // The badge stays invisible until the script has placed it at the start of the name, so it does not flash at the end; the
     // description core prints under the name in the segment, campaign and email rows (the rows with a badge inside) is hidden.
-    public const STYLE = self::BADGE_STYLE.self::ICON_BADGE_STYLE
+    public const STYLE = self::ICON_BADGE_STYLE
         .'i[class*="lead-list-publish-icon"]{display:none!important}'
         // the label leaves the name cell for the Status column (the script), so the rule that found the description by the label is by table
         .'#leadListTable td > div.text-muted,#campaignTable td > div.text-muted,table.email-list td > div.text-muted{display:none!important}'
@@ -41,7 +41,6 @@ class SegmentStatusSubscriber extends AbstractListStatusSubscriber
         .'a[data-segment-status-action="deactivate"]:hover{background-color:var(--support-error)!important}'
         .'a[data-segment-status-action="activate"]:hover{background-color:var(--support-success)!important}'
         .'a[data-segment-status-action]:hover *{color:inherit!important}'
-        .'.patches-badge--distinct{background-color:#fb8c00}'
         .'li:has(>a[hidden][href*="/s/segment-rebuild/"]){display:none!important}'; // Update of an inactive segment, shown by the script on activation
 
     public function __construct(
