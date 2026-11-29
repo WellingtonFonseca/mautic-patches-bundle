@@ -1,0 +1,5 @@
+titulo: Mautic Patches: guia do plugin
+marca: Mautic Patches
+submarca: Plugin do Mautic · pt-BR
+subtitulo: Plugin Mautic Patches do Mautic · 28/11/2026
+rodape: Fonte: plugin mautic-patches-bundle-5 (wiki/ e Config/config.php). Os exemplos, ids e nomes são fictícios.
