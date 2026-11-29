@@ -1,6 +1,6 @@
 <p align="center"><img src="Assets/img/mauticpatches.png" alt="Mautic Patches" height="160"></p>
 
-<h3 align="center">Mautic Patches • 0.9.1</h3>
+<h3 align="center">Mautic Patches • 0.10.1</h3>
 
 Mautic 5 plugin that holds small, targeted fixes for bugs in Mautic's own
 **core** (not this workspace's other plugins), applied through Mautic's

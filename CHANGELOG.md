@@ -13,6 +13,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 - A animação dos selos agora dura 50 ms e não é mais desligada pela opção de reduzir movimento
 - Nova rota da API GET /api/plugins-installed (somente leitura, permissão plugin:plugins:manage): retorna a versão do Mautic e a lista de plugins instalados (nome, bundle, versão, ausente, publicado)
 - Na aba Sobre da janela do plugin, o nome agora aparece como Mautic Patches • versão (a versão instalada, lida de Config/config.php)
+- Novas rotas da API de acessos: GET /api/access/permissions (catálogo de permissões), GET /api/access/roles/definition?name= e GET /api/access/roles/definitions (exportam a definição portátil de um papel ou de todos; permissão user:roles:view) e POST /api/access/roles/apply (aplica definições de papéis, só administrador; simulação por padrão, modo replace ou merge, com trava do último administrador)
 
 ## 2026-11-27
 - No canvas da campanha, os botões Clonar, Editar e Remover de cada bloco viraram selos com ícone que abrem o texto ao passar o mouse, na mesma ordem e cores, em coluna na borda direita do bloco. O painel que abre ao clicar num ponto de conexão fica fixo embaixo, no centro da tela, com selo Voltar nas listas, título no cartão do evento clonado e o rodapé de cada cartão inteiro clicável
