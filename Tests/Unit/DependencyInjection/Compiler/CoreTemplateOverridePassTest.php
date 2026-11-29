@@ -22,10 +22,13 @@ class CoreTemplateOverridePassTest extends TestCase
         (new CoreTemplateOverridePass())->process($container);
 
         $calls = $container->getDefinition('twig.loader.native_filesystem')->getMethodCalls();
-        $this->assertCount(1, $calls);
+        $this->assertCount(2, $calls);
         $this->assertSame('prependPath', $calls[0][0]);
         $this->assertSame([realpath(CoreTemplateOverridePass::FOLDER), 'MauticCampaign'], $calls[0][1]);
         $this->assertDirectoryExists($calls[0][1][0]);
+        $this->assertSame('prependPath', $calls[1][0]);
+        $this->assertSame([realpath(CoreTemplateOverridePass::API_FOLDER), 'MauticApi'], $calls[1][1]);
+        $this->assertDirectoryExists($calls[1][1][0]);
     }
 
     public function testNothingHappensWithoutTwigsLoader(): void
