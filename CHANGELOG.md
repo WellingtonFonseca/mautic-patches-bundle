@@ -2,6 +2,10 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-11-29
+- Corrigido o texto quebrado da tela de consentimento OAuth ("%nome do app%"): agora mostra o nome do aplicativo
+- Removida a API de acessos (/api/access: permissões, papéis e usuários); ela agora fica no plugin MCP
+
 ## 2026-11-28 · v0.7.1
 <!-- v0.9.0 -->
 <!-- v0.9.1 -->
