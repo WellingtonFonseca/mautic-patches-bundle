@@ -34,4 +34,22 @@ final class AccessGuard
 
         return $blockers;
     }
+
+    /**
+     * Deleting or deactivating a user: not yourself, not the last active admin.
+     *
+     * @return string[]
+     */
+    public function userRemovalBlockers(bool $isSelf, string $verb, bool $targetIsActiveAdmin, int $activeAdmins): array
+    {
+        $blockers = [];
+        if ($isSelf) {
+            $blockers[] = sprintf('Cannot have your own user %s.', $verb);
+        }
+        if ($targetIsActiveAdmin && $activeAdmins <= 1) {
+            $blockers[] = 'Would leave no active admin user.';
+        }
+
+        return $blockers;
+    }
 }

@@ -208,6 +208,34 @@ return [
                 'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\AccessRoleApiController::applyAction',
                 'method'     => 'POST',
             ],
+            'mautic_patches_api_access_user_definitions' => [
+                'path'       => '/access/users/definitions',
+                'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\AccessUserApiController::definitionsAction',
+                'method'     => 'GET',
+            ],
+            'mautic_patches_api_access_user_apply' => [
+                'path'       => '/access/users/apply',
+                'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\AccessUserApiController::applyAction',
+                'method'     => 'POST',
+            ],
+            'mautic_patches_api_access_user_delete' => [
+                'path'       => '/access/users/{id}/delete',
+                'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\AccessUserApiController::deleteAction',
+                'method'     => 'POST',
+                'requirements' => ['id' => '\\d+'],
+            ],
+            'mautic_patches_api_access_user_active' => [
+                'path'       => '/access/users/{id}/active',
+                'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\AccessUserApiController::activeAction',
+                'method'     => 'POST',
+                'requirements' => ['id' => '\\d+'],
+            ],
+            'mautic_patches_api_access_user_reset' => [
+                'path'       => '/access/users/{id}/reset',
+                'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\AccessUserApiController::resetAction',
+                'method'     => 'POST',
+                'requirements' => ['id' => '\\d+'],
+            ],
             'mautic_patches_api_plugins_installed' => [
                 'path'       => '/plugins-installed',
                 'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\PluginsInstalledApiController::listAction',
