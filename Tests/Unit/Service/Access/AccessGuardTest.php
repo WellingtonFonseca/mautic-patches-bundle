@@ -42,4 +42,15 @@ class AccessGuardTest extends TestCase
         $this->assertSame([], $guard->adminRoleBlockers(true, true, 2, 1));
         $this->assertSame([], $guard->adminRoleBlockers(false, false, 0, 0));
     }
+
+    public function testUserCannotRemoveItselfNorTheLastActiveAdmin(): void
+    {
+        $guard = new AccessGuard();
+
+        $this->assertSame(['Cannot have your own user deleted.'], $guard->userRemovalBlockers(true, 'deleted', false, 3));
+        $this->assertSame(['Would leave no active admin user.'], $guard->userRemovalBlockers(false, 'deactivated', true, 1));
+        $this->assertCount(2, $guard->userRemovalBlockers(true, 'deactivated', true, 1));
+        $this->assertSame([], $guard->userRemovalBlockers(false, 'deleted', true, 2));
+        $this->assertSame([], $guard->userRemovalBlockers(false, 'deleted', false, 1));
+    }
 }
