@@ -85,6 +85,25 @@ def table(lines, cls):
     return h + '</table>'
 
 
+ITEM = re.compile(r'(\s*)(-|\d+\.) (.*)')
+
+
+def lista(lines):
+    """Lista com itens aninhados por indentação (- ou 1.)."""
+    tag = 'ol' if lines[0].lstrip()[0].isdigit() else 'ul'
+    ind = len(ITEM.match(lines[0]).group(1))
+    out, i = [], 0
+    while i < len(lines):
+        m = ITEM.match(lines[i])
+        j = i + 1
+        while j < len(lines) and len(ITEM.match(lines[j]).group(1)) > ind:
+            j += 1
+        sub = '\n' + lista(lines[i + 1:j]) if j > i + 1 else ''
+        out.append('<li>%s%s</li>' % (inline(m.group(3)), sub))
+        i = j
+    return '<%s>\n%s\n</%s>' % (tag, '\n'.join(out), tag)
+
+
 def blocks(body, params):
     """Retorna (html da esquerda, [html dos painéis], [(id, h2)])."""
     left, panels, heads = [], [], []
@@ -97,8 +116,10 @@ def blocks(body, params):
         elif ln.startswith(':::'):
             name, _, arg = ln[3:].partition(' ')
             j = i + 1
-            while lines[j] != ':::':
+            while j < len(lines) and lines[j] != ':::':
                 j += 1
+            if j >= len(lines):
+                raise SystemExit('build.py: ":::" sem fechamento (bloco aberto na linha %d do corpo)' % (i + 1))
             inner = lines[i + 1:j]
             i = j + 1
             if name == 'codigo':
@@ -143,15 +164,15 @@ def blocks(body, params):
                 j += 1
             left.append(table(lines[i:j], 'params' if params else ''))
             i = j
-        elif ln.startswith('- '):
+        elif ITEM.match(ln):
             j = i
-            while j < len(lines) and lines[j].startswith('- '):
+            while j < len(lines) and ITEM.match(lines[j]):
                 j += 1
-            left.append('<ul>\n%s\n</ul>' % '\n'.join('  <li>%s</li>' % inline(x[2:]) for x in lines[i:j]))
+            left.append(lista(lines[i:j]))
             i = j
         else:
             j = i
-            while j < len(lines) and lines[j].strip() and not re.match(r'(:::|\{\{|#|\||- )', lines[j]):
+            while j < len(lines) and lines[j].strip() and not re.match(r'(:::|\{\{|#|\||- |\s+- |\d+\. |\s+\d+\. )', lines[j]):
                 j += 1
             if j == i:
                 raise SystemExit('build.py: linha sem sintaxe suportada: %r' % lines[i])

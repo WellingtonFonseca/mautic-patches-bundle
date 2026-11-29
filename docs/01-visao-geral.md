@@ -26,7 +26,7 @@ grupo: Visão geral
 | Formulários e outros | Campos de data e hora, tradução, janela de erro do construtor de email, ícone do plugin e menu lateral |
 
 - Cada área tem a sua página neste guia.
-- Esta documentação detalha, por enquanto, as listas e a aparência.
+- Esta documentação cobre todas as áreas acima: listas e status, aparência e temas, campanhas (com espera e condição), segmentos, contatos e emails, campos personalizados, desempenho, e formulários e outros.
 
 ## 3. Funciona sozinho {#sozinho}
 
