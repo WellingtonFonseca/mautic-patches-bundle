@@ -136,7 +136,7 @@ class AccessRoleDefinition
             'roles'     => $reports,
         ];
         if ($refused || $dryRun) {
-            return $summary;
+            return $this->asObjects($summary);
         }
 
         foreach ($plans as $plan) {
@@ -146,6 +146,23 @@ class AccessRoleDefinition
         }
         $summary['applied'] = true;
         $this->audit($summary, $source);
+
+        return $this->asObjects($summary);
+    }
+
+    /**
+     * The maps of a report are objects in the JSON even when empty ({} and not []).
+     *
+     * @param array<string, mixed> $summary
+     *
+     * @return array<string, mixed>
+     */
+    private function asObjects(array $summary): array
+    {
+        foreach ($summary['roles'] as &$report) {
+            $report['added']   = (object) $report['added'];
+            $report['removed'] = (object) $report['removed'];
+        }
 
         return $summary;
     }
@@ -160,7 +177,7 @@ class AccessRoleDefinition
             'name'        => (string) $role->getName(),
             'description' => (string) $role->getDescription(),
             'isAdmin'     => $role->isAdmin(),
-            'permissions' => $role->isAdmin() ? [] : $this->normalizePermissions((array) $role->getRawPermissions()),
+            'permissions' => (object) ($role->isAdmin() ? [] : $this->normalizePermissions((array) $role->getRawPermissions())),
         ];
     }
 
