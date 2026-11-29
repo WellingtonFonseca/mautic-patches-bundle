@@ -80,7 +80,7 @@ class AccessRoleDefinition
     public function exportAll(string $source = ''): array
     {
         $roles = $this->em->getRepository(Role::class)->findBy([], ['name' => 'ASC']);
-        $names = array_count_values(array_map(static fn (Role $role): string => (string) $role->getName(), $roles));
+        $names = array_count_values(array_map(static fn (Role $role): string => mb_strtolower((string) $role->getName()), $roles));
         $dups  = array_keys(array_filter($names, static fn (int $count): bool => $count > 1));
         if ([] !== $dups) {
             throw new AccessDefinitionException('Roles with the same name, rename them first: '.implode(', ', $dups), 409);
@@ -116,10 +116,11 @@ class AccessRoleDefinition
         $seen    = [];
         foreach ($definitions as $definition) {
             $plan = $this->plan($this->normalize($definition), $mode, $catalog);
-            if (isset($seen[$plan['name']])) {
+            $key = mb_strtolower($plan['name']);
+            if (isset($seen[$key])) {
                 throw new AccessDefinitionException(sprintf('Role "%s" is twice in the request.', $plan['name']), 400);
             }
-            $seen[$plan['name']] = true;
+            $seen[$key]          = true;
             $plans[]             = $plan;
         }
 
@@ -139,13 +140,22 @@ class AccessRoleDefinition
             return $this->asObjects($summary);
         }
 
-        foreach ($plans as $plan) {
-            if ($plan['report']['changed']) {
-                $this->save($plan);
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            foreach ($plans as $plan) {
+                if ($plan['report']['changed']) {
+                    $this->save($plan);
+                }
             }
+            $summary['applied'] = true;
+            $this->audit($summary, $source);
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+
+            throw $e;
         }
-        $summary['applied'] = true;
-        $this->audit($summary, $source);
 
         return $this->asObjects($summary);
     }
