@@ -81,10 +81,10 @@ class AccessUserDefinition
 
         $blockedBy = $this->blockers($plans, $caller);
         $summary   = [
-            'dryRun'     => $dryRun,
-            'applied'    => false,
-            'blockedBy'  => $blockedBy,
-            'users'      => array_map(static fn (array $plan): array => $plan['report'], $plans),
+            'dryRun'       => $dryRun,
+            'applied'      => false,
+            'blockedBy'    => $blockedBy,
+            'users'        => array_map(static fn (array $plan): array => $plan['report'], $plans),
             'onlyOnTarget' => $this->onlyOnTarget($seen),
         ];
         if ([] !== $blockedBy || $dryRun) {
@@ -294,8 +294,8 @@ class AccessUserDefinition
             if (!$user instanceof User || $plan['report']['skipped'] || !$plan['report']['changed']) {
                 continue;
             }
-            $def        = $plan['definition'];
-            $wasAdmin   = $this->isActiveAdmin($user);
+            $def         = $plan['definition'];
+            $wasAdmin    = $this->isActiveAdmin($user);
             $willBeAdmin = $def['active'] && $plan['role'] instanceof Role && $plan['role']->isAdmin();
             $after += ($willBeAdmin ? 1 : 0) - ($wasAdmin ? 1 : 0);
             if ((int) $user->getId() === (int) $caller->getId() && ($wasAdmin && !$willBeAdmin)) {
