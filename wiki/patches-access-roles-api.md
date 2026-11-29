@@ -13,3 +13,11 @@ The /api/access routes: permission catalog, portable role definition (export) an
 - A real apply saves all roles and the audit entry (bundle `user`, object `access`, action `apply`) in ONE DB transaction: an error on role N rolls back the earlier roles.
 - The guards live only in these routes (and the MCP tools that call the same services), not in Mautic's own role screens.
 - Errors use the Mautic API shape `{"errors":[{"code","message"}]}`.
+
+## Users routes (/api/access/users)
+
+- Routes: `GET /definitions?roleName=`, `POST /apply`, `POST /{id}/delete`, `POST /{id}/active` (body `{"active": bool}`), `POST /{id}/reset`. Code: Controller/Api/AccessUserApiController.php, Service/Access/AccessUserDefinition.php.
+- Export too is admin only: it carries the password hash. Formats `mautic.access.user.v1` / `mautic.access.users.v1`; the username is the key, role goes by name.
+- The hash is saved as is (no hasher), so one person logs in to every instance with one password. Never exported or applied: plain password, reset tokens, API keys, lastLogin, preferences.
+- Apply: body `definitions` (non-empty list), `dryRun` (default true), `sendReset` (default false), `source`; an apply never deletes users. Same all-in-one transaction and audit entry as roles.
+- Guards (AccessGuard::userRemovalBlockers) only on delete and deactivate: not yourself, not the last active admin. A blocked act answers 200 with `applied: false` and `blockedBy`.
