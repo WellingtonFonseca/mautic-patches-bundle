@@ -6,6 +6,7 @@ namespace MauticPlugin\MauticPatchesBundle\EventListener;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Mautic\ApiBundle\Entity\oAuth2\Client;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Service\FlashBag;
 use Mautic\UserBundle\Entity\Role;
 use Mautic\UserBundle\Event\RoleEvent;
@@ -29,7 +30,8 @@ class RoleApiCredentialDeleteSubscriber implements EventSubscriberInterface
     public function __construct(
         private EntityManagerInterface $em,
         private TranslatorInterface $translator,
-        private FlashBag $flashBag
+        private FlashBag $flashBag,
+        private CorePermissions $security
     ) {
     }
 
@@ -54,6 +56,11 @@ class RoleApiCredentialDeleteSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
         if (!$request->isMethod('POST') || self::BATCH_CONTROLLER !== $request->attributes->get('_controller')) {
+            return;
+        }
+
+        // Core checks the permission only after this event; without it the credential names must not reach the flash.
+        if (!$this->security->isGranted('user:roles:delete')) {
             return;
         }
 
