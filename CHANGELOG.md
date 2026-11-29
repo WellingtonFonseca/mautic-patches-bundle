@@ -4,6 +4,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 
 ## 2026-11-29
 <!-- v0.13.2 -->
+<!-- v0.14.0 -->
 - Corrigido o erro 500 ao excluir um papel usado por credencial de API: agora o papel é mantido e a mensagem de erro informa quais credenciais o usam (também na exclusão em lote)
 - Corrigido o texto quebrado da tela de consentimento OAuth ("%nome do app%"): agora mostra o nome do aplicativo
 - Removida a API de acessos (/api/access: permissões, papéis e usuários); ela agora fica no plugin MCP
