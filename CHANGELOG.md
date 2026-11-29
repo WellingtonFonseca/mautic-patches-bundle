@@ -9,6 +9,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 <!-- v0.10.1 -->
 <!-- v0.11.0 -->
 <!-- v0.12.0 -->
+<!-- v0.13.0 -->
 - Os selos (badges) das listas, do canvas da campanha e dos detalhes agora seguem um único sistema de cores por nome (verde, vermelho, laranja, azul, roxo, verde-azulado, cinza), mantendo as cores de hoje; o selo de teste tem cor própria (roxo) e as animações dos selos foram unificadas (50 ms)
 <!-- v0.8.0 -->
 <!-- v0.8.1 -->
