@@ -68,7 +68,8 @@ class AccessUserDefinition
         }
 
         $plans = [];
-        $seen  = [];
+        $seen   = [];
+        $emails = [];
         foreach ($definitions as $definition) {
             $plan = $this->plan($this->normalize($definition));
             $key  = mb_strtolower($plan['username']);
@@ -76,7 +77,15 @@ class AccessUserDefinition
                 throw new AccessDefinitionException(sprintf('User "%s" is twice in the request.', $plan['username']), 400);
             }
             $seen[$key] = true;
-            $plans[]    = $plan;
+            $email      = mb_strtolower($plan['definition']['email']);
+            if ('' !== $email) {
+                if (isset($emails[$email])) {
+                    $plan['report']['skipped']       = true;
+                    $plan['report']['skipReasons'][] = sprintf('email "%s" is used twice in the request', $plan['definition']['email']);
+                }
+                $emails[$email] = true;
+            }
+            $plans[] = $plan;
         }
 
         $blockedBy = $this->blockers($plans, $caller);
@@ -94,11 +103,12 @@ class AccessUserDefinition
         $connection = $this->em->getConnection();
         $connection->beginTransaction();
         try {
-            foreach ($plans as $plan) {
+            foreach ($plans as &$plan) {
                 if ($plan['report']['changed'] && !$plan['report']['skipped']) {
-                    $this->save($plan);
+                    $plan['user'] = $this->save($plan);
                 }
             }
+            unset($plan);
             $summary['applied'] = true;
             $this->audit($summary, $source);
             $connection->commit();
@@ -243,6 +253,15 @@ class AccessUserDefinition
             $skip[] = 'email is missing: a new user needs it';
         }
 
+        if ('' !== $definition['email']) {
+            foreach ($this->em->getRepository(User::class)->findBy(['email' => $definition['email']]) as $other) {
+                if ($other !== $user) {
+                    $skip[] = sprintf('email "%s" belongs to another user here', $definition['email']);
+                    break;
+                }
+            }
+        }
+
         $changes = [];
         if ($created) {
             $changes = ['username'];
@@ -291,7 +310,12 @@ class AccessUserDefinition
         $after    = $before;
         foreach ($plans as $plan) {
             $user = $plan['user'];
-            if (!$user instanceof User || $plan['report']['skipped'] || !$plan['report']['changed']) {
+            if ($plan['report']['skipped'] || !$plan['report']['changed']) {
+                continue;
+            }
+            if (!$user instanceof User) {
+                $after += ($plan['definition']['active'] && $plan['role'] instanceof Role && $plan['role']->isAdmin()) ? 1 : 0;
+
                 continue;
             }
             $def         = $plan['definition'];
@@ -344,7 +368,7 @@ class AccessUserDefinition
     /**
      * @param array<string, mixed> $plan
      */
-    private function save(array $plan): void
+    private function save(array $plan): User
     {
         $def  = $plan['definition'];
         $user = $plan['user'] ?? new User();
@@ -363,6 +387,8 @@ class AccessUserDefinition
             $user->setPassword($def['passwordHash']);
         }
         $this->userModel->saveEntity($user);
+
+        return $user;
     }
 
     /**
