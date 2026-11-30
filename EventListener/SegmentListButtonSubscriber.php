@@ -17,7 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Adds "Update" (recalculate the segment now) to the three-dots menu of each
  * row of the segment list and to the dropdown of the segment detail page (the
  * one with Clone / Delete), next to the core's own options. The button POSTs to
- * SegmentRebuildController, which uses the same SegmentRebuilder as the API.
+ * SegmentRebuildController, which uses SegmentRebuilder.
  * It is only offered when the user may edit the segment and it is published. The row menu of the list also carries it,
  * hidden, for an inactive segment: activating or deactivating from that menu only swaps the label (no new menu is sent),
  * so the script (list-status-toggle.js, apply) shows or hides it as the status changes.

@@ -11,8 +11,8 @@ use MauticPlugin\MauticPatchesBundle\DTO\SegmentRebuildResult;
 
 /**
  * The one place that decides whether a segment may be rebuilt now and starts
- * it. Used by the API (POST /api/segments/{id}/rebuild) and by the "Update"
- * button of the segment list, so both follow the same rules.
+ * it. Used by the "Update"
+ * button of the segment list.
  */
 class SegmentRebuilder
 {

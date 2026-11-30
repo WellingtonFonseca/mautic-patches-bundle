@@ -12,8 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Target of the "Update" button in the segment list (session login, unlike the
- * API). POST only. Starts the rebuild through SegmentRebuilder, shows a flash
+ * Target of the "Update" button in the segment list (session login). POST only. Starts the rebuild through SegmentRebuilder, shows a flash
  * message and goes back to the segment list.
  */
 class SegmentRebuildController extends CommonController

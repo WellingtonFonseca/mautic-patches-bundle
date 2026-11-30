@@ -7,8 +7,8 @@ namespace MauticPlugin\MauticPatchesBundle\DTO;
 use Mautic\LeadBundle\Entity\LeadList;
 
 /**
- * Outcome of asking for a segment rebuild, so the API and the segment list
- * button can each answer in their own way (HTTP code or flash message).
+ * Outcome of asking for a segment rebuild, so the segment list
+ * button can answer with a flash message.
  */
 final class SegmentRebuildResult
 {

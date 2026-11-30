@@ -181,19 +181,6 @@ return [
                 'method'     => 'POST',
             ],
         ],
-        'api' => [
-            'mautic_patches_api_segment_rebuild' => [
-                'path'         => '/segments/{id}/rebuild',
-                'controller'   => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\SegmentRebuildApiController::rebuildAction',
-                'method'       => 'POST',
-                'requirements' => ['id' => '\\d+'],
-            ],
-            'mautic_patches_api_plugins_installed' => [
-                'path'       => '/plugins-installed',
-                'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\Api\\PluginsInstalledApiController::listAction',
-                'method'     => 'GET',
-            ],
-        ],
     ],
     'menu' => [
         'admin' => [
