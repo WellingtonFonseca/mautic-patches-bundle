@@ -1,6 +1,6 @@
 <p align="center"><img src="Assets/img/mauticpatches.png" alt="Mautic Patches" height="160"></p>
 
-<h3 align="center">Mautic Patches • 0.14.3</h3>
+<h3 align="center">Mautic Patches • 0.15.0</h3>
 
 <p align="center"><a href="https://wellingtonfonseca.github.io/mautic-patches-bundle/">📖 Documentação online</a></p>
 
