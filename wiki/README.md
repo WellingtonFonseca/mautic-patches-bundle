@@ -31,7 +31,6 @@ This folder is the wiki of the MauticPatchesBundle plugin (core UI fixes and sma
 - [patches-campaign-wait-schedule.md](patches-campaign-wait-schedule.md) — the lines under the wait text of a node (hours, days), the date text of a wait in the user's language and zone, the capital of Esperar.
 - [patches-campaign-wait.md](patches-campaign-wait.md) — campaign action Wait and Recalculate dates.
 - [patches-campaign-contact-condition.md](patches-campaign-contact-condition.md) — campaign condition Contact fields.
-- [patches-access-roles-api.md](patches-access-roles-api.md) — the /api/access routes: permission catalog, export and apply of role definitions, guards and audit.
 - [patches-segment-update.md](patches-segment-update.md) — segment rebuild API and the Update buttons.
 - [patches-segment-screens.md](patches-segment-screens.md) — segment page, Filtros tab, filter chips, details modal.
 - [patches-email-page.md](patches-email-page.md) — the email page (order of the blocks, the Histórico tab on the page and the edit page; see also the n8n template history).

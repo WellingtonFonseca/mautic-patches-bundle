@@ -29,3 +29,11 @@ Read only the file of the area you touch:
 - [../wiki/plugin-changelog.md](../../wiki/plugin-changelog.md) — The CHANGELOG.md by day, its tab in the settings modal of the plugin (Settings > Plugins > Mautic Patches) and the minimal integration that gives the patches that tile.
 - [wiki/patches-field-definition.md](patches-field-definition.md) — The clone of the contact and company fields: Exportar / Importar definição on the custom fields list (JSON with every field and its status, check then confirm, create and switch on or off, unique identifiers kept).
 - [wiki/patches-forms-and-misc.md](patches-forms-and-misc.md) — The date and time fields formatted while typing, the translation overrides of the pt_BR pack, the email builder validation error modal, the plugin icon and the left menu that opens on hover (15px strip).
+
+## Adding a fix and running the tests
+
+- One `EventListener/*Subscriber.php` per fix, hooked to a core event (`CoreEvents::VIEW_INJECT_CUSTOM_CONTENT` to inject JS/CSS into existing pages). A unit test under `Tests/Unit/EventListener/`.
+- A class with a plain `string` constructor argument must not sit in a folder Mautic autowires: declare it in `Config/services.php`.
+- Run inside the web container, from the plugin folder: `vendor/bin/phpunit`; `node --test 'Tests/js/*.test.js'` (fake DOM, takes the script from the PHP class through `php -r`); `infection --threads=8 --no-progress --initial-tests-php-options='-d pcov.enabled=1' --min-msi=0 [--filter=File.php]` (reads `Service/` and `EventListener/`; read the escaped mutants, most are CSS/JS/HTML strings the browser specs cover).
+- Live scripts are `mautic/scripts/5/test-*.sh` (contact tables, segment IN chips, campaign condition, segment update status). When core changes, run PHPUnit, the Node tests and the live scripts: the live ones show whether routes, permissions and markup the scripts depend on still exist.
+- PHPUnit needs `phpunit/phpunit` as a dev dependency on the image; see the workspace wiki `docker-mautic5.md`.
