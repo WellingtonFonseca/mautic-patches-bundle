@@ -36,7 +36,7 @@ A segment has no custom fields, so the prefix (Compras, Vendas, an IES, any busi
 {
   "deploy": "the plugin's main, then `mautic:plugins:reload` (creates the segment_prefix table), `cache:clear`, and restart/recreate the web container.",
   "settings": "Configuration > Segment Settings > Prefixos: register the prefixes BEFORE users create segments (with an empty list no segment can be created).",
-  "integrations": "anything that creates segments through the API (n8n, scripts) must send `prefix`. The scripts in mautic/scripts that create segments (test-segment-rebuild-api.sh, test-segment-filter-operators.sh, seed-segment-merge-test.sh) do not send it yet.",
+  "integrations": "anything that creates segments through the API (n8n, scripts) must send `prefix`. The scripts in mautic/scripts that create segments (test-segment-filter-operators.sh, seed-segment-merge-test.sh) do not send it yet.",
   "data": "segments that already exist have no prefix: edit each one and pick it."
 }
 ```

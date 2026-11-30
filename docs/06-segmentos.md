@@ -19,14 +19,6 @@ grupo: Uso
 - A data usa o seu idioma e o seu fuso, por exemplo "2 de outubro de 2026 às 02:42".
 - A campanha não tem essa linha, porque não guarda data de atualização.
 
-## 29. Atualizar pela API {#api}
-
-- Para integrações: `POST /api/segments/{id}/rebuild`, com a mesma autenticação das outras rotas `/api`, sem corpo.
-- Responde `202` assim que a atualização começa. Não espera o fim.
-- Erros: `404` segmento inexistente, `403` sem permissão de edição, `409` segmento não publicado, `500` falha ao iniciar, `401` sem autenticação.
-- Para acompanhar, consulte `GET /api/segments/{id}` e observe a data da última construção ou o total de contatos.
-- Se o mesmo segmento já está sendo recalculado, a segunda execução sai sem fazer nada.
-
 ## 30. Página e detalhes do segmento {#pagina}
 
 - O título da página e da aba do navegador mostram `PREFIXO - Nome`.

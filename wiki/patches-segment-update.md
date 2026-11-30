@@ -1,27 +1,17 @@
-# Patches: segment rebuild API and the Update buttons
+# Patches: segment rebuild and the Update buttons
 
-`POST /api/segments/{id}/rebuild` (async, runs the real segments command), the Update button and its lock until the rebuild is done on the segment list and page, and the same on the campaign.
+The Update button (async, runs the real segments command) and its lock until the rebuild is done on the segment list and page, and the same on the campaign.
 
-## What it does
+## Segment rebuild
 
-```json
-{
-  "segment rebuild API": "POST /api/segments/{id}/rebuild, see the section Segment rebuild API of this file"
-}
-```
+The segment REST API route `POST /api/segments/{id}/rebuild` is no longer here: it lives in the MCP plugin. Do not add API routes to Patches.
 
-## Segment rebuild API
-
-Mautic's REST API can add or remove contacts of a segment by hand, but it has no call to recalculate a dynamic segment from its filters. That only exists as the command `mautic:segments:update --list-id=N`, normally run by the cron. Checked in the core (`LeadBundle/Command/UpdateLeadListsCommand.php`, `Model/ListModel::rebuildListLeads()`).
+Mautic has no call to recalculate a dynamic segment from its filters; only the command `mautic:segments:update --list-id=N` (`LeadBundle/Command/UpdateLeadListsCommand.php`), normally run by the cron.
 
 ```json
 {
-  "call": "POST /api/segments/{id}/rebuild (same Basic Auth as every /api route, no body)",
-  "answer": "202 {\"segment\": {\"id\": 7, \"name\": \"...\"}, \"status\": \"dispatched\"} as soon as the rebuild was started. It does NOT wait for it.",
-  "errors": "404 no such segment; 403 the user cannot edit the segment (lead:lists:editown/editother); 409 segment not published (the command skips those); 500 the background process could not be started; 401 no auth",
   "how it runs": "Service/SegmentRebuildLauncher starts `nohup php bin/console mautic:segments:update --list-id=N >/dev/null 2>&1 &`. Detached because Symfony's Process kills its child when the request ends.",
-  "why the command and not ListModel::rebuildListLeads() in the controller": "the command already holds a lock per segment id (a second run for the same segment exits with 'Script in progress'), does the batching and saves last built date/time. Calling the model directly would skip the lock and could overlap with the cron. The launcher never passes --bypass-locking or --force.",
-  "progress": "there is no status endpoint. Poll GET /api/segments/{id} and watch the last built date, or the segment's contact count.",
+  "why the command and not ListModel::rebuildListLeads()": "the command holds a lock per segment id (a second run exits with 'Script in progress'), does the batching and saves last built date/time. The launcher never passes --bypass-locking or --force.",
   "php binary": "PhpExecutableFinder, because PHP_BINARY is the web server's binary under mod_php",
   "service wiring": "SegmentRebuildLauncher has a string constructor argument (project dir), so it is declared in Config/services.php. A class with such an argument in an autowired folder breaks cache:clear."
 }
@@ -55,7 +45,7 @@ Each row of the segment list has a three-dots menu (Edit, Clone, Delete, View co
 
 **Tests**: `SegmentRebuilderTest`, `SegmentListButtonSubscriberTest` (location, route, item type, permission). Live: `scripts/5/test-segment-rebuild-button.sh` logs in like a browser, checks the button is on a published row and not on an unpublished one, that a POST without the CSRF token does nothing, and that the click rebuilds the real segment and shows the flash.
 
-**Tests (API)**: `Tests/Unit/Controller/Api/SegmentRebuildApiControllerTest` (404/403/409/202/500, nothing is launched on an error), `Tests/Unit/Service/SegmentRebuildLauncherTest` (the exact command, detached, quoting, no lock bypass). Live: `scripts/5/test-segment-rebuild-api.sh` empties a segment's membership in the database, calls the endpoint, waits for the real command to rebuild it and checks the members and last_built_date, plus 404/401/409 and two calls in a row.
+**Tests (launcher)**: `Tests/Unit/Service/SegmentRebuildLauncherTest` (the exact command, detached, quoting, no lock bypass).
 
 **Update lock until the rebuild is done** (`EventListener/SegmentUpdateLockSubscriber`, route `mautic_patches_segment_rebuild_status`): the click only starts the rebuild in the background, so a user could click again and again. After a click, the Update of THAT segment (others stay free) is disabled and its "Updated on ..." line becomes "<spinner> Updating..." (bold, theme link color, soft pulse; the spinner is core's loader icon drawn as an inline SVG, because the icon font glyph sat off-center and wobbled). It stays so until the rebuild really ends:
 

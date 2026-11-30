@@ -2,6 +2,9 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-11-30
+- Removidas as rotas de API POST /api/segments/{id}/rebuild e GET /api/plugins-installed; elas agora ficam no plugin MCP. O botão Atualizar do segmento continua igual
+
 ## 2026-11-29
 <!-- v0.13.2 -->
 <!-- v0.14.0 -->

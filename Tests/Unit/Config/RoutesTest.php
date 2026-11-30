@@ -66,21 +66,14 @@ class RoutesTest extends TestCase
         $this->assertSame('POST', $this->config()['routes']['main']['mautic_patches_segment_rebuild']['method']);
     }
 
-    public function testTheApiRouteStaysPostOnly(): void
-    {
-        $this->assertSame('POST', $this->config()['routes']['api']['mautic_patches_api_segment_rebuild']['method']);
-    }
-
     public function testEveryRouteOnlyTakesANumericId(): void
     {
-        foreach (['main', 'api'] as $firewall) {
-            foreach ($this->config()['routes'][$firewall] as $name => $route) {
-                if (!str_contains($route['path'], '{id}')) {
-                    continue; // e.g. the Performance screen: no id at all
-                }
-
-                $this->assertSame(['id' => '\\d+'], $route['requirements'], $name);
+        foreach ($this->config()['routes']['main'] as $name => $route) {
+            if (!str_contains($route['path'], '{id}')) {
+                continue; // e.g. the Performance screen: no id at all
             }
+
+            $this->assertSame(['id' => '\\d+'], $route['requirements'], $name);
         }
     }
 
@@ -112,14 +105,5 @@ class RoutesTest extends TestCase
             $this->assertSame($controller.$action, $routes[$name]['controller'], $name);
             $this->assertSame(['kind' => 'roles|users'], $routes[$name]['requirements'], $name);
         }
-    }
-
-    public function testThePluginsInstalledApiRouteIsAGetOnTheApiFirewall(): void
-    {
-        $route = $this->config()['routes']['api']['mautic_patches_api_plugins_installed'];
-
-        $this->assertSame('GET', $route['method']);
-        $this->assertSame('/plugins-installed', $route['path']);
-        $this->assertStringEndsWith('PluginsInstalledApiController::listAction', $route['controller']);
     }
 }
