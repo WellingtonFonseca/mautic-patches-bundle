@@ -96,7 +96,21 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
       canvas.appendChild(overlay);
     }
   }
-  function locateBadge(link, buttons) {
+  // core replaces .campaign-event-content when a node is edited: the link is looked up again each time
+  function jumpLink(node) {
+    var link = node.querySelector("a[data-jump-target]");
+    var known = window.mauticPatchesJumps || {};
+    var content = node.querySelector(".campaign-event-content");
+    if (!link && content && known[node.id]) {
+      // the Preview has no Localizar link of its own: a hidden one lets core's highlightJumpTarget work the same way
+      link = document.createElement("a");
+      link.setAttribute("data-jump-target", known[node.id]);
+      link.style.display = "none";
+      content.appendChild(link);
+    }
+    return link;
+  }
+  function locateBadge(buttons) {
     var badge = document.createElement("a");
     badge.href = "javascript:void(0);";
     badge.className = "btn btn-secondary btn-icon btn-nospin btn-locate patches-node-badge patches-locate-badge";
@@ -108,26 +122,18 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
     badge.appendChild(text);
     badge.addEventListener("mouseenter", function () { badge.style.width = (29 + text.scrollWidth + 4) + "px"; });
     badge.addEventListener("mouseleave", function () { badge.style.width = ""; });
-    badge.addEventListener("click", function (event) { event.preventDefault(); ensureOverlay(); Mautic.highlightJumpTarget(event, link); sync(); });
+    badge.addEventListener("click", function (event) { event.preventDefault(); var node = badge.closest(".list-campaign-event"); var link = node && jumpLink(node); if (!link) { return; } ensureOverlay(); Mautic.highlightJumpTarget(event, link); sync(); });
     buttons.insertBefore(badge, buttons.firstChild);
   }
   function nameJumps() {
     var jumps = document.querySelectorAll(".list-campaign-event[data-event=\"campaign.jump_to_event\"]");
-    var known = window.mauticPatchesJumps || {};
     for (var i = 0; i < jumps.length; i++) {
       var node = jumps[i];
       var content = node.querySelector(".campaign-event-content");
       var name = node.querySelector(".campaign-event-name");
       var type = node.querySelector(".campaign-event-content .fs-18");
-      var link = node.querySelector("a[data-jump-target]");
       if (!content || !name || !type) { continue; }
-      if (!link && known[node.id]) {
-        // the Preview has no Localizar link of its own: a hidden one lets core's highlightJumpTarget work the same way
-        link = document.createElement("a");
-        link.setAttribute("data-jump-target", known[node.id]);
-        link.style.display = "none";
-        content.appendChild(link);
-      }
+      var link = jumpLink(node);
       if (!link) { continue; }
       if (!name.parentNode.classList.contains("fd-column")) {
         var box = document.createElement("div");
@@ -144,7 +150,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
         node.appendChild(buttons);
       }
       if (buttons) {
-        if (!buttons.querySelector(".patches-locate-badge")) { locateBadge(link, buttons); }
+        if (!buttons.querySelector(".patches-locate-badge")) { locateBadge(buttons); }
         link.style.display = "none";
       }
       var target = document.querySelector("#CampaignEvent_" + link.getAttribute("data-jump-target") + " .campaign-event-name");
@@ -157,7 +163,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
     var overlay = document.getElementById("EventJumpOverlay");
     var canvas = document.getElementById("CampaignCanvas");
     if (overlay && canvas && overlay.parentNode !== canvas) { canvas.appendChild(overlay); }
-    button.style.display = overlay && overlay.style.display === "block" ? "" : "none";
+    button.style.display = overlay && overlay.style.display === "block" && overlay.getClientRects().length ? "" : "none";
     place();
   }
   // under the row of zoom buttons (same right edge); without them the badge keeps its place at the bottom centre
