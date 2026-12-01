@@ -30,7 +30,7 @@ class CampaignCanvasPanSubscriber implements EventSubscriberInterface
         .'body.mautic-patches-panning,body.mautic-patches-panning #campaign-builder *{cursor:grabbing!important;user-select:none!important}';
 
     // What the left button must leave alone: the nodes and their circles, the lines, the panels, the links, buttons and fields.
-    public const NOT_BACKGROUND = '.draggable,.list-campaign-event,.jtk-endpoint,.jtk-connector,.jtk-overlay,.mautic-patches-trash,#CampaignEventPanel,#EventJumpOverlay,a,button,input,textarea,select,label,.chosen-container';
+    public const NOT_BACKGROUND = '.draggable,.list-campaign-event,.jtk-endpoint,.jtk-connector,.jtk-overlay,.mautic-patches-trash,#CampaignEventPanel,a,button,input,textarea,select,label,.chosen-container';
 
     public static function getSubscribedEvents(): array
     {

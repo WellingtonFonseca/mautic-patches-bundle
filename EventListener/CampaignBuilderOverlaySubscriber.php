@@ -70,7 +70,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   var button = document.createElement("a");
   button.href = "javascript:void(0);";
   button.id = "mautic-patches-jump-close";
-  button.className = "mp-badge badge-red badge-icon badge-md";
+  button.className = "mp-badge badge-red badge-icon badge-lg";
   button.title = label;
   button.setAttribute("aria-label", label);
   button.style.display = "none";
