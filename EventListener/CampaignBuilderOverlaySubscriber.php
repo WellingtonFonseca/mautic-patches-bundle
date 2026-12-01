@@ -158,7 +158,23 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
     var canvas = document.getElementById("CampaignCanvas");
     if (overlay && canvas && overlay.parentNode !== canvas) { canvas.appendChild(overlay); }
     button.style.display = overlay && overlay.style.display === "block" ? "" : "none";
+    place();
   }
+  // under the row of zoom buttons (same left edge); without them the badge keeps its place at the bottom centre
+  function place() {
+    if (button.style.display === "none") { return; }
+    var groups = document.querySelectorAll(".mautic-patches-zoom");
+    var zoom = null;
+    for (var i = 0; i < groups.length; i++) { if (groups[i].getClientRects().length) { zoom = groups[i]; } }
+    if (!zoom) { button.style.top = button.style.left = button.style.bottom = button.style.transform = ""; return; }
+    var rect = zoom.getBoundingClientRect();
+    button.style.top = (rect.bottom + 8) + "px";
+    button.style.left = rect.left + "px";
+    button.style.bottom = "auto";
+    button.style.transform = "none";
+  }
+  window.addEventListener("resize", place);
+  window.addEventListener("scroll", place, true);
   button.addEventListener("click", function () {
     mQuery("#EventJumpOverlay").hide();
     mQuery(".campaign-event-type").data("highlighted", false).css("z-index", 1010);
