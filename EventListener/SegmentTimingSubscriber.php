@@ -106,14 +106,17 @@ class SegmentTimingSubscriber implements EventSubscriberInterface
         try {
             $this->closeSegment();
         } finally {
-            $this->log->write([
-                't'  => time(),
-                'k'  => 'pass',
-                'ms' => round((microtime(true) - $this->pass['start']) * 1000, 1),
-                'n'  => $this->pass['segments'],
-                'src' => $this->pass['src'],
-                'ok' => 0 === $event->getExitCode(),
-            ]);
+            // A run that rebuilt nothing (e.g. skipped by the segments:update lock) is not a pass: it would skew avg and pass_long.
+            if ($this->pass['segments'] > 0) {
+                $this->log->write([
+                    't'  => time(),
+                    'k'  => 'pass',
+                    'ms' => round((microtime(true) - $this->pass['start']) * 1000, 1),
+                    'n'  => $this->pass['segments'],
+                    'src' => $this->pass['src'],
+                    'ok' => 0 === $event->getExitCode(),
+                ]);
+            }
             $this->pass = null;
         }
     }
