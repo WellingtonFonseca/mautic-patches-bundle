@@ -15,7 +15,9 @@
     var NO_VALUE = ['empty', '!empty'];
 
     // the condition node is rounded like the alerts (core gives it a 6px yellow left border and square corners; with a radius the border follows the corner like the bar of an alert)
+    // the Preview's condition has no padding on the left of its text (the builder's has), so "Filtrar por" touched the bar
     var STYLE = '.list-campaign-condition{border-radius:8px}'
+        + '#preview-container .list-campaign-condition .campaign-event-content{padding-left:16px}'
         + '.campaign-event-criteria{display:flex;flex-direction:column;gap:2px;padding:6px 12px 8px;font-size:14px;line-height:20px;'
         + 'background:var(--layer-01);color:var(--text-secondary);border-top:1px solid var(--border-subtle);border-radius:0 0 8px 0}'
         // every criterion is shown, none hidden behind a "+N"; a long one wraps
