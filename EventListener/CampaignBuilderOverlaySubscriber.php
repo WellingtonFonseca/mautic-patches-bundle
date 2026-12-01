@@ -64,6 +64,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   if (window.mauticPatchesJumpClose) { return; }
   window.mauticPatchesJumpClose = true;
   var label = LABEL;
+  var locateLabel = LOCATE;
   var css = document.createElement("style");
   css.textContent = "#mautic-patches-jump-close{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:3000;cursor:pointer}";
   document.head.appendChild(css);
@@ -80,6 +81,21 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   text.textContent = label;
   button.appendChild(text);
   document.body.appendChild(button);
+  function locateBadge(link, buttons) {
+    var badge = document.createElement("a");
+    badge.href = "javascript:void(0);";
+    badge.className = "btn btn-secondary btn-icon btn-nospin btn-locate patches-node-badge patches-locate-badge";
+    badge.setAttribute("aria-label", locateLabel);
+    badge.innerHTML = "<i class=\"ri-map-pin-2-line\"></i>";
+    var text = document.createElement("span");
+    text.className = "patches-node-badge__text";
+    text.textContent = locateLabel;
+    badge.appendChild(text);
+    badge.addEventListener("mouseenter", function () { badge.style.width = (29 + text.scrollWidth + 4) + "px"; });
+    badge.addEventListener("mouseleave", function () { badge.style.width = ""; });
+    badge.addEventListener("click", function (event) { event.preventDefault(); Mautic.highlightJumpTarget(event, link); });
+    buttons.insertBefore(badge, buttons.firstChild);
+  }
   function nameJumps() {
     var jumps = document.querySelectorAll(".list-campaign-jump");
     for (var i = 0; i < jumps.length; i++) {
@@ -94,6 +110,11 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
         box.appendChild(type);
         box.appendChild(name);
         name.className = "campaign-event-name ellipsis";
+      }
+      var buttons = jumps[i].querySelector(".campaign-event-buttons");
+      if (buttons) {
+        if (!buttons.querySelector(".patches-locate-badge")) { locateBadge(link, buttons); }
+        link.style.display = "none";
       }
       var target = document.querySelector("#CampaignEvent_" + link.getAttribute("data-jump-target") + " .campaign-event-name");
       var text = target ? target.textContent.trim() : "";
@@ -119,7 +140,8 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
 })();
 JS;
         $label = json_encode($this->translator->trans('mautic.patches.campaign.jump_close'), JSON_UNESCAPED_UNICODE);
+        $locate = json_encode(trim($this->translator->trans('mautic.campaign.locate')), JSON_UNESCAPED_UNICODE);
 
-        $customContentEvent->addContent('<script>'.str_replace('LABEL', $label, $js).'</script>');
+        $customContentEvent->addContent('<script>'.str_replace(['LABEL', 'LOCATE'], [$label, $locate], $js).'</script>');
     }
 }
