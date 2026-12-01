@@ -10,6 +10,7 @@ use Mautic\CoreBundle\Event\CustomContentEvent;
 use MauticPlugin\MauticPatchesBundle\Service\ContactFields\ContactFieldsCatalog;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The criteria of the campaign condition "Contact fields" under the name of its node, in the builder and in the Preview tab of the campaign
@@ -26,7 +27,7 @@ class CampaignNodeCriteriaSubscriber implements EventSubscriberInterface
     private const BUILDER_ACTIONS = ['new', 'edit', 'clone'];
     private const FLAGS           = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP;
 
-    public function __construct(private ContactFieldsCatalog $catalog, private RequestStack $requestStack)
+    public function __construct(private ContactFieldsCatalog $catalog, private RequestStack $requestStack, private TranslatorInterface $translator)
     {
     }
 
@@ -74,20 +75,20 @@ class CampaignNodeCriteriaSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @return array<string, array{label: string, operators: array<string, string>, options: array<string, string>}>
+     * @return array<string, array{group: string, label: string, operators: array<string, string>, options: array<string, string>}>
      */
     private function catalog(): array
     {
         $catalog = [];
         foreach ($this->catalog->fields() as $alias => $field) {
-            $catalog[$alias] = ['label' => $field['label'], 'operators' => $field['operators'], 'options' => $field['options']];
+            $catalog[$alias] = ['group' => $this->translator->trans('mautic.patches.condition.contact_fields.group.'.$field['object']), 'label' => $field['label'], 'operators' => $field['operators'], 'options' => $field['options']];
         }
 
         return $catalog;
     }
 
     /**
-     * @param array<string, mixed> $catalog alias => label, operators, options
+     * @param array<string, mixed> $catalog alias => group, label, operators, options
      * @param array<string, mixed> $preview node id => stored properties
      */
     public static function script(array $catalog, array $preview): string

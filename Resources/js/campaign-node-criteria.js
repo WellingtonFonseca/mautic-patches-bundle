@@ -22,7 +22,8 @@
         + 'background:var(--layer-01);color:var(--text-secondary);border-top:1px solid var(--border-subtle);border-radius:0 0 8px 0}'
         // every criterion is shown, none hidden behind a "+N"; a long one wraps
         + '.campaign-event-name-duplicate{display:none}'
-        + '.campaign-event-criteria-line{max-width:360px;overflow-wrap:anywhere}';
+        + '.campaign-event-criteria-line{max-width:360px;overflow-wrap:anywhere}'
+        + '.campaign-event-criteria-line strong{font-weight:600;color:var(--text-primary)}';
 
     function data() { return root.mauticPatchesCriteria || {}; }
 
@@ -37,7 +38,7 @@
             .filter(function (v) { return v !== ''; }).join(', ');
     }
 
-    // the lines of a stored properties object: [text]. Empty when it is not a contact fields condition or has no criterion.
+    // the lines of a stored properties object: [{group, text}] (group: Contato / Empresa, as in the form's field list). Empty when it is not a contact fields condition or has no criterion.
     function lines(properties) {
         if (!properties) { return []; }
         var catalog = data().catalog || {};
@@ -48,7 +49,7 @@
             var meta = catalog[c.field];
             var field = meta ? meta.label : c.field;
             var operator = meta && meta.operators && meta.operators[c.operator] ? meta.operators[c.operator] : (c.operator || '');
-            out.push([field, operator, valueText(meta, c.operator, c.value)].filter(function (p) { return p !== ''; }).join(' '));
+            out.push({group: meta ? meta.group || '' : '', text: [field, operator, valueText(meta, c.operator, c.value)].filter(function (p) { return p !== ''; }).join(' ')});
         });
 
         return out;
@@ -59,7 +60,8 @@
         var type = node ? node.querySelector('.campaign-event-type') : null;
         if (!type) { return false; }
         var block = type.querySelector(':scope > .campaign-event-criteria');
-        var sig = texts.join('\n');
+        var plain = texts.map(function (t) { return (t.group ? t.group + ' ' : '') + t.text; });
+        var sig = plain.join('\n');
         if (!texts.length) { if (block) { block.remove(); return true; } return false; }
         if (block && block.getAttribute('data-lines') === sig) { return false; }
         if (!block) {
@@ -68,12 +70,18 @@
             type.appendChild(block);
         }
         block.setAttribute('data-lines', sig);
-        block.title = texts.join('\n');
+        block.title = plain.join('\n');
         block.textContent = '';
         texts.forEach(function (text) {
             var row = node.ownerDocument.createElement('div');
             row.className = 'campaign-event-criteria-line';
-            row.textContent = text;
+            if (text.group) {
+                var group = node.ownerDocument.createElement('strong');
+                group.textContent = text.group;
+                row.appendChild(group);
+                row.appendChild(node.ownerDocument.createTextNode(' '));
+            }
+            row.appendChild(node.ownerDocument.createTextNode(text.text));
             block.appendChild(row);
         });
 
