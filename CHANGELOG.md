@@ -7,6 +7,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 <!-- v0.17.0 -->
 <!-- v0.18.0 -->
 <!-- v0.18.1 -->
+<!-- v0.19.0 -->
 - Em Desempenho, a tela agora tem duas abas: Uso da API (o que já existia) e Segmentos
 - Nova aba Segmentos em Desempenho: ranking dos segmentos que mais pesam no servidor no cron, com tempo médio, p95, SQL, consultas, quantos contatos entram e saem, e um veredito com o ajuste sugerido para cada um (só mede, não altera o cron)
 - Na aba Segmentos, o botão Analisar filtros roda EXPLAIN nos 10 segmentos mais pesados e aponta varreduras completas de tabela
