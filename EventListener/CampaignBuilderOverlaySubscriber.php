@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\EventListener;
 
+use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -55,6 +56,12 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
 
     public function injectViewCustomContent(CustomContentEvent $customContentEvent): void
     {
+        if ('tabs.content' === $customContentEvent->getContext()) {
+            $this->injectPreviewTargets($customContentEvent);
+
+            return;
+        }
+
         if ('page.header.left' !== $customContentEvent->getContext()) {
             return;
         }
@@ -81,6 +88,14 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   text.textContent = label;
   button.appendChild(text);
   document.body.appendChild(button);
+  function ensureOverlay() {
+    var canvas = document.getElementById("CampaignCanvas");
+    if (canvas && !document.getElementById("EventJumpOverlay")) {
+      var overlay = document.createElement("div");
+      overlay.id = "EventJumpOverlay";
+      canvas.appendChild(overlay);
+    }
+  }
   function locateBadge(link, buttons) {
     var badge = document.createElement("a");
     badge.href = "javascript:void(0);";
@@ -93,17 +108,28 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
     badge.appendChild(text);
     badge.addEventListener("mouseenter", function () { badge.style.width = (29 + text.scrollWidth + 4) + "px"; });
     badge.addEventListener("mouseleave", function () { badge.style.width = ""; });
-    badge.addEventListener("click", function (event) { event.preventDefault(); Mautic.highlightJumpTarget(event, link); });
+    badge.addEventListener("click", function (event) { event.preventDefault(); ensureOverlay(); Mautic.highlightJumpTarget(event, link); sync(); });
     buttons.insertBefore(badge, buttons.firstChild);
   }
   function nameJumps() {
-    var jumps = document.querySelectorAll(".list-campaign-jump");
+    var jumps = document.querySelectorAll(".list-campaign-event[data-event=\"campaign.jump_to_event\"]");
+    var known = window.mauticPatchesJumps || {};
     for (var i = 0; i < jumps.length; i++) {
-      var name = jumps[i].querySelector(".campaign-event-name");
-      var link = jumps[i].querySelector("a[data-jump-target]");
-      var type = jumps[i].querySelector(".campaign-event-content > .fs-18");
-      if (!name || !link || !type) { continue; }
-      if (!name.parentNode.classList.contains("patches-jump-names")) {
+      var node = jumps[i];
+      var content = node.querySelector(".campaign-event-content");
+      var name = node.querySelector(".campaign-event-name");
+      var type = node.querySelector(".campaign-event-content .fs-18");
+      var link = node.querySelector("a[data-jump-target]");
+      if (!content || !name || !type) { continue; }
+      if (!link && known[node.id]) {
+        // the Preview has no Localizar link of its own: a hidden one lets core's highlightJumpTarget work the same way
+        link = document.createElement("a");
+        link.setAttribute("data-jump-target", known[node.id]);
+        link.style.display = "none";
+        content.appendChild(link);
+      }
+      if (!link) { continue; }
+      if (!name.parentNode.classList.contains("fd-column")) {
         var box = document.createElement("div");
         box.className = "d-flex fd-column ai-start patches-jump-names";
         name.parentNode.insertBefore(box, type);
@@ -111,7 +137,12 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
         box.appendChild(name);
         name.className = "campaign-event-name ellipsis";
       }
-      var buttons = jumps[i].querySelector(".campaign-event-buttons");
+      var buttons = node.querySelector(".campaign-event-buttons");
+      if (!buttons && node.closest("#preview-container")) {
+        buttons = document.createElement("div");
+        buttons.className = "campaign-event-buttons";
+        node.appendChild(buttons);
+      }
       if (buttons) {
         if (!buttons.querySelector(".patches-locate-badge")) { locateBadge(link, buttons); }
         link.style.display = "none";
@@ -143,5 +174,26 @@ JS;
         $locate = json_encode(trim($this->translator->trans('mautic.campaign.locate')), JSON_UNESCAPED_UNICODE);
 
         $customContentEvent->addContent('<script>'.str_replace(['LABEL', 'LOCATE'], [$label, $locate], $js).'</script>');
+    }
+
+    /**
+     * The Preview tab of the campaign page has no event data, so the target of each Jump to Event node goes along as
+     * window.mauticPatchesJumps (node id => target id); sent even when empty, to replace what a previous campaign left.
+     */
+    private function injectPreviewTargets(CustomContentEvent $customContentEvent): void
+    {
+        $campaign = $customContentEvent->getVars()['campaign'] ?? null;
+        if (!$campaign instanceof Campaign) {
+            return;
+        }
+
+        $targets = [];
+        foreach ($campaign->getEvents() as $event) {
+            if ('campaign.jump_to_event' === $event->getType() && !empty($event->getProperties()['jumpToEvent'])) {
+                $targets['CampaignEvent_'.$event->getId()] = (string) $event->getProperties()['jumpToEvent'];
+            }
+        }
+
+        $customContentEvent->addContent('<script>window.mauticPatchesJumps='.json_encode((object) $targets).';</script>');
     }
 }
