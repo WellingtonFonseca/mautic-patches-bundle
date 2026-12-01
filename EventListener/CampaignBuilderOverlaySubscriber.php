@@ -78,7 +78,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   var button = document.createElement("a");
   button.href = "javascript:void(0);";
   button.id = "mautic-patches-jump-close";
-  button.className = "mp-badge badge-red badge-icon badge-lg";
+  button.className = "mp-badge badge-red badge-icon badge-lg badge-open";
   button.title = label;
   button.setAttribute("aria-label", label);
   button.style.display = "none";
@@ -160,16 +160,17 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
     button.style.display = overlay && overlay.style.display === "block" ? "" : "none";
     place();
   }
-  // under the row of zoom buttons (same left edge); without them the badge keeps its place at the bottom centre
+  // under the row of zoom buttons (same right edge); without them the badge keeps its place at the bottom centre
   function place() {
     if (button.style.display === "none") { return; }
     var groups = document.querySelectorAll(".mautic-patches-zoom");
     var zoom = null;
     for (var i = 0; i < groups.length; i++) { if (groups[i].getClientRects().length) { zoom = groups[i]; } }
-    if (!zoom) { button.style.top = button.style.left = button.style.bottom = button.style.transform = ""; return; }
+    if (!zoom) { button.style.top = button.style.left = button.style.right = button.style.bottom = button.style.transform = ""; return; }
     var rect = zoom.getBoundingClientRect();
     button.style.top = (rect.bottom + 8) + "px";
-    button.style.left = rect.left + "px";
+    button.style.left = "auto";
+    button.style.right = (document.documentElement.clientWidth - rect.right) + "px";
     button.style.bottom = "auto";
     button.style.transform = "none";
   }
