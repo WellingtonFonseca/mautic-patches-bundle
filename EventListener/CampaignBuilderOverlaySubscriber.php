@@ -93,6 +93,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
         name.parentNode.insertBefore(box, type);
         box.appendChild(type);
         box.appendChild(name);
+        name.className = "campaign-event-name ellipsis";
       }
       var target = document.querySelector("#CampaignEvent_" + link.getAttribute("data-jump-target") + " .campaign-event-name");
       var text = target ? target.textContent.trim() : "";
