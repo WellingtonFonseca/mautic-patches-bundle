@@ -12,15 +12,14 @@
     'use strict';
 
     var TYPE = 'lead.field_values';
-    var MAX_LINES = 5;
     var NO_VALUE = ['empty', '!empty'];
 
     // the condition node is rounded like the alerts (core gives it a 6px yellow left border and square corners; with a radius the border follows the corner like the bar of an alert)
     var STYLE = '.list-campaign-condition{border-radius:8px}'
         + '.campaign-event-criteria{display:flex;flex-direction:column;gap:2px;padding:6px 12px 8px;font-size:14px;line-height:20px;'
         + 'background:var(--layer-01);color:var(--text-secondary);border-top:1px solid var(--border-subtle);border-radius:0 0 8px 0}'
-        + '.campaign-event-criteria-line{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-        + '.campaign-event-criteria-more{font-style:italic}';
+        // every criterion is shown, none hidden behind a "+N"; a long one wraps
+        + '.campaign-event-criteria-line{max-width:360px;overflow-wrap:anywhere}';
 
     function data() { return root.mauticPatchesCriteria || {}; }
 
@@ -68,18 +67,12 @@
         block.setAttribute('data-lines', sig);
         block.title = texts.join('\n');
         block.textContent = '';
-        texts.slice(0, MAX_LINES).forEach(function (text) {
+        texts.forEach(function (text) {
             var row = node.ownerDocument.createElement('div');
             row.className = 'campaign-event-criteria-line';
             row.textContent = text;
             block.appendChild(row);
         });
-        if (texts.length > MAX_LINES) {
-            var more = node.ownerDocument.createElement('div');
-            more.className = 'campaign-event-criteria-line campaign-event-criteria-more';
-            more.textContent = '+' + (texts.length - MAX_LINES);
-            block.appendChild(more);
-        }
 
         return true;
     }
