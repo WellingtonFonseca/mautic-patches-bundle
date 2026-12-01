@@ -32,9 +32,9 @@
     function valueText(meta, operator, value) {
         if (NO_VALUE.indexOf(operator) >= 0) { return ''; }
         var options = (meta && meta.options) || {};
-        var parts = Array.isArray(value) ? value : String(value === null || value === undefined ? '' : value).split(/[|]/);
-        // a text value that happens to hold | is shown whole when it is not a list of options
-        if (!Object.keys(options).length && !Array.isArray(value)) { parts = [String(value === null || value === undefined ? '' : value)]; }
+        var text = value === null || value === undefined ? '' : value;
+        // a value A|B|C lists options; a text value that holds | (no options) is shown whole
+        var parts = Array.isArray(text) ? text : (Object.keys(options).length ? String(text).split('|') : [String(text)]);
 
         return parts.map(function (v) { v = String(v).trim(); return Object.prototype.hasOwnProperty.call(options, v) ? options[v] : v; })
             .filter(function (v) { return v !== ''; }).join(', ');
