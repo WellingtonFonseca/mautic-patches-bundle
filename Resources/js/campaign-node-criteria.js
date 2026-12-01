@@ -21,6 +21,7 @@
         + '.campaign-event-criteria{display:flex;flex-direction:column;gap:2px;padding:6px 12px 8px;font-size:14px;line-height:20px;'
         + 'background:var(--layer-01);color:var(--text-secondary);border-top:1px solid var(--border-subtle);border-radius:0 0 8px 0}'
         // every criterion is shown, none hidden behind a "+N"; a long one wraps
+        + '.campaign-event-name-duplicate{display:none}'
         + '.campaign-event-criteria-line{max-width:360px;overflow-wrap:anywhere}';
 
     function data() { return root.mauticPatchesCriteria || {}; }
@@ -79,6 +80,20 @@
         return true;
     }
 
+    // The icon: core knows none for this type (it falls back to the shapes) and gives the field-value condition `ri-input-field`: the same here.
+    // The name badge: core fills the name with the label of the type when the user types none, so the node read "Campos de contato" twice;
+    // a name that is the label is hidden, a name the user typed stays.
+    function dress(node) {
+        var icon = node.querySelector('.campaign-event-content i.campaign-event-icon');
+        if (icon && !icon.classList.contains('ri-input-field')) {
+            Array.prototype.slice.call(icon.classList).forEach(function (c) { if (/^ri-/.test(c)) { icon.classList.remove(c); } });
+            icon.classList.add('ri-input-field');
+        }
+        var name = node.querySelector('.campaign-event-content .campaign-event-name');
+        var label = name && name.previousElementSibling;
+        if (name && label) { name.classList.toggle('campaign-event-name-duplicate', name.textContent.trim().replace(/^\d+\s+/, '') === label.textContent.trim()); }
+    }
+
     // every node of the page: the builder's events (Mautic.campaignBuilderCanvasEvents) and the Preview's (data().preview)
     function apply(win) {
         var doc = win.document;
@@ -87,6 +102,7 @@
         var changed = [];
         Array.prototype.forEach.call(doc.querySelectorAll('.list-campaign-event[data-event="' + TYPE + '"]'), function (node) {
             var id = node.getAttribute('data-event-id');
+            dress(node);
             var inPreview = !!node.closest('#preview-container');
             var properties = inPreview ? preview[node.id] : (events[id] && events[id].type === TYPE ? events[id].properties : null);
             if (setCriteria(node, lines(properties))) { changed.push(node); }
