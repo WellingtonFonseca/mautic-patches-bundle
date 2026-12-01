@@ -65,20 +65,26 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   window.mauticPatchesJumpClose = true;
   var label = LABEL;
   var css = document.createElement("style");
-  css.textContent = "#mautic-patches-jump-close{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3000;margin:0;display:none}";
+  css.textContent = "#mautic-patches-jump-close{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:3000;cursor:pointer}";
   document.head.appendChild(css);
-  var button = document.createElement("button");
-  button.type = "button";
+  var button = document.createElement("a");
+  button.href = "javascript:void(0);";
   button.id = "mautic-patches-jump-close";
-  button.className = "btn btn-danger";
-  button.innerHTML = "<i class=\"ri-close-line\"></i> ";
-  button.appendChild(document.createTextNode(label));
+  button.className = "mp-badge badge-red badge-icon badge-md";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.style.display = "none";
+  button.innerHTML = "<i class=\"ri-close-line\" aria-hidden=\"true\"></i>";
+  var text = document.createElement("span");
+  text.className = "badge-text";
+  text.textContent = label;
+  button.appendChild(text);
   document.body.appendChild(button);
   function sync() {
     var overlay = document.getElementById("EventJumpOverlay");
     var canvas = document.getElementById("CampaignCanvas");
     if (overlay && canvas && overlay.parentNode !== canvas) { canvas.appendChild(overlay); }
-    button.style.display = overlay && overlay.style.display === "block" ? "block" : "none";
+    button.style.display = overlay && overlay.style.display === "block" ? "" : "none";
   }
   button.addEventListener("click", function () {
     mQuery("#EventJumpOverlay").hide();
