@@ -80,3 +80,4 @@ A data é calculada quando o contato chega ao passo. Mudar a regra ou a data de 
   - "não está em" numa empresa exclui quem **tem** uma das empresas da lista.
 - Campo que não existe mais torna a condição falsa.
 - Uma condição logo após a fonte de contatos nunca roda, como qualquer condição. Coloque uma ação antes.
+- O nó da condição no canvas (editor e visualização) lista os critérios abaixo do nome, também para quem não pode editar.

@@ -2,6 +2,10 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-01
+<!-- v0.16.0 -->
+- No canvas da campanha (editor e visualização), o nó das condições Campos de contato e Campos de Custom Object agora mostra os critérios aplicados abaixo do nome, sem precisar abrir a condição
+
 ## 2026-11-30
 <!-- v0.15.0 -->
 <!-- v0.16.0 -->
