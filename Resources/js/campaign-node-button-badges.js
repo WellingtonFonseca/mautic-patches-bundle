@@ -16,6 +16,8 @@
 
     var STYLE = '.campaign-event-buttons{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:max-content;top:50%;right:auto;left:calc(100% - 14.5px);transform:translateY(-50%);white-space:nowrap}'
         + '.campaign-event-buttons.hide{display:none}'
+        // a hovered node (with its open badges, which stand outside the node) comes in front of its neighbours; core's inline z-index 1010 needs !important, the jump highlight (2010) is left alone
+        + '.list-campaign-event:is(:hover,:focus-within):not([style*="2010"]){z-index:1020!important}'
         // the icon of a node with buttons is 30% bigger (60px -> 78px, 20px -> 26px) so the node is tall enough for the column of three badges
         + '.list-campaign-event:has(.campaign-event-buttons) .campaign-event-icon{height:78px;font-size:26px}'
         // the strip of the badges: core's 260px minimum width is 20px wider and the text keeps off the strip, so a long text widens the node instead of going under the badges
