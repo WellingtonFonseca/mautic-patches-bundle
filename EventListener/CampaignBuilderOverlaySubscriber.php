@@ -140,7 +140,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
       var buttons = node.querySelector(".campaign-event-buttons");
       if (!buttons && node.closest("#preview-container")) {
         buttons = document.createElement("div");
-        buttons.className = "campaign-event-buttons";
+        buttons.className = "campaign-event-buttons hide";
         node.appendChild(buttons);
       }
       if (buttons) {
@@ -166,6 +166,14 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
     sync();
   });
   document.addEventListener("click", function () { setTimeout(sync, 0); }, true);
+  // the Preview has no hover script (the builder has): its node shows the badge column while the mouse is over it
+  function previewHover(event) {
+    var node = event.target.closest && event.target.closest("#preview-container .list-campaign-event");
+    var buttons = node && node.querySelector(".campaign-event-buttons");
+    if (buttons && node.getAttribute("data-event") === "campaign.jump_to_event") { buttons.classList.toggle("hide", event.type === "mouseout" && !(node.contains(event.relatedTarget))); }
+  }
+  document.addEventListener("mouseover", previewHover);
+  document.addEventListener("mouseout", previewHover);
   new MutationObserver(sync).observe(document.body, {childList: true, subtree: true});
   sync();
 })();
