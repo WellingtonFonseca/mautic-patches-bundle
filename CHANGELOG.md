@@ -6,6 +6,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 <!-- v0.16.0 -->
 <!-- v0.17.0 -->
 <!-- v0.18.0 -->
+<!-- v0.18.1 -->
 - No canvas da campanha, o nó sob o mouse (ou com foco) agora fica à frente dos vizinhos, e os badges abertos (Clonar, Editar, Remover) não ficam mais escondidos atrás de outros nós
 - No Jump to Event (Locate), o nó de destino agora aparece destacado acima da tela escura, e a tela escura não fecha mais ao clicar nela: um botão vermelho Fechar fixo no centro, embaixo, é a única forma de fechá-la
 - No canvas da campanha (editor e visualização), o nó das condições Campos de contato e Campos de Custom Object agora mostra os critérios aplicados abaixo do nome, sem precisar abrir a condição
