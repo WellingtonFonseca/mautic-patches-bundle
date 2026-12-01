@@ -7,6 +7,7 @@ namespace MauticPlugin\MauticPatchesBundle\EventListener;
 use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Fixes a Mautic core bug in the Campaign Builder: clicking "Locate" on a
@@ -14,8 +15,13 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  * spotlight the source and target nodes, but the overlay has no click
  * handler of its own — the only way to dismiss it is clicking the exact
  * same "Locate" link again, so any other click on the canvas is silently
- * swallowed by the overlay in the meantime. This adds a delegated click
- * handler that hides the overlay when the overlay itself is clicked.
+ * swallowed by the overlay in the meantime. This adds a red floating
+ * "Close" button (fixed, bottom centre, only while the overlay shows) that
+ * is the only way to hide it; a click on the overlay does nothing.
+ *
+ * The overlay is moved inside #CampaignCanvas: the zoom's transform makes the
+ * canvas a stacking context, so core's z-index 2010 on the target node only
+ * counted inside it and the sibling overlay (z 2000) covered the node.
  *
  * Injected the same way N8nDispatchBundle's AssetInjectionSubscriber does
  * (CoreEvents::VIEW_INJECT_CUSTOM_CONTENT on 'page.header.left', a context
@@ -36,6 +42,10 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
 {
+    public function __construct(private TranslatorInterface $translator)
+    {
+    }
+
     public static function getSubscribedEvents(): array
     {
         return [
@@ -49,14 +59,40 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
             return;
         }
 
-        $customContentEvent->addContent(
-            '<script>'
-            .'mQuery(document).on("click", "#EventJumpOverlay", function () {'
-            .'mQuery(this).hide();'
-            .'mQuery(".campaign-event-type").data("highlighted", false).css("z-index", 1010);'
-            .'mQuery(".list-campaign-event").css("z-index", 1010);'
-            .'});'
-            .'</script>'
-        );
+        $js = <<<'JS'
+(function () {
+  if (window.mauticPatchesJumpClose) { return; }
+  window.mauticPatchesJumpClose = true;
+  var label = LABEL;
+  var css = document.createElement("style");
+  css.textContent = "#mautic-patches-jump-close{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3000;margin:0;display:none}";
+  document.head.appendChild(css);
+  var button = document.createElement("button");
+  button.type = "button";
+  button.id = "mautic-patches-jump-close";
+  button.className = "btn btn-danger";
+  button.innerHTML = "<i class=\"ri-close-line\"></i> ";
+  button.appendChild(document.createTextNode(label));
+  document.body.appendChild(button);
+  function sync() {
+    var overlay = document.getElementById("EventJumpOverlay");
+    var canvas = document.getElementById("CampaignCanvas");
+    if (overlay && canvas && overlay.parentNode !== canvas) { canvas.appendChild(overlay); }
+    button.style.display = overlay && overlay.style.display === "block" ? "block" : "none";
+  }
+  button.addEventListener("click", function () {
+    mQuery("#EventJumpOverlay").hide();
+    mQuery(".campaign-event-type").data("highlighted", false).css("z-index", 1010);
+    mQuery(".list-campaign-event").css("z-index", 1010);
+    sync();
+  });
+  document.addEventListener("click", function () { setTimeout(sync, 0); }, true);
+  new MutationObserver(sync).observe(document.body, {childList: true, subtree: true});
+  sync();
+})();
+JS;
+        $label = json_encode($this->translator->trans('mautic.patches.campaign.jump_close'), JSON_UNESCAPED_UNICODE);
+
+        $customContentEvent->addContent('<script>'.str_replace('LABEL', $label, $js).'</script>');
     }
 }
