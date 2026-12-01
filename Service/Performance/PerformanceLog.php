@@ -18,7 +18,10 @@ class PerformanceLog
 {
     public const RETENTION_DAYS = 7;
 
-    public function __construct(private string $dir)
+    /**
+     * @param string $prefix file name prefix: 'api' (requests) or 'segments' (segment rebuilds); each prefix reads and purges only its own files
+     */
+    public function __construct(private string $dir, private string $prefix = 'api')
     {
     }
 
@@ -71,14 +74,14 @@ class PerformanceLog
 
     private function fileFor(int $time): string
     {
-        return $this->dir.'/api-'.date('Y-m-d', $time).'.log';
+        return $this->dir.'/'.$this->prefix.'-'.date('Y-m-d', $time).'.log';
     }
 
     private function purge(): void
     {
         $limit = strtotime('-'.self::RETENTION_DAYS.' days midnight');
 
-        foreach (glob($this->dir.'/api-*.log') ?: [] as $file) {
+        foreach (glob($this->dir.'/'.$this->prefix.'-*.log') ?: [] as $file) {
             if (filemtime($file) < $limit) {
                 @unlink($file);
             }

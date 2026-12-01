@@ -49,6 +49,12 @@ class QueryTimer implements SQLLogger
         $this->next?->stopQuery();
     }
 
+    /** The logger this one wraps (what must go back on the connection when the measuring ends). */
+    public function next(): ?SQLLogger
+    {
+        return $this->next;
+    }
+
     public function count(): int
     {
         return $this->count;

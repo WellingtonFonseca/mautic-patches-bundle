@@ -11,7 +11,9 @@ use MauticPlugin\MauticPatchesBundle\Entity\CampaignPrefixRepository;
 use MauticPlugin\MauticPatchesBundle\Entity\SegmentListRepository;
 use MauticPlugin\MauticPatchesBundle\Doctrine\CampaignRepositoryListener;
 use MauticPlugin\MauticPatchesBundle\Doctrine\SegmentRepositoryListener;
+use MauticPlugin\MauticPatchesBundle\EventListener\SegmentTimingSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\Performance\PerformanceLog;
+use MauticPlugin\MauticPatchesBundle\Service\Performance\SegmentPerformanceData;
 use MauticPlugin\MauticPatchesBundle\EventListener\TimeInputFormatSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignRebuildLauncher;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
@@ -87,4 +89,11 @@ return function (ContainerConfigurator $configurator): void {
     // The day files of the API timing, next to Mautic's own logs.
     $services->set(PerformanceLog::class)
         ->args(['%kernel.logs_dir%/performance']);
+    // The same class, other files: one line per segment rebuild (SegmentTimingSubscriber), read by the Performance > Segments tab.
+    $services->set('mautic.patches.performance.segment_log', PerformanceLog::class)
+        ->args(['%kernel.logs_dir%/performance', 'segments']);
+    $services->set(SegmentTimingSubscriber::class)
+        ->arg('$log', service('mautic.patches.performance.segment_log'));
+    $services->set(SegmentPerformanceData::class)
+        ->arg('$log', service('mautic.patches.performance.segment_log'));
 };

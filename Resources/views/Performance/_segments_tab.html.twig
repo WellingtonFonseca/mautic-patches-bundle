@@ -1,0 +1,119 @@
+{#
+  The "Segmentos" tab of Settings > Performance: the segments that cost the server most, heaviest first, each with a verdict
+  and the fix to try, and the cron passes against the 15 minute interval. "Analisar filtros" reloads with ?explain=1 (EXPLAIN of
+  the top 10, read-only). Numbers come from SegmentPerformanceReport / SegmentPerformanceData; see PerformanceController.
+
+  Variables: hours, periods, slowMs (segment limit, ms), seg (report), explain (segment id => result, or null)
+#}
+{% set passes = seg.passes %}
+{% set verdictClass = {
+    'healthy': 'success', 'no_data': 'info', 'pass_long': 'danger', 'slow_segments': 'warning'
+}[seg.verdict] %}
+{% set badgeColor = {
+    'healthy': 'badge-green', 'no_data': 'badge-gray', 'full_scan': 'badge-red', 'behaviour_filter': 'badge-red', 'distinct_cost': 'badge-orange',
+    'big_churn': 'badge-orange', 'idle_rebuild': 'badge-blue', 'slow_other': 'badge-orange'
+} %}
+<div class="panel panel-default bdr-t-wdh-0" style="padding: 15px;">
+
+    <form method="get" action="{{ path('mautic_patches_performance') }}" class="form-inline" style="margin-bottom: 15px;">
+        <input type="hidden" name="tab" value="segments">
+        <label class="control-label" for="perf-seg-hours">{{ 'mautic.patches.perf.period'|trans }}</label>
+        <select id="perf-seg-hours" name="hours" class="form-control" onchange="this.form.submit()">
+            {% for p in periods %}
+                <option value="{{ p }}"{{ p == hours ? ' selected' : '' }}>{{ ('mautic.patches.perf.period.' ~ p)|trans }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <div class="alert alert-{{ verdictClass }}">
+        <strong>{{ ('mautic.patches.perf.seg.verdict.' ~ seg.verdict)|trans }}</strong><br>
+        {{ ('mautic.patches.perf.seg.verdict.' ~ seg.verdict ~ '.detail')|trans({'%slow%': (slowMs / 1000)|round(1), '%minutes%': 15}) }}
+    </div>
+
+    {% if passes.count > 0 %}
+    <div class="row" style="margin-bottom: 15px;">
+        {% for item in [
+            {label: 'passes', value: passes.count},
+            {label: 'pass_avg', value: (passes.avg / 1000)|round(1) ~ ' s (' ~ (passes.avgShare * 100)|round ~ '%)', alert: passes.long},
+            {label: 'pass_max', value: (passes.max / 1000)|round(1) ~ ' s (' ~ (passes.maxShare * 100)|round ~ '%)', alert: passes.maxShare >= 0.8},
+        ] %}
+        <div class="col-xs-6 col-md-4" style="margin-bottom: 10px;">
+            <div class="panel panel-default" style="margin: 0; padding: 10px;">
+                <div class="text-muted">{{ ('mautic.patches.perf.seg.card.' ~ item.label)|trans({'%minutes%': 15}) }}</div>
+                <div class="fs-24 fw-sb{{ item.alert is defined and item.alert ? ' text-danger' : '' }}">{{ item.value }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h4>{{ 'mautic.patches.perf.seg.ranking'|trans }}</h4>
+    <p class="text-muted">{{ 'mautic.patches.perf.seg.ranking.intro'|trans }}</p>
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead><tr>
+                <th>{{ 'mautic.patches.perf.seg.col.segment'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.contacts'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.runs'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.avg'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.p95'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.max'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.sql'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.queries'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.churn'|trans }}</th>
+                <th>{{ 'mautic.patches.perf.seg.col.verdict'|trans }}</th>
+            </tr></thead>
+            <tbody>
+            {% for r in seg.rows %}
+                <tr>
+                    <td><a href="{{ path('mautic_segment_action', {objectAction: 'view', objectId: r.id}) }}" data-toggle="ajax">{{ r.name }}</a>
+                        {% if r.lastBuiltDate %}<div class="text-muted">{{ 'mautic.patches.perf.seg.last_built'|trans({'%date%': r.lastBuiltDate|date('d/m H:i'), '%seconds%': (r.lastMs / 1000)|round(1)}) }}</div>{% endif %}
+                    </td>
+                    <td>{{ r.contacts is null ? '-' : r.contacts }}</td>
+                    <td>{{ r.runs }}</td>
+                    <td>{{ r.runs ? r.avg : '-' }}</td>
+                    <td{% if r.p95 >= slowMs %} class="text-danger fw-sb"{% endif %}>{{ r.p95 }}</td>
+                    <td>{{ r.max }}</td>
+                    <td>{{ r.runs ? r.avgDb : '-' }}{% if r.runs and seg.rows|length > 1 %}<div class="text-muted">{{ (r.share * 100)|round }}%</div>{% endif %}</td>
+                    <td>{{ r.runs ? r.avgQueries : '-' }}</td>
+                    <td>{{ r.runs ? '+' ~ r.avgAdd ~ ' / -' ~ r.avgRem : '-' }}</td>
+                    <td>
+                        <span class="mp-badge {{ badgeColor[r.verdict] }}">{{ ('mautic.patches.perf.seg.v.' ~ r.verdict)|trans }}</span>
+                        {% if r.verdict not in ['healthy', 'no_data'] %}
+                            <div class="text-muted">{{ ('mautic.patches.perf.seg.fix.' ~ r.verdict)|trans({
+                                '%fields%': (r.flags.unindexed|merge(r.flags.wildcard))|join(', ')
+                            }) }}</div>
+                        {% endif %}
+                        {% if r.distinct %}<div><span class="mp-badge badge-gray">DISTINCT</span></div>{% endif %}
+                        {% if r.flags.behaviour %}<div><span class="mp-badge badge-gray">{{ 'mautic.patches.perf.seg.flag.behaviour'|trans }}</span></div>{% endif %}
+                        {% if r.flags.unindexed %}<div class="text-muted">{{ 'mautic.patches.perf.seg.flag.unindexed'|trans({'%fields%': r.flags.unindexed|join(', ')}) }}</div>{% endif %}
+                        {% if r.flags.wildcard %}<div class="text-muted">{{ 'mautic.patches.perf.seg.flag.wildcard'|trans({'%fields%': r.flags.wildcard|join(', ')}) }}</div>{% endif %}
+                        {% if explain is not null and explain[r.id] is defined %}
+                            {% set x = explain[r.id] %}
+                            <div class="{{ x.scan ? 'text-danger' : 'text-muted' }}">
+                                {% if x.error %}{{ 'mautic.patches.perf.seg.explain.error'|trans({'%error%': x.error}) }}
+                                {% elseif x.scan %}{{ 'mautic.patches.perf.seg.explain.scan'|trans({'%tables%': x.tables|join(', '), '%rows%': x.rows}) }}
+                                {% else %}{{ 'mautic.patches.perf.seg.explain.ok'|trans({'%rows%': x.rows}) }}{% endif %}
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if r.slow %}
+                <tr><td></td><td colspan="9">
+                    {% for q in r.slow %}<div class="text-muted"><code>{{ q.ms }} ms</code> {{ q.sql }}</div>{% endfor %}
+                </td></tr>
+                {% endif %}
+            {% else %}
+                <tr><td colspan="10" class="text-muted">{{ 'mautic.patches.perf.seg.empty'|trans }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h4>{{ 'mautic.patches.perf.seg.explain'|trans }}</h4>
+    <p class="text-muted">{{ 'mautic.patches.perf.seg.explain.intro'|trans }}</p>
+    {# Same busy-lock as "Run diagnostics" (not the 'disabled' class: Mautic's ajax link would ignore the click). #}
+    <a href="{{ path('mautic_patches_performance', {tab: 'segments', hours: hours, explain: 1}) }}" data-toggle="ajax" class="btn btn-primary"
+       onclick="if (this.dataset.busy) { return false; } this.dataset.busy = 1; this.style.pointerEvents = 'none'; this.style.opacity = '.65'; this.textContent = this.dataset.running;"
+       data-running="{{ 'mautic.patches.perf.seg.explain.running'|trans }}">{{ 'mautic.patches.perf.seg.explain.run'|trans }}</a>
+</div>
