@@ -2,7 +2,7 @@
  * The criteria of the campaign condition "Contact fields" (lead.field_values) under the name of its node, so nobody has to open the node
  * to know what is applied: one line per criterion, "field operator value" in the labels the form shows (field label, operator label,
  * option label of a select), not the aliases. A block `.campaign-event-criteria` after `.campaign-event-content`, attached to the card
- * like the wait strip (campaign-node-schedule / CampaignBuilderWaitLabelSubscriber).
+ * inside the card (the node's own yellow bar and rounded corners frame it).
  *
  * Two sources, one formatter: the builder reads Mautic.campaignBuilderCanvasEvents[id].properties (core fills it from the page and after
  * every save or clone); the Preview tab of the campaign page gets window.mauticPatchesCriteria.preview (node id => properties) from
@@ -15,9 +15,10 @@
     var MAX_LINES = 5;
     var NO_VALUE = ['empty', '!empty'];
 
-    var STYLE = '.campaign-event-criteria{display:flex;flex-direction:column;gap:2px;padding:4px 12px;font-size:14px;line-height:20px;'
-        + 'background:var(--layer-01);color:var(--text-secondary);border:2px solid var(--border-strong-01,var(--border-subtle));border-top:0;border-radius:0 0 8px 8px}'
-        + '.campaign-event-content:has(+ .campaign-event-criteria){border-bottom-left-radius:0;border-bottom-right-radius:0}'
+    // the condition node is rounded like the alerts (core gives it a 6px yellow left border and square corners; with a radius the border follows the corner like the bar of an alert)
+    var STYLE = '.list-campaign-condition{border-radius:8px}'
+        + '.campaign-event-criteria{display:flex;flex-direction:column;gap:2px;padding:6px 12px 8px;font-size:14px;line-height:20px;'
+        + 'background:var(--layer-01);color:var(--text-secondary);border-top:1px solid var(--border-subtle);border-radius:0 0 8px 0}'
         + '.campaign-event-criteria-line{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
         + '.campaign-event-criteria-more{font-style:italic}';
 
