@@ -80,7 +80,27 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   text.textContent = label;
   button.appendChild(text);
   document.body.appendChild(button);
+  function nameJumps() {
+    var jumps = document.querySelectorAll(".list-campaign-jump");
+    for (var i = 0; i < jumps.length; i++) {
+      var name = jumps[i].querySelector(".campaign-event-name");
+      var link = jumps[i].querySelector("a[data-jump-target]");
+      var type = jumps[i].querySelector(".campaign-event-content > .fs-18");
+      if (!name || !link || !type) { continue; }
+      if (!name.parentNode.classList.contains("patches-jump-names")) {
+        var box = document.createElement("div");
+        box.className = "d-flex fd-column ai-start patches-jump-names";
+        name.parentNode.insertBefore(box, type);
+        box.appendChild(type);
+        box.appendChild(name);
+      }
+      var target = document.querySelector("#CampaignEvent_" + link.getAttribute("data-jump-target") + " .campaign-event-name");
+      var text = target ? target.textContent.trim() : "";
+      if (text && name.textContent !== text) { name.textContent = text; }
+    }
+  }
   function sync() {
+    nameJumps();
     var overlay = document.getElementById("EventJumpOverlay");
     var canvas = document.getElementById("CampaignCanvas");
     if (overlay && canvas && overlay.parentNode !== canvas) { canvas.appendChild(overlay); }
