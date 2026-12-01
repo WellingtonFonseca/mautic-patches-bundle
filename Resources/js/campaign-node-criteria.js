@@ -1,17 +1,19 @@
 /*
- * The criteria of the campaign condition "Contact fields" (lead.field_values) under the name of its node, so nobody has to open the node
+ * The criteria of the campaign conditions "Contact fields" (lead.field_values) and "<object> field value" of Custom Objects (custom_item.<id>.fieldvalue) under the name of its node, so nobody has to open the node
  * to know what is applied: one line per criterion, "field operator value" in the labels the form shows (field label, operator label,
  * option label of a select), not the aliases. A block `.campaign-event-criteria` after `.campaign-event-content`, attached to the card
  * inside the card (the node's own yellow bar and rounded corners frame it).
  *
  * Two sources, one formatter: the builder reads Mautic.campaignBuilderCanvasEvents[id].properties (core fills it from the page and after
- * every save or clone); the Preview tab of the campaign page gets window.mauticPatchesCriteria.preview (node id => properties) from
+ * every save or clone); the Preview tab of the campaign page gets window.mauticPatchesCriteria.preview (node id => {type, properties}) from
  * CampaignNodeCriteriaSubscriber. The labels come from window.mauticPatchesCriteria.catalog (alias => label, operators, options).
  */
 (function (root) {
     'use strict';
 
     var TYPE = 'lead.field_values';
+    // the field-value condition of a Custom Object: custom_item.<object id>.fieldvalue, the criteria are the same shape (field is a custom field id or `name`)
+    var CO_TYPE = /^custom_item\.(\d+)\.fieldvalue$/;
     var NO_VALUE = ['empty', '!empty'];
 
     // the condition node is rounded like the alerts (core gives it a 6px yellow left border and square corners; with a radius the border follows the corner like the bar of an alert)
@@ -38,18 +40,31 @@
             .filter(function (v) { return v !== ''; }).join(', ');
     }
 
-    // the lines of a stored properties object: [{group, text}] (group: Contato / Empresa, as in the form's field list). Empty when it is not a contact fields condition or has no criterion.
-    function lines(properties) {
+    // the label of an operator: the segment filter's own, found in any field of the catalog (the Custom Objects ones are the same keys)
+    function operatorLabel(operator) {
+        var catalog = data().catalog || {};
+        for (var alias in catalog) {
+            if (catalog[alias].operators && catalog[alias].operators[operator]) { return catalog[alias].operators[operator]; }
+        }
+
+        return operator || '';
+    }
+
+    // the lines of a stored properties object: [{group, text}] (group: Contato / Empresa, as in the form's field list; for a Custom Object, its name).
+    // Empty when it is not a field-value condition or has no criterion.
+    function lines(type, properties) {
         if (!properties) { return []; }
+        var co = CO_TYPE.exec(type || '');
+        var object = co ? (data().objects || {})[co[1]] : null;
         var catalog = data().catalog || {};
         var list = [properties].concat(properties.additionalCriteria ? Object.keys(properties.additionalCriteria).map(function (k) { return properties.additionalCriteria[k]; }) : []);
         var out = [];
         list.forEach(function (c) {
-            if (!c || !c.field) { return; }
-            var meta = catalog[c.field];
+            if (!c || c.field === undefined || c.field === null || c.field === '') { return; }
+            var meta = co ? (object && object.fields ? object.fields[c.field] : null) : catalog[c.field];
             var field = meta ? meta.label : c.field;
-            var operator = meta && meta.operators && meta.operators[c.operator] ? meta.operators[c.operator] : (c.operator || '');
-            out.push({group: meta ? meta.group || '' : '', text: [field, operator, valueText(meta, c.operator, c.value)].filter(function (p) { return p !== ''; }).join(' ')});
+            var operator = co ? operatorLabel(c.operator) : (meta && meta.operators && meta.operators[c.operator] ? meta.operators[c.operator] : (c.operator || ''));
+            out.push({group: co ? (object ? object.name : '') : (meta ? meta.group || '' : ''), text: [field, operator, valueText(meta, c.operator, c.value)].filter(function (p) { return p !== ''; }).join(' ')});
         });
 
         return out;
@@ -158,7 +173,7 @@
         }
     }
 
-    root.mauticPatchesCriteriaApi = {lines: lines, setCriteria: setCriteria, apply: apply, install: install, TYPE: TYPE};
+    root.mauticPatchesCriteriaApi = {lines: lines, setCriteria: setCriteria, apply: apply, install: install, TYPE: TYPE, CO_TYPE: CO_TYPE};
 
     if (typeof module !== 'undefined' && module.exports) { module.exports = root.mauticPatchesCriteriaApi; }
 })(typeof window !== 'undefined' ? window : this);

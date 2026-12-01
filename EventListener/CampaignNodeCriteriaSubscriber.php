@@ -8,6 +8,7 @@ use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use MauticPlugin\MauticPatchesBundle\Service\ContactFields\ContactFieldsCatalog;
+use MauticPlugin\MauticPatchesBundle\Service\ContactFields\CustomObjectCriteriaCatalog;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -27,7 +28,7 @@ class CampaignNodeCriteriaSubscriber implements EventSubscriberInterface
     private const BUILDER_ACTIONS = ['new', 'edit', 'clone'];
     private const FLAGS           = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP;
 
-    public function __construct(private ContactFieldsCatalog $catalog, private RequestStack $requestStack, private TranslatorInterface $translator)
+    public function __construct(private ContactFieldsCatalog $catalog, private CustomObjectCriteriaCatalog $objects, private RequestStack $requestStack, private TranslatorInterface $translator)
     {
     }
 
@@ -49,7 +50,7 @@ class CampaignNodeCriteriaSubscriber implements EventSubscriberInterface
                 return;
             }
 
-            $customContentEvent->addContent('<script>'.self::script($this->catalog(), []).'</script>');
+            $customContentEvent->addContent('<script>'.self::script($this->catalog(), $this->objects->objects(), []).'</script>');
 
             return;
         }
@@ -65,13 +66,13 @@ class CampaignNodeCriteriaSubscriber implements EventSubscriberInterface
 
         $preview = [];
         foreach ($campaign->getEvents() as $event) {
-            if (ContactFieldsConditionSubscriber::TYPE === $event->getType()) {
-                $preview['CampaignEvent_'.$event->getId()] = $event->getProperties();
+            if (ContactFieldsConditionSubscriber::TYPE === $event->getType() || 1 === preg_match(CustomObjectCriteriaCatalog::TYPE_PATTERN, (string) $event->getType())) {
+                $preview['CampaignEvent_'.$event->getId()] = ['type' => $event->getType(), 'properties' => $event->getProperties()];
             }
         }
 
         // sent even when empty: it replaces what the campaign seen before over ajax left
-        $customContentEvent->addContent('<script>'.self::script([] === $preview ? [] : $this->catalog(), $preview).'</script>');
+        $customContentEvent->addContent('<script>'.self::script([] === $preview ? [] : $this->catalog(), [] === $preview ? [] : $this->objects->objects(), $preview).'</script>');
     }
 
     /**
@@ -88,12 +89,13 @@ class CampaignNodeCriteriaSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @param array<string, mixed> $catalog alias => group, label, operators, options
-     * @param array<string, mixed> $preview node id => stored properties
+     * @param array<string, mixed> $catalog alias => group, label, operators, options (contact and company fields)
+     * @param array<int, mixed>    $objects custom object id => name, fields (CustomObjectCriteriaCatalog)
+     * @param array<string, mixed> $preview node id => type, stored properties
      */
-    public static function script(array $catalog, array $preview): string
+    public static function script(array $catalog, array $objects, array $preview): string
     {
-        return 'window.mauticPatchesCriteria={catalog:'.json_encode((object) $catalog, self::FLAGS).',preview:'.json_encode((object) $preview, self::FLAGS).'};'
+        return 'window.mauticPatchesCriteria={catalog:'.json_encode((object) $catalog, self::FLAGS).',objects:'.json_encode((object) $objects, self::FLAGS).',preview:'.json_encode((object) $preview, self::FLAGS).'};'
             .'if(!window.mauticPatchesCriteriaInstalled){'.file_get_contents(__DIR__.'/../Resources/js/campaign-node-criteria.js')
             .';mauticPatchesCriteriaApi.install(window);window.mauticPatchesCriteriaInstalled=true;}else{mauticPatchesCriteriaApi.apply(window);}';
     }
