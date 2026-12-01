@@ -12,7 +12,7 @@ grupo: Uso
 - O cursor vira mão aberta e, durante o arraste, mão fechada.
 - Passos, círculos, linhas, botões e campos continuam respondendo ao clique normal.
 - Um arraste com o esquerdo não dispara o clique que viria depois.
-- A sobreposição "Locate" do Jump to Event agora fecha com um clique.
+- A sobreposição "Locate" do Jump to Event destaca o nó de destino acima da tela escura. Clicar na tela escura não a fecha: use o botão vermelho "Fechar", fixo no centro, embaixo.
 
 ## 16. Botões de conectar e desconectar {#conectar}
 
