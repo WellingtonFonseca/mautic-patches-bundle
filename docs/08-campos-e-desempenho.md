@@ -52,7 +52,8 @@ A aplicação não é uma transação única. Criar um campo adiciona uma coluna
 ## 44. Tela Desempenho e diagnóstico {#tela}
 
 - Menu de administração (engrenagem) > **Desempenho**, só para administradores.
-- A tela traz:
+- A tela tem duas abas: **Uso da API** e **Segmentos** (próxima seção).
+- A aba Uso da API traz:
   - filtro de período: 1h, 6h, 24h ou 7d;
   - um veredito;
   - totais e uma linha por rota, da mais lenta para a mais rápida;
@@ -71,6 +72,13 @@ A aplicação não é uma transação única. Criar um campo adiciona uma coluna
 - O diagnóstico, somente leitura, mede o tempo de ida e volta ao banco, a carga do servidor, conexões e buffer do MySQL, as consultas de listagem de Custom Objects, as 5 maiores tabelas e informações do PHP.
 - Quando o usuário do banco não pode ler dados do MySQL, aparece só como informação.
 - Pelo terminal:
-  - `mautic:performance:report --hours=24`: os mesmos números da tela;
+  - `mautic:performance:report --hours=24`: os mesmos números da aba Uso da API;
+  - `mautic:performance:report --segments`: o ranking da aba Segmentos;
   - `mautic:performance:diagnose`: as sondas; sai com código 1 se alguma falhar.
+- Aba **Segmentos**:
+  - mede o `mautic:segments:update` (o cron e o botão Atualizar do segmento); o registro fica em `var/logs/performance/`, 7 dias;
+  - filtro de período e um veredito geral (saudável, passada do cron perto do intervalo, segmentos pesados ou sem dados);
+  - ranking, do que mais gasta SQL para o que menos gasta: contatos, execuções, média, p95, máximo, SQL e consultas por execução, contatos que entram e saem, e o veredito do segmento com o ajuste sugerido (índice, filtro de comportamento, DISTINCT, vai e volta de contatos);
+  - o botão **Analisar filtros** roda EXPLAIN nos 10 segmentos mais pesados e mostra varreduras completas (só leitura; pode levar alguns segundos);
+  - só mede: nada aqui muda o cron. Segmento lento é a partir de 5 s (`MAUTIC_PERF_SEGMENT_SLOW_MS` muda o limite).
 - Mesmo uma resposta 404 leva cerca de 410 ms em ambiente de desenvolvimento. Compare produção com a própria linha de base, não com esses números.
