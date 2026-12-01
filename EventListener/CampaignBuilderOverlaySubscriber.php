@@ -73,7 +73,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
   var label = LABEL;
   var locateLabel = LOCATE;
   var css = document.createElement("style");
-  css.textContent = "#mautic-patches-jump-close{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:3000;cursor:pointer}";
+  css.textContent = "#mautic-patches-jump-close{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:3000;cursor:pointer}#preview-container .campaign-event-buttons>a:not(.patches-locate-badge){display:none}";
   document.head.appendChild(css);
   var button = document.createElement("a");
   button.href = "javascript:void(0);";
