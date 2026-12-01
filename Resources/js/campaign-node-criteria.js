@@ -88,12 +88,18 @@
         var doc = win.document;
         var events = (win.Mautic && win.Mautic.campaignBuilderCanvasEvents) || {};
         var preview = data().preview || {};
+        var changed = [];
         Array.prototype.forEach.call(doc.querySelectorAll('.list-campaign-event[data-event="' + TYPE + '"]'), function (node) {
             var id = node.getAttribute('data-event-id');
             var inPreview = !!node.closest('#preview-container');
             var properties = inPreview ? preview[node.id] : (events[id] && events[id].type === TYPE ? events[id].properties : null);
-            setCriteria(node, lines(properties));
+            if (setCriteria(node, lines(properties))) { changed.push(node); }
         });
+        // the node is taller (or shorter) now: jsPlumb brings its endpoints (the dots) and lines to the new size, all nodes together on the next frame
+        var instance = win.Mautic && win.Mautic.campaignBuilderInstance;
+        if (changed.length && instance) {
+            win.requestAnimationFrame(function () { changed.forEach(function (n) { try { instance.revalidate(n); } catch (e) { /* node gone */ } }); });
+        }
     }
 
     function install(win) {
