@@ -2,6 +2,9 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-02
+- Nos nodes da campanha, o badge de editar, clonar, deletar e localizar agora deixa um espaço depois do texto, que não termina mais colado na borda
+
 ## 2026-12-01
 <!-- v0.16.0 -->
 <!-- v0.17.0 -->
