@@ -69,7 +69,7 @@
         + 'font-size:14px;font-weight:600;line-height:normal;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:width var(--badge-motion,50ms) ease,box-shadow var(--badge-motion,50ms) ease}'
         + BADGE + ':hover{box-shadow:rgba(0,0,0,.2) 0 1px 4px 0;transform:none;text-decoration:none}'
         + BADGE + '>i{order:0;flex:0 0 29px;width:29px;height:29px;font-size:17px;display:flex;align-items:center;justify-content:center;pointer-events:none}'
-        + BADGE + '__text{padding:0 12px 0 0;opacity:0;pointer-events:none;transition:opacity calc(var(--badge-motion,50ms)*.75) ease calc(var(--badge-motion,50ms)*.25)}'
+        + BADGE + '__text{flex:0 0 auto;min-width:max-content;padding:0 12px 0 0!important;opacity:0;pointer-events:none;transition:opacity calc(var(--badge-motion,50ms)*.75) ease calc(var(--badge-motion,50ms)*.25)}'
         + BADGE + ':hover .patches-node-badge__text{opacity:1}';
 
     // `#CampaignCanvas` has a transform (the zoom), and a transformed box is the reference of its `position:fixed` children: the panel goes to
@@ -92,7 +92,7 @@
         card.insertBefore(heading, card.firstChild);
     }
 
-    function openBadge() { this.style.width = (29 + this.querySelector('.patches-node-badge__text').scrollWidth + 4) + 'px'; }
+    function openBadge() { this.style.width = (29 + this.querySelector('.patches-node-badge__text').offsetWidth + 4) + 'px'; }
     function closeBadge() { this.style.width = ''; }
 
     // Decorates every node button inside `scope` that is not decorated yet. Returns how many it decorated.

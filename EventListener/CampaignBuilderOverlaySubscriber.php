@@ -120,7 +120,7 @@ class CampaignBuilderOverlaySubscriber implements EventSubscriberInterface
     text.className = "patches-node-badge__text";
     text.textContent = locateLabel;
     badge.appendChild(text);
-    badge.addEventListener("mouseenter", function () { badge.style.width = (29 + text.scrollWidth + 4) + "px"; });
+    badge.addEventListener("mouseenter", function () { badge.style.width = (29 + text.offsetWidth + 4) + "px"; });
     badge.addEventListener("mouseleave", function () { badge.style.width = ""; });
     badge.addEventListener("click", function (event) { event.preventDefault(); var node = badge.closest(".list-campaign-event"); var link = node && jumpLink(node); if (!link) { return; } ensureOverlay(); Mautic.highlightJumpTarget(event, link); sync(); });
     buttons.insertBefore(badge, buttons.firstChild);
