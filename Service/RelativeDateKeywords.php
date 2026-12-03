@@ -21,7 +21,7 @@ final class RelativeDateKeywords
         .'.patches-date-on{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}.patches-date__typebox{display:inline-flex;flex:none;align-items:center;gap:8px}.patches-date__pane>.patches-date__dir{flex:1.5 1 0}.patches-date-on>.properties-form{flex:1 1 0;min-width:0}.patches-date-core-off{display:none!important}'
         .'.patches-date .is-invalid{border-color:#da1e28;box-shadow:0 0 0 1px #da1e28}'
         // the builder inside the value cell of a row of the condition "Contact fields"
-        .'.cf-criterion .patches-date-on{display:flex;align-items:center;gap:8px}.cf-criterion .patches-date__typebox .chosen-container{width:120px!important}.cf-criterion .patches-date__pane>.chosen-container{flex:1 1 0;width:auto!important;min-width:0}.cf-criterion .patches-date__pane>.patches-date__dir+.chosen-container{flex:1.5 1 0}.cf-criterion .patches-date__pane>.patches-date__unit+.chosen-container{flex:1 1 0}.cf-criterion .patches-date-on>.cf-criterion-value{flex:1 1 0;min-width:0}';
+        .'.cf-criterion .patches-date-on{display:flex;align-items:center;gap:8px}.cf-criterion .patches-date__pane{gap:1px}.cf-criterion .patches-date__pane>.form-control{border-radius:0}.cf-criterion .patches-date__pane>.form-control:first-child{border-radius:6px 0 0 6px}.cf-criterion .patches-date__pane>.form-control:last-child{border-radius:0 6px 6px 0}.cf-criterion .patches-date__pane>.form-control:only-child{border-radius:6px}.cf-criterion .patches-date__pane>.patches-date__unit-text{flex:0 0 80px}';
 
     /**
      * Core's relative keywords in the user's language, by the key the builder uses.

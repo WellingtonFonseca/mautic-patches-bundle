@@ -68,8 +68,8 @@
             // one line under the label: Tipo, the panes, the input
             var $line = $('<div class="patches-date-on"></div>').insertBefore($input);
             $line.append($type, st.$wrap, $input);
-            // Mautic's own select (chosen), as the field and the operator of the row; the builder of the segment keeps the plain one
-            if (Mautic && Mautic.activateChosenSelect) { $line.find('select.not-chosen').removeClass('not-chosen').each(function () { Mautic.activateChosenSelect($(this)); }); }
+            // "dias" of the birthday pane is a read-only input, so the joined row has a rounded right end
+            st.$wrap.find('.patches-date__unit-text').replaceWith($('<input type="text" readonly tabindex="-1" class="form-control patches-date__unit-text" value="dias">'));
             $type.on('change', 'select', function () {
                 st.mode = $(this).val();
                 if (st.mode === 'fixed' && !/^\d{4}-\d{2}-\d{2}/.test($input.val())) { $input.val('').trigger('change'); }
