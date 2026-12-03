@@ -98,9 +98,12 @@
             $operator.val(operator).trigger('chosen:updated');
 
             var $old  = $row.find('.cf-criterion-value');
+            // a date row in a builder mode (relative/period/birthday) holds a stale keyword value: never carry it into another control
+            var builder = $old.hasClass('patches-date-core-off');
             var value = $old.val();
-            var attrs = {'class': $old.attr('class'), id: $old.attr('id'), name: $old.attr('name'), autocomplete: 'off'};
+            var attrs = {'class': ($old.attr('class') || '').replace(/\s*\bpatches-date-core-off\b/g, ''), id: $old.attr('id'), name: $old.attr('name'), autocomplete: 'off'};
             var kind  = controlFor(options, operator);
+            if (builder && !(kind === 'text' && (type === 'date' || type === 'datetime'))) { value = ''; }
 
             $row.find('.patches-date-on').each(function () { $(this).children('.cf-criterion-value').insertBefore(this); $(this).remove(); });
             $row.find('.cf-criterion-multi, .in-chips-part').remove();
