@@ -74,6 +74,7 @@ A data é calculada quando o contato chega ao passo. Mudar a regra ou a data de 
 - O campo é escolhido em dois grupos: Contato e Empresa.
 - Os operadores são os do filtro de segmento, incluindo "está em" e "não está em".
 - O valor muda conforme o campo: texto, lista, lista múltipla, calendário ou nenhum (vazio / não vazio).
+- Em campo de data ou data e hora, o valor tem o seletor **Tipo** dos filtros de segmento: Data fixa, Relativo (hoje, ontem, esta semana, este mês...), Período e Aniversário.
 - Em "está em" com texto, o valor vira "chips" separados por `|`.
 - Os critérios se comportam como em um segmento:
   - "vazio" em número também vale para 0;
