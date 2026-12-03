@@ -86,3 +86,6 @@ A exclusão não tem volta. Confira o total do aviso vermelho antes de confirmar
 - A data do Histórico segue o formato em inglês do Mautic.
 - A ordem é por data ao segundo: uma edição no mesmo segundo da criação pode aparecer primeiro.
 - Email novo ainda não salvo não tem a aba.
+
+- Na edição do email (novo ou salvo), o painel da direita fica oculto e só aparece na aba **Avançado**. Nas outras abas o formulário ocupa a largura toda.
+- Se o salvamento volta com erro dentro desse painel, a aba Avançado abre sozinha.
