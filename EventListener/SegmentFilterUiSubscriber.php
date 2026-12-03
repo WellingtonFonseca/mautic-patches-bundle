@@ -7,6 +7,7 @@ namespace MauticPlugin\MauticPatchesBundle\EventListener;
 use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Helper\CoreParametersHelper;
+use MauticPlugin\MauticPatchesBundle\Service\RelativeDateKeywords;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -105,11 +106,6 @@ class SegmentFilterUiSubscriber implements EventSubscriberInterface
         .'.patches-sf-value:has(>.patches-sf-alerts:not(:empty)) .patches-sf-valuecell :is(.form-control,.chosen-single,.chosen-choices,.input-group-addon){border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}'
         .'.patches-sf-value>.patches-sf-alerts .alert{border-top-left-radius:0;border-top-right-radius:0;border-top-width:0}'
         .'.patches-sf-alerts:empty{display:none}.patches-sf-alerts .alert{margin:0}'
-        .'.patches-date{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}.patches-date:empty{display:none}'
-        .'.patches-date__pane{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}.patches-date__pane>.form-control{width:auto;flex:1 1 0;min-width:0}'
-        .'.patches-date__pane>.patches-date__num{flex:0 0 80px}.patches-date__type{width:auto;flex:none}'
-        .'.patches-date-on{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}.patches-date__typebox{display:inline-flex;flex:none;align-items:center;gap:8px}.patches-date__pane>.patches-date__dir{flex:1.5 1 0}.patches-date-on>.properties-form{flex:1 1 0;min-width:0}.patches-date-core-off{display:none!important}'
-        .'.patches-date .is-invalid{border-color:#da1e28;box-shadow:0 0 0 1px #da1e28}'
         .'.patches-sf-field .patches-field-input{text-overflow:ellipsis;caret-color:transparent}'
         // the dock has no move column: its left padding is that column (48px) and its gap (8px) wider, so its cells line up with the rows
                 .'.patches-sf-main>.patches-sf-move{flex:none;min-width:48px;height:34px;display:flex;align-items:center}'
@@ -151,24 +147,9 @@ class SegmentFilterUiSubscriber implements EventSubscriberInterface
         $js = __DIR__.'/../Resources/js/';
 
         $customContentEvent->addContent(
-            BadgeAssetsSubscriber::html().'<style>'.self::DOCK_STYLE.self::STYLE.'</style>'
-            .'<script>'.file_get_contents($js.'segment-filter-form.js').file_get_contents($js.'segment-filter-ui.js')
-            .';MauticPatchesSegmentFilterUi.install(mQuery,Mautic,'.json_encode($this->relativeDates(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE).');</script>'
+            BadgeAssetsSubscriber::html().'<style>'.self::DOCK_STYLE.self::STYLE.RelativeDateKeywords::STYLE.'</style>'
+            .'<script>'.file_get_contents($js.'date-value-builder.js').file_get_contents($js.'segment-filter-form.js').file_get_contents($js.'segment-filter-ui.js')
+            .';MauticPatchesSegmentFilterUi.install(mQuery,Mautic,'.RelativeDateKeywords::json($this->translator).');</script>'
         );
-    }
-
-    /**
-     * Core's relative keywords in the user's language, by the key the builder uses: core matches the stored filter text against them.
-     *
-     * @return array<string, string>
-     */
-    private function relativeDates(): array
-    {
-        $dates = [];
-        foreach (['today', 'tomorrow', 'yesterday', 'week_this', 'week_next', 'week_last', 'month_this', 'month_next', 'month_last', 'year_this', 'year_next', 'year_last', 'anniversary'] as $key) {
-            $dates[$key] = $this->translator ? $this->translator->trans('mautic.lead.list.'.$key) : $key;
-        }
-
-        return $dates;
     }
 }

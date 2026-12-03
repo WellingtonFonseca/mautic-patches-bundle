@@ -230,105 +230,13 @@
 
     // ---- the date value builder (date / datetime filters): the user picks instead of typing "-20 weeks" -------------------
 
-    var MODES = [['fixed', 'Data fixa'], ['relative', 'Relativo'], ['period', 'Período'], ['birthday', 'Aniversário']];
-    var PERIODS = [['today', 'hoje'], ['tomorrow', 'amanhã'], ['yesterday', 'ontem'], ['week_this', 'esta semana'], ['week_next', 'próxima semana'], ['week_last', 'semana anterior'],
-        ['month_this', 'este mês'], ['month_next', 'próximo mês'], ['month_last', 'mês anterior'], ['year_this', 'este ano'], ['year_next', 'próximo ano'], ['year_last', 'ano anterior']];
-    var UNITS = [['day', 'dias'], ['week', 'semanas'], ['month', 'meses'], ['year', 'anos']];
-    var NUMBER_ERROR = 'Informe um número inteiro maior ou igual a 1.';
-
-    // core's relative keywords by internal key, in the user's language (installed from the server: core matches the stored text exactly)
-    var RELATIVE = {};
-
-    /** The text core's segment filter understands for a period key ("esta semana" in pt_BR; english when the server sent none). */
-    function periodText(key) {
-        if (RELATIVE[key]) { return RELATIVE[key]; }
-        var m = /^(week|month|year)_(this|next|last)$/.exec(key);
-
-        return m ? m[2] + ' ' + m[1] : key;
-    }
-
-    function periodKey(value) {
-        var low = value.toLowerCase();
-        var found = null;
-        PERIODS.forEach(function (p) {
-            if (p[0] === low || p[1] === low || (RELATIVE[p[0]] || '').toLowerCase() === low) { found = p[0]; }
-        });
-        // the english words core's list uses ("this week", "last month", ...)
-        var en = /^(this|next|last) (week|month|year)$/.exec(low);
-
-        return found || (en ? en[2] + '_' + en[1] : null);
-    }
-
-    /** The stored value as the builder's state; null when the value is none of the four kinds (it is then left untouched). */
-    function parseDate(value) {
-        var v = (value || '').trim();
-        var m;
-        if (v === '' || /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$/.test(v)) { return {mode: 'fixed'}; }
-        var key = periodKey(v);
-        if (key) { return {mode: 'period', key: key}; }
-        if ((m = /^([+-])\s*(\d+)\s*(day|week|month|year)s?$/i.exec(v))) { return {mode: 'relative', dir: m[1], num: m[2], unit: m[3].toLowerCase()}; }
-        if (v.toLowerCase() === (RELATIVE.anniversary || '').toLowerCase()) { return {mode: 'birthday', slack: false, num: ''}; }
-        if ((m = /^\+\s*(\d+)\s*days?\s+(?:birthday|anniversary)$/i.exec(v)) || (m = /^(?:birthday|anniversary)(?:\s*\+\s*(\d+)\s*days?)?$/i.exec(v))) { return {mode: 'birthday', slack: m[1] !== undefined, num: m[1] || ''}; }
-
-        return null;
-    }
-
-    function positiveInt($input) {
-        var v = $input.val().trim();
-
-        return /^\d+$/.test(v) && parseInt(v, 10) >= 1 ? parseInt(v, 10) : null;
-    }
-
-    function options($, list, selected) {
-        return list.map(function (o) { return $('<option></option>').val(o[0]).text(o[1]).prop('selected', o[0] === selected); });
-    }
+    // the shared builder (date-value-builder.js): parse, build and draw of the four kinds of value
+    var DV = null;
 
     function dateKind($panel) {
         var type = $panel.children('.panel-body').children('input[id$="_type"]').val();
 
         return type === 'date' || type === 'datetime' ? type : '';
-    }
-
-    /** What the inputs of the builder say: {value, error, field}; mode "fixed" has no value of its own (core's input is the picker). */
-    function buildDate($, st) {
-        var $w = st.$wrap;
-        if (st.mode === 'relative') {
-            var n = positiveInt($w.find('.patches-date__num').first());
-            if (n === null) { return {error: NUMBER_ERROR, field: $w.find('.patches-date__num').first()}; }
-            var unit = $w.find('.patches-date__unit').val();
-
-            return {value: $w.find('.patches-date__dir').val() + n + ' ' + unit + (n === 1 ? '' : 's')};
-        }
-        if (st.mode === 'period') { return {value: periodText($w.find('.patches-date__period').val())}; }
-        if (st.mode === 'birthday') {
-            var slack = $w.find('.patches-date__slack').val() === '1';
-            $w.find('.patches-date__num').last().prop('disabled', !slack);
-            if (!slack) { return {value: RELATIVE.anniversary || 'anniversary'}; }
-            var b = positiveInt($w.find('.patches-date__num').last());
-            if (b === null) { return {error: NUMBER_ERROR, field: $w.find('.patches-date__num').last()}; }
-
-            // leading "+": core's datetime save keeps such a text as is (anything else is parsed as a date); DateAnniversary strips the word and applies the rest
-            return {value: '+' + b + ' day' + (b === 1 ? '' : 's') + ' anniversary'};
-        }
-
-        return {};
-    }
-
-    function dateWrap($, st, parsed) {
-        var $wrap = $('<div class="patches-date"></div>');
-        var $fixed = $('<div class="patches-date__pane" data-mode="fixed"></div>');
-        var $rel = $('<div class="patches-date__pane" data-mode="relative"></div>')
-            .append($('<select class="form-control not-chosen patches-date__dir" aria-label="Direção"></select>').append(options($, [['-', 'antes de hoje'], ['+', 'depois de hoje']], parsed.dir || '-')))
-            .append($('<input type="number" min="1" step="1" class="form-control patches-date__num" aria-label="Quantidade">').val(parsed.mode === 'relative' ? parsed.num : '1'))
-            .append($('<select class="form-control not-chosen patches-date__unit" aria-label="Unidade"></select>').append(options($, UNITS, parsed.unit || 'day')));
-        var $per = $('<div class="patches-date__pane" data-mode="period"></div>')
-            .append($('<select class="form-control not-chosen patches-date__period" aria-label="Período"></select>').append(options($, PERIODS, parsed.key || 'today')));
-        var $bd = $('<div class="patches-date__pane" data-mode="birthday"></div>')
-            .append($('<select class="form-control not-chosen patches-date__slack" aria-label="Folga"></select>').append(options($, [['0', 'sem folga'], ['1', 'com folga']], parsed.slack ? '1' : '0')))
-            .append($('<input type="number" min="1" step="1" class="form-control patches-date__num" aria-label="Dias de folga">').val(parsed.slack ? parsed.num : '7').prop('disabled', !parsed.slack))
-            .append('<span class="patches-date__unit-text">dias</span>');
-
-        return $wrap.append($fixed, $rel, $per, $bd);
     }
 
     function dateTeardown($panel) {
@@ -344,7 +252,7 @@
 
     /** The core value input receives the built string; the draft's "Adicionar" and the red message follow what is valid. */
     function dateApply($, $panel, st) {
-        var built = buildDate($, st);
+        var built = DV.build($, st);
         var $input = st.$input;
         var typed = $input.val().trim();
         var write = function (v) { if ($input.val() !== v) { $input.val(v).trigger('input').trigger('change'); } };
@@ -380,12 +288,11 @@
         if (st && st.$input[0] !== $input[0]) { dateTeardown($panel); st = null; }
         var noValue = operator === 'empty' || operator === '!empty';
         if (!st) {
-            var parsed = parseDate($input.val());
+            var parsed = DV.parseDate($input.val());
             if (!parsed) { return; }
             st = {mode: parsed.mode, $input: $input, $cell: $cell, $core: $input.closest('.properties-form'), $errorHost: $errorHost || null, noValue: noValue, valid: true};
-            st.$wrap = dateWrap($, st, parsed);
-            st.$type = $('<span class="patches-date__typebox"></span>')
-                .append($('<select class="form-control not-chosen patches-date__type" aria-label="Tipo"></select>').append(options($, MODES, st.mode)));
+            st.$wrap = DV.wrap($, parsed);
+            st.$type = DV.typeBox($, st.mode);
             $cell.addClass('patches-date-on').prepend(st.$wrap);
             $cell.prepend(st.$type);
             $panel.data('patchesDate', st);
@@ -599,7 +506,8 @@
     var draftNumber = null;
 
     function install($, Mautic, relative) {
-        RELATIVE = relative || {};
+        DV = (typeof module !== 'undefined' && module.exports ? require('./date-value-builder.js') : root.MauticPatchesDateValue);
+        DV.setRelative(relative);
         if (root.mauticPatchesSegmentFilterUi) { return; }
         root.mauticPatchesSegmentFilterUi = true;
         Form = root.MauticPatchesSegmentFilterForm;

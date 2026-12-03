@@ -3,7 +3,9 @@
  * field. The select of the field carries, per option, data-operators (operator => label), data-options (value => label, a
  * list field), data-field-type and data-object. A change of the field or of the operator rebuilds the operator list and the
  * value control: a text input, a select (list field), a multiple select for including / excluding on a list (the value is
- * kept in a hidden input as A|B|C, which is what the condition stores) or a calendar (date). Including / excluding on a
+ * kept in a hidden input as A|B|C, which is what the condition stores) or a calendar (date). A date / datetime field also gets the
+ * date value builder of the segment filters (date-value-builder.js: Data fixa, Relativo, Período, Aniversário); the text input stays
+ * the only posted value, the builder writes into it. Including / excluding on a
  * text field gets its chips from segment-in-chips.js, which listens to cf:criterion-updated.
  * The decisions are in plain functions tested in Node (Tests/js/contact-fields-condition.test.js); the DOM part is
  * checked in the browser.
@@ -37,8 +39,43 @@
 
     var api = {controlFor: controlFor, keepOperator: keepOperator, split: split};
 
-    function install($) {
+    function install($, relative) {
         var Mautic = root.Mautic;
+        var DV = root.MauticPatchesDateValue;
+        if (DV) { DV.setRelative(relative); }
+
+        // the date value builder over the value input of a date / datetime row: the stored text is what the segment engine reads
+        function dateBuilder($input) {
+            var parsed = DV.parseDate($input.val());
+            if (!parsed) { return; }
+            var st = {mode: parsed.mode, $wrap: DV.wrap($, parsed)};
+            var $type = DV.typeBox($, st.mode);
+            var $cell = $input.parent();
+
+            function show() {
+                st.$wrap.children('.patches-date__pane').each(function () { $(this).toggle($(this).attr('data-mode') === st.mode); });
+                st.$wrap.toggle(st.mode !== 'fixed');
+                $input.toggleClass('patches-date-core-off', st.mode !== 'fixed');
+            }
+
+            function apply() {
+                var built = DV.build($, st);
+                // an invalid number keeps the last valid value in the input
+                if (st.mode !== 'fixed' && built.value && $input.val() !== built.value) { $input.val(built.value).trigger('input').trigger('change'); }
+                st.$wrap.find('.is-invalid').removeClass('is-invalid').removeAttr('title');
+                if (built.field) { built.field.addClass('is-invalid').attr('title', built.error); }
+            }
+
+            $cell.addClass('patches-date-on').prepend(st.$wrap).prepend($type);
+            $type.on('change', 'select', function () {
+                st.mode = $(this).val();
+                if (st.mode === 'fixed' && !/^\d{4}-\d{2}-\d{2}/.test($input.val())) { $input.val('').trigger('change'); }
+                show();
+                apply();
+            });
+            st.$wrap.on('input change', 'input, select', apply);
+            show();
+        }
 
         function row($el) { return $el.closest('.cf-criterion'); }
 
@@ -62,7 +99,8 @@
             var attrs = {'class': $old.attr('class'), id: $old.attr('id'), name: $old.attr('name'), autocomplete: 'off'};
             var kind  = controlFor(options, operator);
 
-            $row.find('.cf-criterion-multi, .in-chips-part').remove();
+            $row.find('.cf-criterion-multi, .in-chips-part, .patches-date, .patches-date__typebox').remove();
+            $old.parent().removeClass('patches-date-on');
             if (Mautic && $old.is('select')) { Mautic.destroyChosen($old); }
 
             var $new;
@@ -98,6 +136,7 @@
 
             $new.attr(attrs);
             $old.replaceWith($new);
+            if (DV && kind === 'text' && (type === 'date' || type === 'datetime')) { dateBuilder($new); }
             // the multiple select goes right after the hidden input, in the same cell
             $row.find('.cf-criterion-multi').insertAfter($row.find('.cf-criterion-value'));
             $(root.document).trigger('cf:criterion-updated');
