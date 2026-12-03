@@ -21,7 +21,7 @@ final class RelativeDateKeywords
         .'.patches-date-on{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}.patches-date__typebox{display:inline-flex;flex:none;align-items:center;gap:8px}.patches-date__pane>.patches-date__dir{flex:1.5 1 0}.patches-date-on>.properties-form{flex:1 1 0;min-width:0}.patches-date-core-off{display:none!important}'
         .'.patches-date .is-invalid{border-color:#da1e28;box-shadow:0 0 0 1px #da1e28}'
         // the builder inside the value cell of a row of the condition "Contact fields"
-        .'.cf-criterion.patches-cf-date>.col-xs-4{width:25%}.cf-criterion.patches-cf-date>.col-xs-3{width:20%}.cf-criterion.patches-cf-date>.col-xs-5{width:55%}.cf-criterion .patches-date-on{display:flex;align-items:center;gap:8px}.cf-criterion .patches-date-on>.cf-criterion-value{flex:1 1 0;min-width:0}';
+        .'.cf-criterion .patches-date-on{display:flex;align-items:center;gap:8px}.cf-criterion .patches-date-on>.cf-criterion-value{flex:1 1 0;min-width:0}';
 
     /**
      * Core's relative keywords in the user's language, by the key the builder uses.

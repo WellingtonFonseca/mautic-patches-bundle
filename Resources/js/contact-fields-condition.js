@@ -68,8 +68,6 @@
             // one line under the label: Tipo, the panes, the input
             var $line = $('<div class="patches-date-on"></div>').insertBefore($input);
             $line.append($type, st.$wrap, $input);
-            // the row gives the value the room the segment filter gives it
-            $input.closest('.cf-criterion').addClass('patches-cf-date');
             $type.on('change', 'select', function () {
                 st.mode = $(this).val();
                 if (st.mode === 'fixed' && !/^\d{4}-\d{2}-\d{2}/.test($input.val())) { $input.val('').trigger('change'); }
@@ -102,7 +100,6 @@
             var attrs = {'class': $old.attr('class'), id: $old.attr('id'), name: $old.attr('name'), autocomplete: 'off'};
             var kind  = controlFor(options, operator);
 
-            $row.removeClass('patches-cf-date');
             $row.find('.patches-date-on').each(function () { $(this).children('.cf-criterion-value').insertBefore(this); $(this).remove(); });
             $row.find('.cf-criterion-multi, .in-chips-part').remove();
             if (Mautic && $old.is('select')) { Mautic.destroyChosen($old); }
