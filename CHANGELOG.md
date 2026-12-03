@@ -4,6 +4,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 
 ## 2026-12-03
 <!-- v0.20.0 -->
+<!-- v0.21.0 -->
 - Na condição Campos de contato da campanha, os campos de data e data e hora ganham o mesmo seletor de data dos filtros de segmento: Data fixa, Relativo (hoje, esta semana, este mês...), Período e Aniversário
 - Na edição do email, o painel da direita fica oculto e só aparece na aba Avançado; nas outras abas a coluna principal ocupa a largura toda. Se um erro de validação cair nesse painel, a aba Avançado abre sozinha
 
