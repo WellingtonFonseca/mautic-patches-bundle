@@ -50,7 +50,6 @@
             if (!parsed) { return; }
             var st = {mode: parsed.mode, $wrap: DV.wrap($, parsed)};
             var $type = DV.typeBox($, st.mode);
-            var $cell = $input.parent();
 
             function show() {
                 st.$wrap.children('.patches-date__pane').each(function () { $(this).toggle($(this).attr('data-mode') === st.mode); });
@@ -66,7 +65,9 @@
                 if (built.field) { built.field.addClass('is-invalid').attr('title', built.error); }
             }
 
-            $cell.addClass('patches-date-on').prepend(st.$wrap).prepend($type);
+            // one line under the label: Tipo, the panes, the input
+            var $line = $('<div class="patches-date-on"></div>').insertBefore($input);
+            $line.append($type, st.$wrap, $input);
             $type.on('change', 'select', function () {
                 st.mode = $(this).val();
                 if (st.mode === 'fixed' && !/^\d{4}-\d{2}-\d{2}/.test($input.val())) { $input.val('').trigger('change'); }
@@ -99,8 +100,8 @@
             var attrs = {'class': $old.attr('class'), id: $old.attr('id'), name: $old.attr('name'), autocomplete: 'off'};
             var kind  = controlFor(options, operator);
 
-            $row.find('.cf-criterion-multi, .in-chips-part, .patches-date, .patches-date__typebox').remove();
-            $old.parent().removeClass('patches-date-on');
+            $row.find('.patches-date-on').each(function () { $(this).children('.cf-criterion-value').insertBefore(this); $(this).remove(); });
+            $row.find('.cf-criterion-multi, .in-chips-part').remove();
             if (Mautic && $old.is('select')) { Mautic.destroyChosen($old); }
 
             var $new;
