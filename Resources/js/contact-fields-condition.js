@@ -68,8 +68,8 @@
             // one line under the label: Tipo, the panes, the input
             var $line = $('<div class="patches-date-on"></div>').insertBefore($input);
             $line.append($type, st.$wrap, $input);
-            // "dias" of the birthday pane is a read-only input, so the joined row has a rounded right end
-            st.$wrap.find('.patches-date__unit-text').replaceWith($('<input type="text" readonly tabindex="-1" class="form-control patches-date__unit-text" value="dias">'));
+            // "dias" of the birthday pane is an input (rounded right end for the joined row) that cannot be edited: no readonly attribute (it reads dim), the pointer and the keys are blocked
+            st.$wrap.find('.patches-date__unit-text').replaceWith($('<input type="text" tabindex="-1" class="form-control patches-date__unit-text" value="dias">').on('keydown paste drop', function (e) { e.preventDefault(); }));
             $type.on('change', 'select', function () {
                 st.mode = $(this).val();
                 if (st.mode === 'fixed' && !/^\d{4}-\d{2}-\d{2}/.test($input.val())) { $input.val('').trigger('change'); }
