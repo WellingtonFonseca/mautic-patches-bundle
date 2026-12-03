@@ -13,8 +13,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  *
  * Core opens every event form in `#CampaignEventModal` (CampaignBundle Campaign/_builder.html.twig) at the default
  * width of a modal, which is narrow for forms with several controls side by side, such as the Custom Objects condition
- * (field, operator, value, one row per criterion). The same size as the contact details modal (1100px), never wider
- * than the screen. Only that modal: every other modal keeps its size.
+ * (field, operator, value, one row per criterion). The same size as the segment details modal (round(up, (1100px + 95vw) / 2, 1px), see
+ * Resources/views/Contact/contacts_modal_width.html.twig), never wider than the screen. Only that modal: every other modal keeps its size.
  *
  * Injected the same way as ModalFormButtonsSubscriber (CoreEvents::VIEW_INJECT_CUSTOM_CONTENT on 'page.header.left').
  * The `:root` prefix makes the rule more specific than core's `.modal-dialog` width, so the order of the stylesheets
@@ -35,6 +35,6 @@ class CampaignEventModalWidthSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $customContentEvent->addContent('<style>:root #CampaignEventModal .modal-dialog{width:1100px;max-width:95vw}</style>');
+        $customContentEvent->addContent('<style>:root #CampaignEventModal .modal-dialog{width:round(up,calc((1100px + 95vw) / 2),1px);max-width:95vw}</style>');
     }
 }
