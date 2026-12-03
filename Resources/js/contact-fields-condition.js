@@ -68,6 +68,8 @@
             // one line under the label: Tipo, the panes, the input
             var $line = $('<div class="patches-date-on"></div>').insertBefore($input);
             $line.append($type, st.$wrap, $input);
+            // Mautic's own select (chosen), as the field and the operator of the row; the builder of the segment keeps the plain one
+            if (Mautic && Mautic.activateChosenSelect) { $line.find('select.not-chosen').removeClass('not-chosen').each(function () { Mautic.activateChosenSelect($(this)); }); }
             $type.on('change', 'select', function () {
                 st.mode = $(this).val();
                 if (st.mode === 'fixed' && !/^\d{4}-\d{2}-\d{2}/.test($input.val())) { $input.val('').trigger('change'); }
