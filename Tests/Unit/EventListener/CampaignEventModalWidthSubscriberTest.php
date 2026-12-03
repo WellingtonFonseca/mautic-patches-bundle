@@ -45,7 +45,7 @@ class CampaignEventModalWidthSubscriberTest extends TestCase
         $css = $this->css();
 
         $this->assertStringContainsString(':root #CampaignEventModal .modal-dialog{', $css);
-        $this->assertStringContainsString('width:1100px', $css, 'the size of the contact details modal');
+        $this->assertStringContainsString('width:round(up,calc((1100px + 95vw) / 2),1px)', $css, 'the size of the segment details modal');
         $this->assertStringContainsString('max-width:95vw', $css, 'never wider than the screen');
         $this->assertSame(1, substr_count($css, '{'), 'one rule, for that modal only');
     }
