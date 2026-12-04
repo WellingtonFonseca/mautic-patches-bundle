@@ -8,7 +8,6 @@
         <div data-wait-calendar-show="monthday">{{ form_row(form.day) }}</div>
         <div data-wait-calendar-show="weekday">{{ form_row(form.weekdays) }}</div>
         <div data-wait-calendar-show="date">{{ form_row(form.date) }}</div>
-        {{ form_row(form.time) }}
     </div>
     <div class="alert alert-warning" data-wait-calendar-alert="day">{{ 'mautic.patches.wait_calendar.alert.day'|trans }}</div>
     <div class="alert alert-info" data-wait-calendar-alert="timezone">{{ 'mautic.patches.wait_calendar.alert.timezone'|trans({'%tz%': form.vars.patches_timezone}) }}</div>

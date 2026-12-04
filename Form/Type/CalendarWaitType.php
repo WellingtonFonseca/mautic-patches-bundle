@@ -8,7 +8,6 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
@@ -19,7 +18,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The settings of the campaign action "When" (patches.wait_calendar): the mode (a day of the month, weekdays or a fixed date) and the time.
+ * The settings of the campaign action "When" (patches.wait_calendar): the mode (a day of the month, weekdays or a fixed date). No time: the dispatch actions after it define the hours.
  * Only the fields of the chosen mode are checked; the others are cleared by the widget (wait_calendar_widget.html.twig) and ignored by
  * CalendarWaitDateResolver.
  */
@@ -79,17 +78,6 @@ class CalendarWaitType extends AbstractType
             'html5'    => true,
             'attr'     => ['class' => 'form-control'],
         ]);
-
-        $builder->add('time', TextType::class, [
-            'label'       => 'mautic.patches.wait_calendar.time',
-            'data'        => $data['time'] ?? '09:00',
-            'constraints' => [
-                new Assert\NotBlank(['message' => 'mautic.core.value.required']),
-                new Assert\Regex(['pattern' => '/^([01]?\d|2[0-3]):[0-5]\d$/', 'message' => 'mautic.patches.wait_calendar.time.invalid']),
-            ],
-            'attr'        => ['class' => 'form-control', 'placeholder' => 'HH:MM', 'maxlength' => 5],
-        ]);
-        $builder->addEventListener(FormEvents::POST_SUBMIT, fn (FormEvent $event) => $this->validate($event->getForm()));
     }
 
     private function validate(FormInterface $form): void

@@ -7,7 +7,7 @@ namespace MauticPlugin\MauticPatchesBundle\Service\CalendarWait;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The name of a When node ("Todo dia 10 às 09:00"), always built from its properties: the node has no name field of its own.
+ * The name of a When node ("Todo dia 10"), always built from its properties: the node has no name field of its own.
  */
 class CalendarWaitNameFormatter
 {
@@ -20,12 +20,10 @@ class CalendarWaitNameFormatter
      */
     public function fromProperties(?array $properties): string
     {
-        $time = (string) ($properties['time'] ?? '');
-
         $name = match ($properties['mode'] ?? null) {
-            'monthday' => $this->translator->trans('mautic.patches.wait_calendar.name.monthday', ['%day%' => (int) ($properties['day'] ?? 0), '%time%' => $time]),
-            'weekday'  => $this->translator->trans('mautic.patches.wait_calendar.name.weekday', ['%days%' => $this->weekdays((array) ($properties['weekdays'] ?? [])), '%time%' => $time]),
-            'date'     => $this->translator->trans('mautic.patches.wait_calendar.name.date', ['%date%' => $this->date((string) ($properties['date'] ?? '')), '%time%' => $time]),
+            'monthday' => $this->translator->trans('mautic.patches.wait_calendar.name.monthday', ['%day%' => (int) ($properties['day'] ?? 0)]),
+            'weekday'  => $this->translator->trans('mautic.patches.wait_calendar.name.weekday', ['%days%' => $this->weekdays((array) ($properties['weekdays'] ?? []))]),
+            'date'     => $this->translator->trans('mautic.patches.wait_calendar.name.date', ['%date%' => $this->date((string) ($properties['date'] ?? ''))]),
             default    => $this->translator->trans('mautic.patches.wait_calendar.name.unknown'),
         };
 
