@@ -9,7 +9,7 @@ use Mautic\CoreBundle\Event\CustomContentEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * The icon of the Wait node (patches.wait_relative): the pause. Core picks the icon of a node in getCampaignEventIcon(), a Twig function of
+ * The icon of the Wait node (patches.wait_relative): the pause; of the When node (patches.wait_calendar): the calendar. Core picks the icon of a node in getCampaignEventIcon(), a Twig function of
  * a FINAL extension with a fixed map and `ri-shapes-fill` as the default, used by the builder (Event/_generic.html.twig) and by the Preview
  * tab (Event/_preview.html.twig): it cannot be extended. Both templates put the type of the event in the node's `data-event`, so one CSS
  * rule gives that node the pause glyph in both places: it only replaces the `content` of the icon's :before (the font and the size are
@@ -33,6 +33,8 @@ class RelativeWaitIconSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $customContentEvent->addContent('<style>[data-event="'.RelativeWaitSubscriber::TYPE.'"] .campaign-event-icon i.ri-shapes-fill:before{content:"\efd7"}</style>');
+        $customContentEvent->addContent('<style>[data-event="'.RelativeWaitSubscriber::TYPE.'"] .campaign-event-icon i.ri-shapes-fill:before{content:"\efd7"}'
+            // "When": Remix Icon's ri-calendar-schedule-fill (\f3f2, read from the CSS shipped with Mautic 5.2).
+            .'[data-event="'.CalendarWaitSubscriber::TYPE.'"] .campaign-event-icon i.ri-shapes-fill:before{content:"\f3f2"}</style>');
     }
 }

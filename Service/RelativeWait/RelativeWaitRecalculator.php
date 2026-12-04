@@ -8,7 +8,8 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Mautic\CampaignBundle\Entity\Event;
 use Mautic\LeadBundle\Entity\Lead;
-use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
+use MauticPlugin\MauticPatchesBundle\Service\CalendarWait\CalendarWaitDateResolver;
+use MauticPlugin\MauticPatchesBundle\Service\Wait\WaitTypes;
 
 /**
  * Gives the contacts that already wait at a Wait node (patches.wait_relative) the date the CURRENT rule of the node gives them.
@@ -34,6 +35,7 @@ class RelativeWaitRecalculator
         private Connection $connection,
         private RelativeWaitDateResolver $dateResolver,
         private RelativeWaitItemSelector $itemSelector,
+        private ?CalendarWaitDateResolver $calendarResolver = null,
     ) {
     }
 
@@ -45,8 +47,8 @@ class RelativeWaitRecalculator
      */
     public function plan(Event $event, ?\DateTimeImmutable $now = null): array
     {
-        if (!RelativeWaitSubscriber::isWait($event)) {
-            throw new \InvalidArgumentException('Only a Wait node can be recalculated.');
+        if (!WaitTypes::isWait($event)) {
+            throw new \InvalidArgumentException('Only a Wait or When node can be recalculated.');
         }
 
         $now     = $now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
@@ -56,7 +58,7 @@ class RelativeWaitRecalculator
         $summary = ['total' => 0, 'changed' => 0, 'leaving_now' => 0, 'unchanged' => 0, 'without_date' => 0];
 
         $logs = $this->connection->fetchAllAssociative(
-            'SELECT l.id, l.lead_id, l.trigger_date FROM '.$prefix.'campaign_lead_event_log l'
+            'SELECT l.id, l.lead_id, l.trigger_date, l.date_triggered FROM '.$prefix.'campaign_lead_event_log l'
             .' WHERE l.event_id = :event AND l.is_scheduled = 1'
             .' AND NOT EXISTS (SELECT 1 FROM '.$prefix.'campaign_lead_event_failed_log f WHERE f.log_id = l.id)'
             .' ORDER BY l.id',
@@ -68,7 +70,10 @@ class RelativeWaitRecalculator
             $contact->setId((int) $log['lead_id']);
 
             $old     = new \DateTimeImmutable((string) $log['trigger_date'], new \DateTimeZone('UTC'));
-            $date    = $this->dateResolver->resolve((int) $log['lead_id'], $config, $this->itemSelector->itemIds($contact, $event->getCampaign(), $config));
+            // "When": the date its CURRENT rule gives counted from the arrival of the contact (date_triggered); a past one leaves now.
+            $date    = WaitTypes::isCalendar($event)
+                ? $this->calendarResolver?->next($config, new \DateTimeImmutable((string) $log['date_triggered'], new \DateTimeZone('UTC')))
+                : $this->dateResolver->resolve((int) $log['lead_id'], $config, $this->itemSelector->itemIds($contact, $event->getCampaign(), $config));
             $new     = null !== $date && $date > $now ? $date : $now;
             $status  = $this->status($old, $new, $now);
 

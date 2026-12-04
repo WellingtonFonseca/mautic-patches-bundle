@@ -6,8 +6,8 @@ namespace MauticPlugin\MauticPatchesBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Mautic\CampaignBundle\Entity\Event;
-use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitRecalculator;
+use MauticPlugin\MauticPatchesBundle\Service\Wait\WaitTypes;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -38,8 +38,8 @@ class RelativeWaitRecalculateCommand extends Command
         $eventId = (int) $input->getOption('event-id');
         $event   = $eventId > 0 ? $this->entityManager->getRepository(Event::class)->find($eventId) : null;
 
-        if (!$event instanceof Event || !RelativeWaitSubscriber::isWait($event)) {
-            $output->writeln('<error>--event-id must be the id of a Wait event (type '.RelativeWaitSubscriber::TYPE.').</error>');
+        if (!$event instanceof Event || !WaitTypes::isWait($event)) {
+            $output->writeln('<error>--event-id must be the id of a Wait or When event (type '.implode(' or ', WaitTypes::TYPES).').</error>');
 
             return Command::FAILURE;
         }

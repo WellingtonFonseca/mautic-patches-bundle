@@ -18,6 +18,8 @@ use MauticPlugin\MauticPatchesBundle\EventListener\TimeInputFormatSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignRebuildLauncher;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Segment\SegmentItemResolver;
+use MauticPlugin\MauticPatchesBundle\Form\Type\CalendarWaitType;
+use MauticPlugin\MauticPatchesBundle\Service\CalendarWait\CalendarWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitItemSelector;
 use MauticPlugin\MauticPatchesBundle\Service\SegmentRebuildLauncher;
@@ -79,6 +81,12 @@ return function (ContainerConfigurator $configurator): void {
 
     // The date fields of a "Date" are days of the system time zone (a string argument cannot be autowired).
     $services->set(RelativeWaitDateResolver::class)
+        ->arg('$timezone', '%mautic.default_timezone%');
+
+    // The wall time of the action "When" is read in the system time zone too; the form shows it in its alert.
+    $services->set(CalendarWaitDateResolver::class)
+        ->arg('$timezone', '%mautic.default_timezone%');
+    $services->set(CalendarWaitType::class)
         ->arg('$timezone', '%mautic.default_timezone%');
 
     // The Custom Objects plugin is optional: without it there are no items to select (null arguments).

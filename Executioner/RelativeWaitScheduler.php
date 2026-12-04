@@ -7,13 +7,14 @@ namespace MauticPlugin\MauticPatchesBundle\Executioner;
 use Doctrine\Common\Collections\ArrayCollection;
 use Mautic\CampaignBundle\Entity\Event;
 use Mautic\CampaignBundle\Executioner\Scheduler\EventScheduler;
-use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
+use MauticPlugin\MauticPatchesBundle\Service\CalendarWait\CalendarWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitItemSelector;
+use MauticPlugin\MauticPatchesBundle\Service\Wait\WaitTypes;
 
 /**
  * Core's campaign scheduler (service mautic.campaign.scheduler, whose class RelativeWaitPass replaces by this one) with the
- * campaign wait "Wait" (patches.wait_relative): its date is one PER CONTACT, and core's modes (immediate, interval, date) give
+ * campaign waits "Wait" (patches.wait_relative) and "When" (patches.wait_calendar): their date is one PER CONTACT, and core's modes (immediate, interval, date) give
  * one date for the whole batch and have no point to extend (a fixed `switch` on the trigger mode).
  *
  * The wait is stored with the immediate mode, so core would run it at once and never call schedule(). Five places are changed,
@@ -33,10 +34,18 @@ class RelativeWaitScheduler extends EventScheduler
 
     private ?RelativeWaitItemSelector $itemSelector = null;
 
+    private ?CalendarWaitDateResolver $calendarResolver = null;
+
     /** Set by the container (RelativeWaitPass): the constructor is core's. */
     public function setRelativeWaitDateResolver(RelativeWaitDateResolver $dateResolver): void
     {
         $this->dateResolver = $dateResolver;
+    }
+
+    /** The resolver of the action "When" (patches.wait_calendar): its date depends on the arrival, not on a contact field. */
+    public function setCalendarWaitDateResolver(CalendarWaitDateResolver $calendarResolver): void
+    {
+        $this->calendarResolver = $calendarResolver;
     }
 
     /** The items of a Custom Object the campaign's segments select, the ones a date of that object is read from. */
@@ -53,7 +62,7 @@ class RelativeWaitScheduler extends EventScheduler
     {
         $date = parent::getExecutionDateTime($event, $compareFromDateTime, $comparedToDateTime);
 
-        return RelativeWaitSubscriber::isWait($event) ? RelativeWaitDueDate::createFromInterface($date) : $date;
+        return WaitTypes::isWait($event) ? RelativeWaitDueDate::createFromInterface($date) : $date;
     }
 
     public function shouldSchedule(\DateTimeInterface $executionDate, \DateTimeInterface $now): bool
@@ -63,12 +72,12 @@ class RelativeWaitScheduler extends EventScheduler
 
     public function shouldScheduleEvent(Event $event, \DateTimeInterface $executionDate, \DateTimeInterface $now): bool
     {
-        return RelativeWaitSubscriber::isWait($event) || parent::shouldScheduleEvent($event, $executionDate, $now);
+        return WaitTypes::isWait($event) || parent::shouldScheduleEvent($event, $executionDate, $now);
     }
 
     public function validateAndScheduleEventForContacts(Event $event, \DateTimeInterface $executionDateTime, ArrayCollection $contacts, \DateTimeInterface $comparedFromDateTime): void
     {
-        if (RelativeWaitSubscriber::isWait($event)) {
+        if (WaitTypes::isWait($event)) {
             $this->schedule($event, $executionDateTime, $contacts);
 
             return;
@@ -82,7 +91,8 @@ class RelativeWaitScheduler extends EventScheduler
      */
     public function schedule(Event $event, \DateTimeInterface $executionDate, ArrayCollection $contacts, $isInactiveEvent = false): void
     {
-        if (!RelativeWaitSubscriber::isWait($event) || null === $this->dateResolver) {
+        $calendar = WaitTypes::isCalendar($event);
+        if (!WaitTypes::isWait($event) || ($calendar ? null === $this->calendarResolver : null === $this->dateResolver)) {
             parent::schedule($event, $executionDate, $contacts, $isInactiveEvent);
 
             return;
@@ -95,7 +105,10 @@ class RelativeWaitScheduler extends EventScheduler
         $campaign = $event->getCampaign();
         $groups   = [];
         foreach ($contacts as $contact) {
-            $date = $this->dateResolver->resolve((int) $contact->getId(), $config, $this->itemSelector?->itemIds($contact, $campaign, $config));
+            // "When": the next moment of the rule counted from the arrival (the execution date is the moment the contact reaches the node).
+            $date = $calendar
+                ? $this->calendarResolver->next($config, $floor)
+                : $this->dateResolver->resolve((int) $contact->getId(), $config, $this->itemSelector?->itemIds($contact, $campaign, $config));
             $date = null !== $date && $date > $floor ? $date : $floor;
 
             $groups[$date->getTimestamp()] ??= ['date' => $date, 'contacts' => []];

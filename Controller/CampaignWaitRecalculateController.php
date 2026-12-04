@@ -6,9 +6,9 @@ namespace MauticPlugin\MauticPatchesBundle\Controller;
 
 use Mautic\CampaignBundle\Entity\Event;
 use Mautic\CoreBundle\Controller\CommonController;
-use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignEditPermission;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitRecalculator;
+use MauticPlugin\MauticPatchesBundle\Service\Wait\WaitTypes;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -60,7 +60,7 @@ class CampaignWaitRecalculateController extends CommonController
     {
         $event = $this->eventOrDeny($eventId);
 
-        if ($event instanceof Event && !RelativeWaitSubscriber::isWait($event)) {
+        if ($event instanceof Event && !WaitTypes::isWait($event)) {
             return $this->notFound();
         }
 

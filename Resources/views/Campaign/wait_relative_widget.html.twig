@@ -1,0 +1,8 @@
+{#
+  The campaign action "Wait" (patches.wait_relative): its fields as the default form draws them, plus one alert: a changed rule does not
+  reschedule the contacts already waiting (the Etapas tab does: Recalculate dates).
+#}
+{% block _campaignevent_properties_row %}
+    {{ form_widget(form) }}
+    <div class="alert alert-info">{{ 'mautic.patches.wait_relative.alert.recalculate'|trans }}</div>
+{% endblock %}

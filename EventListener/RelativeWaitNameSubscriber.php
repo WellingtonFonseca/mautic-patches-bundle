@@ -6,6 +6,7 @@ namespace MauticPlugin\MauticPatchesBundle\EventListener;
 
 use Mautic\CampaignBundle\CampaignEvents;
 use Mautic\CampaignBundle\Event\CampaignEvent;
+use MauticPlugin\MauticPatchesBundle\Service\CalendarWait\CalendarWaitNameFormatter;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitNameFormatter;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -15,7 +16,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class RelativeWaitNameSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private RelativeWaitNameFormatter $formatter)
+    public function __construct(private RelativeWaitNameFormatter $formatter, private ?CalendarWaitNameFormatter $calendarFormatter = null)
     {
     }
 
@@ -29,6 +30,8 @@ class RelativeWaitNameSubscriber implements EventSubscriberInterface
         foreach ($event->getCampaign()->getEvents() as $wait) {
             if (RelativeWaitSubscriber::isWait($wait)) {
                 $wait->setName($this->formatter->fromProperties($wait->getProperties()));
+            } elseif (CalendarWaitSubscriber::TYPE === $wait->getType() && null !== $this->calendarFormatter) {
+                $wait->setName($this->calendarFormatter->fromProperties($wait->getProperties()));
             }
         }
     }

@@ -1,0 +1,30 @@
+{#
+  The campaign action "When" (patches.wait_calendar): the fields of the chosen mode and the alerts. The alerts are `alert` boxes of the
+  theme (patches/wiki ui-modal.md). The fields of the other modes are hidden by the script below, which runs each time the modal opens.
+#}
+{% block _campaignevent_properties_row %}
+    <div id="wait-calendar-form">
+        {{ form_row(form.mode) }}
+        <div data-wait-calendar-show="monthday">{{ form_row(form.day) }}</div>
+        <div data-wait-calendar-show="weekday">{{ form_row(form.weekdays) }}</div>
+        <div data-wait-calendar-show="date">{{ form_row(form.date) }}</div>
+        {{ form_row(form.time) }}
+    </div>
+    <div class="alert alert-warning" data-wait-calendar-alert="day">{{ 'mautic.patches.wait_calendar.alert.day'|trans }}</div>
+    <div class="alert alert-info" data-wait-calendar-alert="timezone">{{ 'mautic.patches.wait_calendar.alert.timezone'|trans({'%tz%': form.vars.patches_timezone}) }}</div>
+    <div class="alert alert-info" data-wait-calendar-alert="recalculate">{{ 'mautic.patches.wait_calendar.alert.recalculate'|trans }}</div>
+    <script>
+        (function () {
+            var root = document.getElementById('wait-calendar-form');
+            if (!root) { return; }
+            var mode = root.querySelector('[data-wait-calendar-mode]');
+            var sync = function () {
+                root.querySelectorAll('[data-wait-calendar-show]').forEach(function (el) {
+                    el.style.display = el.getAttribute('data-wait-calendar-show') === mode.value ? '' : 'none';
+                });
+            };
+            mode.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+{% endblock %}

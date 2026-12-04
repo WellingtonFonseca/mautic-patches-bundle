@@ -41,6 +41,7 @@ class RelativeWaitSubscriber implements EventSubscriberInterface
             'label'           => 'mautic.patches.wait_relative',
             'description'     => 'mautic.patches.wait_relative.descr',
             'formType'        => RelativeWaitType::class,
+            'formTheme'       => '@MauticPatches/Campaign/wait_relative_widget.html.twig',
             'eventName'       => self::ON_TRIGGER,
             'hideTriggerMode' => true,
         ]);

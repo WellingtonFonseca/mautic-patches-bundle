@@ -11,6 +11,7 @@ use MauticPlugin\MauticPatchesBundle\Service\CampaignStepFailureCounter;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignEditPermission;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignFlowOrder;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignStepDispatchStatus;
+use MauticPlugin\MauticPatchesBundle\Service\Wait\WaitTypes;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -114,7 +115,7 @@ class CampaignStepsTabSubscriber implements EventSubscriberInterface
             return [];
         }
 
-        $waits = array_filter($steps, static fn (array $step): bool => RelativeWaitSubscriber::TYPE === ($step['type'] ?? null));
+        $waits = array_filter($steps, static fn (array $step): bool => WaitTypes::isType($step['type'] ?? null));
 
         return array_values(array_map(static fn (array $step): int => (int) $step['id'], $waits));
     }

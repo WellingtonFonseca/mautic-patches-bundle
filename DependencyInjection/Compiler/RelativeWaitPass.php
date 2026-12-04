@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\DependencyInjection\Compiler;
 
 use MauticPlugin\MauticPatchesBundle\Executioner\RelativeWaitScheduler;
+use MauticPlugin\MauticPatchesBundle\Service\CalendarWait\CalendarWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitItemSelector;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -27,6 +28,7 @@ class RelativeWaitPass implements CompilerPassInterface
         $container->getDefinition('mautic.campaign.scheduler')
             ->setClass(RelativeWaitScheduler::class)
             ->addMethodCall('setRelativeWaitDateResolver', [new Reference(RelativeWaitDateResolver::class)])
-            ->addMethodCall('setRelativeWaitItemSelector', [new Reference(RelativeWaitItemSelector::class)]);
+            ->addMethodCall('setRelativeWaitItemSelector', [new Reference(RelativeWaitItemSelector::class)])
+            ->addMethodCall('setCalendarWaitDateResolver', [new Reference(CalendarWaitDateResolver::class)]);
     }
 }
