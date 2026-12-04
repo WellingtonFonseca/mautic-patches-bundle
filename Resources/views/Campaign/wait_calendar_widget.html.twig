@@ -5,7 +5,13 @@
 {% block _campaignevent_properties_row %}
     <div id="wait-calendar-form">
         {{ form_row(form.mode) }}
-        <div data-wait-calendar-show="monthday">{{ form_row(form.day) }}</div>
+        {# The day and its alert side by side; the whole row goes away when the rule is not "Dia do mês". #}
+        <div class="row" data-wait-calendar-show="monthday">
+            <div class="col-sm-4">{{ form_row(form.day) }}</div>
+            <div class="col-sm-8">
+                <div class="alert alert-warning" data-wait-calendar-alert="day">{{ 'mautic.patches.wait_calendar.alert.day'|trans }}</div>
+            </div>
+        </div>
         <div data-wait-calendar-show="weekday">
             {# The days as the timing of the dispatch actions draws them: four columns of two checkboxes (Monday..Sunday, Weekdays). #}
             {{ form_label(form.weekdays) }}
@@ -25,7 +31,6 @@
         </div>
         <div data-wait-calendar-show="date">{{ form_row(form.date) }}</div>
     </div>
-    <div class="alert alert-warning" data-wait-calendar-alert="day">{{ 'mautic.patches.wait_calendar.alert.day'|trans }}</div>
     <div class="alert alert-info" data-wait-calendar-alert="timezone">{{ 'mautic.patches.wait_calendar.alert.timezone'|trans({'%tz%': form.vars.patches_timezone}) }}</div>
     <div class="alert alert-info" data-wait-calendar-alert="recalculate">{{ 'mautic.patches.wait_calendar.alert.recalculate'|trans }}</div>
     <script>
