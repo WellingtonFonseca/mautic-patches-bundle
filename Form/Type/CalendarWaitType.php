@@ -66,6 +66,7 @@ class CalendarWaitType extends AbstractType
                 'mautic.patches.wait_calendar.weekday.5' => 5,
                 'mautic.patches.wait_calendar.weekday.6' => 6,
                 'mautic.patches.wait_calendar.weekday.0' => 0,
+                'mautic.patches.wait_calendar.weekday.business' => -1,
             ],
             'data'     => array_map('intval', (array) ($data['weekdays'] ?? [])),
         ]);

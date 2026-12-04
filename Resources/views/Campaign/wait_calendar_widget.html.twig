@@ -6,7 +6,23 @@
     <div id="wait-calendar-form">
         {{ form_row(form.mode) }}
         <div data-wait-calendar-show="monthday">{{ form_row(form.day) }}</div>
-        <div data-wait-calendar-show="weekday">{{ form_row(form.weekdays) }}</div>
+        <div data-wait-calendar-show="weekday">
+            {# The days as the timing of the dispatch actions draws them: four columns of two checkboxes (Monday..Sunday, Weekdays). #}
+            {{ form_label(form.weekdays) }}
+            <div class="row" id="wait-calendar-weekdays">
+                {% for column in 0..3 %}
+                    <div class="col-sm-3">
+                        {% for index in [column * 2, column * 2 + 1] %}
+                            <div class="checkbox">
+                                <label>{{ form_widget(form.weekdays[index]) }} {{ form_label(form.weekdays[index]) }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            {{ form_errors(form.weekdays) }}
+            {% do form.weekdays.setRendered %}
+        </div>
         <div data-wait-calendar-show="date">{{ form_row(form.date) }}</div>
     </div>
     <div class="alert alert-warning" data-wait-calendar-alert="day">{{ 'mautic.patches.wait_calendar.alert.day'|trans }}</div>
@@ -23,6 +39,14 @@
                 });
             };
             // The select is drawn by Chosen, which announces a choice through jQuery only (a native listener never hears it).
+            // "Dias úteis" (value -1) ticks Monday to Friday, as in the timing of the dispatch actions.
+            var days = root.querySelectorAll('#wait-calendar-weekdays input[type=checkbox]');
+            days.forEach(function (box) {
+                if (box.value !== '-1') { return; }
+                box.addEventListener('change', function () {
+                    days.forEach(function (d) { if (['1', '2', '3', '4', '5'].indexOf(d.value) !== -1) { d.checked = box.checked; } });
+                });
+            });
             mode.addEventListener('change', sync);
             if (window.mQuery) { window.mQuery(mode).on('change', sync); }
             sync();

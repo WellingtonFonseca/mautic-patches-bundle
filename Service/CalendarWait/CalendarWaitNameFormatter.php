@@ -36,6 +36,9 @@ class CalendarWaitNameFormatter
     private function weekdays(array $weekdays): string
     {
         $days = array_values(array_unique(array_map('intval', array_filter($weekdays, 'is_numeric'))));
+        if (in_array(-1, $days, true)) {
+            $days = array_unique(array_merge($days, range(1, 5)));
+        }
         sort($days);
 
         return implode(', ', array_map(fn (int $day): string => $this->translator->trans('mautic.patches.wait_calendar.weekday.'.$day), array_filter($days, static fn (int $d): bool => $d >= 0 && $d <= 6)));
