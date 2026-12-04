@@ -82,3 +82,26 @@ A data é calculada quando o contato chega ao passo. Mudar a regra ou a data de 
 - Campo que não existe mais torna a condição falsa.
 - Uma condição logo após a fonte de contatos nunca roda, como qualquer condição. Coloque uma ação antes.
 - O nó da condição no canvas (editor e visualização) lista os critérios abaixo do nome, também para quem não pode editar.
+
+## 26. Ação Quando (data do calendário) {#quando}
+
+- Nova ação **Quando** (`patches.wait_calendar`): segura o contato até a próxima data do calendário que bate com a regra.
+- A conta começa na chegada do contato ao passo. Se o dia da chegada já bate com a regra, o contato sai na hora.
+- A regra pode ser:
+  - **Dia do mês** (de 1 a 31): "Todo dia 10";
+  - **Dias da semana**: uma ou mais, ou "Dias úteis" (segunda a sexta): "Toda semana: Seg, Sex".
+- Não há janela de horário: o horário de saída é o dos disparos que vêm depois (email, SMS, HSM).
+- A ação não envia nada. Os passos seguintes rodam quando a data chega.
+- O nome do passo vem da regra e não é renomeado.
+
+:::aviso
+Mês sem o dia escolhido (29, 30 ou 31) usa o último dia do mês. O dia 31 vira 30 de abril e 28 de fevereiro (ou 29).
+:::
+
+:::aviso
+A data usa o fuso do sistema, não o de cada contato.
+:::
+
+:::aviso
+Mudar a regra não reagenda quem já está esperando. Use **Recalcular datas** na aba **Etapas**: vale para o Quando e para o Esperar, e a nova data conta a partir da chegada do contato. O mesmo aviso aparece no formulário do Esperar.
+:::

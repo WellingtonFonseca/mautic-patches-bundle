@@ -2,6 +2,11 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-04
+- Nova ação de campanha Quando: segura o contato até a próxima data do calendário que bate com a regra, escolhida entre dia do mês (de 1 a 31) ou dias da semana. Contados a partir da chegada do contato ao passo; o dia da chegada conta
+- Na ação Quando, mês sem o dia escolhido (29, 30 ou 31) usa o último dia do mês, e a data usa o fuso do sistema. O formulário avisa as duas coisas
+- Mudar a regra do Quando ou do Esperar não reagenda quem já está esperando: um aviso nos formulários explica e aponta para Recalcular datas na aba Etapas, que agora também vale para o Quando
+
 ## 2026-12-03
 <!-- v0.20.0 -->
 <!-- v0.21.0 -->
