@@ -37,7 +37,9 @@ class RelativeWaitIconSubscriberTest extends TestCase
 
     public function testNoOtherNodeIsTouched(): void
     {
-        $this->assertSame(1, substr_count($this->content(), '[data-event='), 'one rule, for the Wait node only');
+        $content = $this->content();
+        $this->assertSame(2, substr_count($content, '[data-event='), 'one rule for the Wait node and one for the When node only');
+        $this->assertStringContainsString('[data-event="patches.wait_calendar"] .campaign-event-icon i.ri-shapes-fill:before{content:"\f3f2"}', $content);
     }
 
     public function testOnlyThePageHeaderGetsTheStyle(): void

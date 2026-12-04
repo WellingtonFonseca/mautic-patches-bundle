@@ -20,6 +20,7 @@ use Mautic\LeadBundle\Entity\Lead;
 use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
 use MauticPlugin\MauticPatchesBundle\Executioner\RelativeWaitDueDate;
 use MauticPlugin\MauticPatchesBundle\Executioner\RelativeWaitScheduler;
+use MauticPlugin\MauticPatchesBundle\Service\CalendarWait\CalendarWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitDateResolver;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitItemSelector;
 use PHPUnit\Framework\Attributes\Group;
@@ -91,6 +92,7 @@ class RelativeWaitSchedulerTest extends TestCase
         );
         $scheduler->setRelativeWaitDateResolver($this->resolver);
         $scheduler->setRelativeWaitItemSelector($this->selector);
+        $scheduler->setCalendarWaitDateResolver(new CalendarWaitDateResolver('UTC'));
 
         return $scheduler;
     }
@@ -232,6 +234,34 @@ class RelativeWaitSchedulerTest extends TestCase
         $this->assertNotInstanceOf(RelativeWaitDueDate::class, $date);
         $this->assertFalse($scheduler->shouldSchedule($date, $this->now), 'an immediate event runs at once');
         $this->assertTrue($scheduler->shouldSchedule($this->now->modify('+1 hour'), $this->now), 'a future date is still scheduled');
+    }
+
+    public function testTheCalendarWaitLeavesOnTheNextDateOfItsRuleCountedFromTheArrival(): void
+    {
+        $event = $this->event('patches.wait_calendar');
+        $event->setProperties(['mode' => 'monthday', 'day' => 20]);
+        $this->resolver->expects($this->never())->method('resolve');
+
+        $this->scheduler()->schedule($event, $this->now, new ArrayCollection([1 => $this->contact(1), 2 => $this->contact(2)]));
+
+        $this->assertSame('2026-03-20 00:00:00', $this->triggerOf(1));
+        $this->assertSame('2026-03-20 00:00:00', $this->triggerOf(2), 'one date for every contact that arrives together');
+    }
+
+    public function testTheCalendarWaitWithABrokenRuleLeavesNow(): void
+    {
+        $event = $this->event('patches.wait_calendar');
+        $event->setProperties(['mode' => 'monthday', 'day' => 0]);
+
+        $this->scheduler()->schedule($event, $this->now, new ArrayCollection([1 => $this->contact(1)]));
+
+        $this->assertSame('2026-03-10 12:00:00', $this->triggerOf(1));
+    }
+
+    public function testTheCalendarWaitIsAlwaysScheduledEvenThoughItsOwnTimeIsNow(): void
+    {
+        $event = $this->event('patches.wait_calendar');
+        $this->assertTrue($this->scheduler()->shouldScheduleEvent($event, $this->now, $this->now));
     }
 
     public function testTheCoreSchedulerIsStillWhatItExtends(): void
