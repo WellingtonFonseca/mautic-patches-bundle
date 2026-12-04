@@ -7,7 +7,6 @@ namespace MauticPlugin\MauticPatchesBundle\Form\Type;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
@@ -46,11 +45,13 @@ class CalendarWaitType extends AbstractType
             'attr'       => ['class' => 'form-control', 'data-wait-calendar-mode' => '1'],
         ]);
 
-        $builder->add('day', IntegerType::class, [
+        $builder->add('day', ChoiceType::class, [
             'label'       => 'mautic.patches.wait_calendar.day',
             'required'    => false,
-            'data'        => isset($data['day']) ? (int) $data['day'] : 1,
-            'attr'        => ['class' => 'form-control', 'min' => 1, 'max' => 31],
+            'placeholder' => false,
+            'choices'  => array_combine(range(1, 31), range(1, 31)),
+            'data'     => isset($data['day']) ? (int) $data['day'] : 1,
+            'attr'     => ['class' => 'form-control'],
         ]);
 
         $builder->add('weekdays', ChoiceType::class, [
