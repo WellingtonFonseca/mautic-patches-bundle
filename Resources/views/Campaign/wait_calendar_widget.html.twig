@@ -22,7 +22,9 @@
                     el.style.display = el.getAttribute('data-wait-calendar-show') === mode.value ? '' : 'none';
                 });
             };
+            // The select is drawn by Chosen, which announces a choice through jQuery only (a native listener never hears it).
             mode.addEventListener('change', sync);
+            if (window.mQuery) { window.mQuery(mode).on('change', sync); }
             sync();
         })();
     </script>
