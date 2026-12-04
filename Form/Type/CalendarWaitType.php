@@ -12,13 +12,12 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The settings of the campaign action "When" (patches.wait_calendar): the mode (a day of the month or weekdays). No time: the dispatch actions after it define the hours.
- * Only the fields of the chosen mode are checked; the others are cleared by the widget (wait_calendar_widget.html.twig) and ignored by
- * CalendarWaitDateResolver.
+ * The settings of the campaign action "When" (patches.wait_calendar): the mode (a day of the month or weekdays). No time of day: the dispatch
+ * actions after it define the hours. Only the fields of the chosen mode are checked (the widget hides the others) and the others are ignored
+ * by CalendarWaitDateResolver.
  */
 class CalendarWaitType extends AbstractType
 {
