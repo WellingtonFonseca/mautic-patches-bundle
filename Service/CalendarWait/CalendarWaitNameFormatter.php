@@ -35,7 +35,7 @@ class CalendarWaitNameFormatter
     private function weekdays(array $weekdays): string
     {
         $days = array_values(array_unique(array_map('intval', array_filter($weekdays, 'is_numeric'))));
-        if (in_array(-1, $days, true)) {
+        if (in_array(-1, $days, true) && [] === array_intersect($days, range(1, 5))) {
             $days = array_unique(array_merge($days, range(1, 5)));
         }
         sort($days);

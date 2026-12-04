@@ -65,8 +65,8 @@ class CalendarWaitDateResolver
     private function weekDay(array $config, \DateTimeImmutable $local): ?\DateTimeImmutable
     {
         $days = array_map('intval', array_filter((array) ($config['weekdays'] ?? []), 'is_numeric'));
-        // -1 is "Weekdays" (Monday to Friday), as in the timing of the dispatch actions.
-        $days = array_values(array_unique(array_merge(array_intersect($days, range(0, 6)), in_array(-1, $days, true) ? range(1, 5) : [])));
+        // -1 is "Weekdays" (Monday to Friday), as in the timing of the dispatch actions. Explicit Monday-Friday days win over it.
+        $days = array_values(array_unique(array_merge(array_intersect($days, range(0, 6)), in_array(-1, $days, true) && [] === array_intersect($days, range(1, 5)) ? range(1, 5) : [])));
         if ([] === $days) {
             return null;
         }
