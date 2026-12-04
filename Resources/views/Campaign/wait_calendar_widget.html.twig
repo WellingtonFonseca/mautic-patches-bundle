@@ -29,7 +29,6 @@
             {{ form_errors(form.weekdays) }}
             {% do form.weekdays.setRendered %}
         </div>
-        <div data-wait-calendar-show="date">{{ form_row(form.date) }}</div>
     </div>
     <div class="alert alert-info" data-wait-calendar-alert="timezone">{{ 'mautic.patches.wait_calendar.alert.timezone'|trans({'%tz%': form.vars.patches_timezone}) }}</div>
     <div class="alert alert-info" data-wait-calendar-alert="recalculate">{{ 'mautic.patches.wait_calendar.alert.recalculate'|trans }}</div>

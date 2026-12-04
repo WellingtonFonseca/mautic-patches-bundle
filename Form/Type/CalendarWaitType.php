@@ -6,7 +6,6 @@ namespace MauticPlugin\MauticPatchesBundle\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
@@ -17,7 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The settings of the campaign action "When" (patches.wait_calendar): the mode (a day of the month, weekdays or a fixed date). No time: the dispatch actions after it define the hours.
+ * The settings of the campaign action "When" (patches.wait_calendar): the mode (a day of the month or weekdays). No time: the dispatch actions after it define the hours.
  * Only the fields of the chosen mode are checked; the others are cleared by the widget (wait_calendar_widget.html.twig) and ignored by
  * CalendarWaitDateResolver.
  */
@@ -39,7 +38,6 @@ class CalendarWaitType extends AbstractType
             'choices'    => [
                 'mautic.patches.wait_calendar.mode.monthday' => 'monthday',
                 'mautic.patches.wait_calendar.mode.weekday'  => 'weekday',
-                'mautic.patches.wait_calendar.mode.date'     => 'date',
             ],
             'data'       => $data['mode'] ?? 'monthday',
             'attr'       => ['class' => 'form-control', 'data-wait-calendar-mode' => '1'],
@@ -49,9 +47,9 @@ class CalendarWaitType extends AbstractType
             'label'       => 'mautic.patches.wait_calendar.day',
             'required'    => false,
             'placeholder' => false,
-            'choices'  => array_combine(range(1, 31), range(1, 31)),
-            'data'     => isset($data['day']) ? (int) $data['day'] : 1,
-            'attr'     => ['class' => 'form-control'],
+            'choices'     => array_combine(range(1, 31), range(1, 31)),
+            'data'        => isset($data['day']) ? (int) $data['day'] : 1,
+            'attr'        => ['class' => 'form-control not-chosen'],
         ]);
 
         $builder->add('weekdays', ChoiceType::class, [
@@ -72,14 +70,7 @@ class CalendarWaitType extends AbstractType
             'data'     => array_map('intval', (array) ($data['weekdays'] ?? [])),
         ]);
 
-        $builder->add('date', DateType::class, [
-            'label'    => 'mautic.patches.wait_calendar.date',
-            'required' => false,
-            'widget'   => 'single_text',
-            'input'    => 'string',
-            'html5'    => true,
-            'attr'     => ['class' => 'form-control'],
-        ]);
+        $builder->addEventListener(FormEvents::POST_SUBMIT, fn (FormEvent $event) => $this->validate($event->getForm()));
     }
 
     private function validate(FormInterface $form): void
@@ -97,9 +88,6 @@ class CalendarWaitType extends AbstractType
                 break;
             case 'weekday':
                 $require('weekdays', [] === (array) $form->get('weekdays')->getData(), 'mautic.patches.wait_calendar.weekdays.required');
-                break;
-            case 'date':
-                $require('date', empty($form->get('date')->getData()), 'mautic.core.value.required');
                 break;
         }
     }

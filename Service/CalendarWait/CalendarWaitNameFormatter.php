@@ -23,7 +23,6 @@ class CalendarWaitNameFormatter
         $name = match ($properties['mode'] ?? null) {
             'monthday' => $this->translator->trans('mautic.patches.wait_calendar.name.monthday', ['%day%' => (int) ($properties['day'] ?? 0)]),
             'weekday'  => $this->translator->trans('mautic.patches.wait_calendar.name.weekday', ['%days%' => $this->weekdays((array) ($properties['weekdays'] ?? []))]),
-            'date'     => $this->translator->trans('mautic.patches.wait_calendar.name.date', ['%date%' => $this->date((string) ($properties['date'] ?? ''))]),
             default    => $this->translator->trans('mautic.patches.wait_calendar.name.unknown'),
         };
 
@@ -42,15 +41,5 @@ class CalendarWaitNameFormatter
         sort($days);
 
         return implode(', ', array_map(fn (int $day): string => $this->translator->trans('mautic.patches.wait_calendar.weekday.'.$day), array_filter($days, static fn (int $d): bool => $d >= 0 && $d <= 6)));
-    }
-
-    private function date(string $date): string
-    {
-        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-        if (false === $parsed) {
-            return $date;
-        }
-
-        return $parsed->format(str_starts_with($this->translator->getLocale(), 'pt') ? 'd/m/Y' : 'Y-m-d');
     }
 }

@@ -12,8 +12,8 @@ namespace MauticPlugin\MauticPatchesBundle\Service\CalendarWait;
  * HSM) define their own hours. The day of the arrival counts (its 00:00 has passed, so the contact leaves now).
  *
  * Modes: monthday (day 1-31; a month without that day uses its LAST day, worked out for each month, so after 28 February comes 31
- * March), weekday (one or more weekdays, 0 Sunday .. 6 Saturday) and date (a fixed date; a past one is returned as it is and
- * the scheduler turns it into "now"). A broken setting gives null (the contact leaves now, as a broken Wait does).
+ * March), weekday (one or more weekdays, 0 Sunday .. 6 Saturday). There is no fixed date: contacts that re-enter a campaign would
+ * all get a date already past, and a loop on it would never end. A broken setting gives null (the contact leaves now, as a broken Wait does).
  *
  * The wall time is read in the SYSTEM time zone (mautic.default_timezone), not the contact's. A time zone per contact (leads.timezone,
  * with this one as the fallback) can come later: only $this->timezone would change to a per-call zone.
@@ -34,7 +34,6 @@ class CalendarWaitDateResolver
         return match ($config['mode'] ?? null) {
             'monthday' => $this->monthDay($config, $local),
             'weekday'  => $this->weekDay($config, $local),
-            'date'     => $this->fixedDate($config, $local),
             default    => null,
         };
     }
@@ -84,17 +83,5 @@ class CalendarWaitDateResolver
         }
 
         return null;
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     */
-    private function fixedDate(array $config, \DateTimeImmutable $local): ?\DateTimeImmutable
-    {
-        if (1 !== preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) ($config['date'] ?? ''), $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
-            return null;
-        }
-
-        return $local->setDate((int) $m[1], (int) $m[2], (int) $m[3])->setTime(0, 0);
     }
 }
