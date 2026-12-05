@@ -21,4 +21,4 @@ The email page (Channels > Emails > open one) and its edit page: the order of th
 
 ## Tests
 
-PHPUnit: EmailViewOrderSubscriberTest, EmailAuditTabSubscriberTest, AuditTrailTest. Browser: `scripts/5/e2e/tests/email-view-order.spec.js`, `email-audit-tab.spec.js` (view page, edit page, new email has no tab; it waits 1.1 s between the create and the edit for the ordering).
+PHPUnit: EmailViewOrderSubscriberTest, EmailAuditTabSubscriberTest, AuditTrailTest. Browser: `email-audit-tab.spec.js` (view page, edit page, new email has no tab; it waits 1.1 s between the create and the edit for the ordering).
