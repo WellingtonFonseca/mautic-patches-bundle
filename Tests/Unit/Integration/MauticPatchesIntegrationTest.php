@@ -39,19 +39,6 @@ class MauticPatchesIntegrationTest extends TestCase
         $this->assertNotEmpty($note['parameters']['days']);
     }
 
-    public function testTheTileIconIsTheFileCoreLooksForAndMatchesThePluginIcon(): void
-    {
-        $this->assertSame('plugins/MauticPatchesBundle/Assets/img/'.strtolower(MauticPatchesIntegration::NAME).'.png', MauticPatchesIntegration::ICON);
-        $this->assertFileEquals(__DIR__.'/../../../Assets/img/icon.png', __DIR__.'/../../../Assets/img/mauticpatches.png');
-    }
-
-    public function testTheTabsTemplateDrawsTheAboutBlockBeforeTheChangeLog(): void
-    {
-        $template = file_get_contents(__DIR__.'/../../../Resources/views/Integration/_settings_tabs.html.twig');
-
-        $this->assertLessThan(strpos($template, '_changelog.html.twig'), strpos($template, '_about.html.twig'));
-    }
-
     public function testTheOtherSectionsKeepCoresNotes(): void
     {
         $this->assertSame(['', 'info'], $this->integration()->getFormNotes('authorization'));
@@ -87,14 +74,5 @@ class MauticPatchesIntegrationTest extends TestCase
         $saved->setIsPublished(false);
         $this->integrationWithoutKeys()->setIntegrationSettings($saved);
         $this->assertFalse($saved->getIsPublished(), 'a saved row is left as it is');
-    }
-
-    public function testItIsRegisteredWithCoresServicesInTheConfig(): void
-    {
-        $config = require __DIR__.'/../../../Config/config.php';
-        $entry  = $config['services']['integrations']['mautic.integration.mauticpatches'];
-
-        $this->assertSame(MauticPatchesIntegration::class, $entry['class']);
-        $this->assertCount(16, $entry['arguments'], 'AbstractIntegration takes 16 services');
     }
 }

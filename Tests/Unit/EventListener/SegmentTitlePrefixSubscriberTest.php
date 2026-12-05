@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\LeadBundle\Entity\LeadList;
 use MauticPlugin\MauticPatchesBundle\EventListener\SegmentTitlePrefixSubscriber;
@@ -33,21 +32,6 @@ class SegmentTitlePrefixSubscriberTest extends TestCase
         (new SegmentTitlePrefixSubscriber($store))->injectViewCustomContent($event);
 
         return implode('', $event->getContent());
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, SegmentTitlePrefixSubscriber::getSubscribedEvents());
-    }
-
-    public function testTheHeadingAndTheTabGetThePrefix(): void
-    {
-        $js = $this->content('Compras', ['list' => $this->segment()]);
-
-        $this->assertStringStartsWith('<script>', $js);
-        $this->assertStringContainsString('"Onboarding"', $js);
-        $this->assertStringContainsString('"Compras - Onboarding"', $js);
-        $this->assertStringContainsString('h1.page-header-title', $js);
     }
 
     public function testNothingWithoutAPrefixOrASegmentOrOnAnotherContext(): void

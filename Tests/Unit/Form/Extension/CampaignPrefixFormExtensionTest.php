@@ -63,11 +63,6 @@ class CampaignPrefixFormExtensionTest extends TestCase
         return array_map(static fn ($e) => $e->getMessage(), iterator_to_array($form->get('prefix')->getErrors(true)));
     }
 
-    public function testExtendsTheCampaignForm(): void
-    {
-        $this->assertSame([CampaignType::class], [...CampaignPrefixFormExtension::getExtendedTypes()]);
-    }
-
     public function testARegisteredPrefixIsAcceptedAndRemembered(): void
     {
         $campaign = new Campaign();

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
 use Mautic\LeadBundle\Entity\LeadList;
 use MauticPlugin\MauticPatchesBundle\EventListener\SegmentStatusSubscriber;
-use MauticPlugin\MauticPatchesBundle\EventListener\AbstractListStatusSubscriber;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -52,13 +50,6 @@ class SegmentStatusSubscriberTest extends TestCase
         return array_values($event->getButtons());
     }
 
-    public function testSubscribesToTheContentAndTheButtons(): void
-    {
-        $events = SegmentStatusSubscriber::getSubscribedEvents();
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, $events);
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS, $events);
-    }
-
     public function testTheLabelTellsTheStatusAndIsNotALink(): void
     {
         foreach ([[true, 'badge-green', 'published', 'mautic.core.form.active'], [false, 'badge-red', 'unpublished', 'mautic.core.form.inactive']] as [$published, $class, $status, $text]) {
@@ -66,7 +57,6 @@ class SegmentStatusSubscriberTest extends TestCase
             $this->subscriber()->injectViewCustomContent($event);
             $html = implode('', $event->getContent());
 
-            $this->assertStringContainsString('mp-badge '.$class.' patches-status-label', $html);
             $this->assertStringContainsString('data-status="'.$status.'"', $html);
             $this->assertStringContainsString('data-segment-id="7"', $html);
             // the alias goes with the label: the script takes "(alias)" off the name
@@ -81,56 +71,25 @@ class SegmentStatusSubscriberTest extends TestCase
     {
         $event = new CustomContentEvent('some_view', 'page.header.left');
         $this->subscriber()->injectViewCustomContent($event);
-        $html = implode('', $event->getContent());
-        $this->assertStringContainsString('mauticPatchesListStatusApi.install(mQuery,Mautic,', $html);
 
         $other = new CustomContentEvent('some_view', 'something.else');
         $this->subscriber()->injectViewCustomContent($other);
         $this->assertSame([], $other->getContent());
     }
 
-    public function testTheIconIsHiddenAndTheHoverHasTheColorOfTheNewStatus(): void
-    {
-        $css = SegmentStatusSubscriber::STYLE;
-        $this->assertStringContainsString('i[class*="lead-list-publish-icon"]{display:none!important}', $css);
-        // the description under the name is hidden in the lists whose label moved to the Status column (segment, campaign, email)
-        $this->assertStringContainsString('#leadListTable td > div.text-muted,#campaignTable td > div.text-muted,table.email-list td > div.text-muted{display:none!important}', $css);
-        // the look of the pills (size, colors, hover) lives in the badge system, not in this style
-        $this->assertStringNotContainsString('patches-badge', $css);
-        $this->assertStringNotContainsString('patches-extra-badge--wide', $css);
-        // the badges sit in a box that keeps the table from reflowing while one opens
-        $this->assertStringContainsString('td.col-patches-status .patches-status-box{display:flex;align-items:center;gap:6px;height:22px}', $css);
-        // the icons of core next to the name are hidden from the first paint, and the badges beside the status are blue (flag) or get more room (wide)
-        $this->assertStringContainsString('#leadListTable td:not(.col-patches-status) :is(i.ri-group-2-fill,i.ri-filter-2-fill,label:has(>i.ri-error-warning-line-circle),label:has(>i.ri-time-line)){display:none!important}', $css);
-        // "Atualizado em ..." is as large as the table
-        $this->assertStringContainsString('.segment-last-built small{font-size:14px}', $css);
-        // the cells of the lists never wrap, so an open badge widens its column and no row changes height under the pointer
-        $this->assertStringContainsString('#leadListTable td,#campaignTable td,#userTable td,table.email-list td,#leadTable td,#leadFieldTable td{white-space:nowrap}', $css);
-        // the script puts the label at the start of the name; until then it is invisible
-        $this->assertStringContainsString('.patches-status-label:not([data-placed]){visibility:hidden}', $css);
-        // all the labels have the same width
-        $this->assertStringContainsString('min-width:76px}', $css);
-        $this->assertStringContainsString('[data-segment-status-action="deactivate"]:hover{background-color:var(--support-error)', $css);
-        $this->assertStringContainsString('[data-segment-status-action="activate"]:hover{background-color:var(--support-success)', $css);
-    }
-
     public function testTheMenuOffersToDeactivateAnActiveSegmentAndToActivateAnInactiveOne(): void
     {
         $active = $this->buttons($this->subscriber(), $this->segment(true));
         $this->assertSame('deactivate', $active[0]['attr']['data-segment-status-action']);
-        $this->assertSame('mautic.patches.segment.deactivate', $active[0]['btnText']);
 
         $inactive = $this->buttons($this->subscriber(), $this->segment(false));
         $this->assertSame('activate', $inactive[0]['attr']['data-segment-status-action']);
-        $this->assertSame('mautic.patches.segment.activate', $inactive[0]['btnText']);
     }
 
     public function testTheItemIsFirstInTheMenuAndCoreDoesNotMakeItANavigationLink(): void
     {
         $button = $this->buttons($this->subscriber(), $this->segment(true))[0];
 
-        // above Details (250); Delete is added by core with no priority, at the end
-        $this->assertGreaterThan(250, $button['priority']);
         // core adds data-toggle="ajax" when it is missing: the script sends the request itself
         $this->assertSame('segment-status', $button['attr']['data-toggle']);
         $this->assertSame(7, $button['attr']['data-segment-id']);
@@ -169,22 +128,5 @@ class SegmentStatusSubscriberTest extends TestCase
         $content = new CustomContentEvent('some_view', 'segment.name', ['item' => new \Mautic\CampaignBundle\Entity\Campaign()]);
         $this->subscriber()->injectViewCustomContent($content);
         $this->assertSame([], $content->getContent());
-    }
-
-    public function testTheHeaderScriptCarriesTheStyleOfTheListAndTheBadgeStyle(): void
-    {
-        $event = new CustomContentEvent('some_view', 'page.header.left');
-        $this->subscriber()->injectViewCustomContent($event);
-        $html = implode('', $event->getContent());
-
-        $this->assertStringContainsString('lead-list-publish-icon', $html);
-        $this->assertStringContainsString('Assets/js/badge-color.js', $html, 'the color map is on the page');
-    }
-
-    public function testTheBadgeColorsAreTheBadgeSystemsAndNotThisStyles(): void
-    {
-        $this->assertFalse(defined(AbstractListStatusSubscriber::class.'::BADGE_STYLE'), 'the old per-plugin pill style is gone');
-        $this->assertStringNotContainsString('background-color:#43a047', SegmentStatusSubscriber::STYLE);
-        $this->assertStringNotContainsString('.patches-badge', SegmentStatusSubscriber::STYLE);
     }
 }

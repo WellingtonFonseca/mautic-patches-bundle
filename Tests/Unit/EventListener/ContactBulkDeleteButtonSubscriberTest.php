@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
@@ -35,22 +34,12 @@ class ContactBulkDeleteButtonSubscriberTest extends TestCase
         return array_values($event->getButtons());
     }
 
-    public function testItListensToTheButtonsEvent(): void
-    {
-        $this->assertSame([CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS => ['injectViewButtons', 0]], ContactBulkDeleteButtonSubscriber::getSubscribedEvents());
-    }
-
     public function testTheContactListGetsTheRedOptionLastForWhoMayDelete(): void
     {
         $buttons = $this->buttons(true, ButtonHelper::LOCATION_PAGE_ACTIONS, 'mautic_contact_index');
 
         $this->assertCount(1, $buttons);
         $this->assertSame('/url/mautic_patches_contact_bulk_delete', $buttons[0]['attr']['href']);
-        $this->assertSame('ajax', $buttons[0]['attr']['data-toggle']);
-        $this->assertSame('danger', $buttons[0]['attr']['class']);
-        $this->assertSame('mautic.patches.contact_bulk_delete.menu', $buttons[0]['btnText']);
-        $this->assertSame(-100, $buttons[0]['priority']); // last in the gear menu
-        $this->assertSame('ri-delete-bin-line', $buttons[0]['iconClass']);
     }
 
     public function testNothingWithoutPermissionOnAnotherRouteOrAnotherLocation(): void

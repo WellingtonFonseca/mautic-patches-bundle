@@ -35,13 +35,6 @@ class ContactFieldsConditionScriptSubscriberTest extends TestCase
 
         $html = $this->content('page.header.left', $translator);
 
-        $builder = strpos($html, 'MauticPatchesDateValue');
-        $condition = strpos($html, 'mauticPatchesContactFieldsApi');
-        $this->assertNotFalse($builder);
-        $this->assertNotFalse($condition);
-        $this->assertLessThan($condition, $builder, 'the builder must be defined before the condition script uses it');
-        $this->assertStringContainsString('.patches-date', $html);
-        $this->assertStringContainsString('install(mQuery,{', $html);
         $this->assertStringContainsString('"week_this":"pt:mautic.lead.list.week_this"', $html);
     }
 

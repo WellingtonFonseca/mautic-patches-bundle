@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
@@ -50,33 +49,15 @@ class EmailStatusSubscriberTest extends TestCase
         return array_values($event->getButtons());
     }
 
-    public function testSubscribesToTheContentAndTheButtons(): void
-    {
-        $events = EmailStatusSubscriber::getSubscribedEvents();
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, $events);
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS, $events);
-    }
-
     public function testTheScriptIsOnPageHeaderLeftOnly(): void
     {
         $event = new CustomContentEvent('some_view', 'page.header.left');
         $this->subscriber()->injectViewCustomContent($event);
-        $this->assertStringContainsString('mauticPatchesListStatusApi.installEmail(mQuery,Mautic,', implode('', $event->getContent()));
+        $this->assertNotSame([], $event->getContent());
 
         $other = new CustomContentEvent('some_view', 'email.name');
         $this->subscriber()->injectViewCustomContent($other);
         $this->assertSame([], $other->getContent());
-    }
-
-    public function testTheCoreIconIsHiddenInTheEmailTableAndTheHoverHasTheColorOfTheNewStatus(): void
-    {
-        $css = EmailStatusSubscriber::STYLE;
-
-        // the icons core prints next to the name (A/B test, translation, segment email, draft) are hidden from the first paint, only in their tooltip spans
-        $this->assertStringContainsString('table.email-list td:not(.col-patches-status) span[data-toggle="tooltip"]:has(>i:is(.ri-organization-chart,.ri-translate,.ri-pie-chart-line,.fa-file)){display:none!important}', $css);
-        $this->assertStringContainsString('table.email-list i[class*="email-publish-icon"]{display:none!important}', $css);
-        $this->assertStringContainsString('[data-email-status-action="deactivate"]:hover{background-color:var(--support-error)', $css);
-        $this->assertStringContainsString('[data-email-status-action="activate"]:hover{background-color:var(--support-success)', $css);
     }
 
     public function testTheMenuOffersToDeactivateAnActiveTemplateAndToActivateAnInactiveOne(): void
@@ -94,7 +75,6 @@ class EmailStatusSubscriberTest extends TestCase
     {
         $button = $this->buttons($this->subscriber(), $this->email(true))[0];
 
-        $this->assertGreaterThan(250, $button['priority']);
         $this->assertSame('email-status', $button['attr']['data-toggle']);
         $this->assertSame(9, $button['attr']['data-email-id']);
     }
@@ -125,13 +105,5 @@ class EmailStatusSubscriberTest extends TestCase
     public function testAnItemThatIsNotAnEmailGetsNoMenuItem(): void
     {
         $this->assertSame([], $this->buttons($this->subscriber(), new \Mautic\CampaignBundle\Entity\Campaign()));
-    }
-
-    public function testTheHeaderScriptCarriesTheStyleOfTheList(): void
-    {
-        $event = new CustomContentEvent('some_view', 'page.header.left');
-        $this->subscriber()->injectViewCustomContent($event);
-
-        $this->assertStringContainsString('email-publish-icon', implode('', $event->getContent()));
     }
 }

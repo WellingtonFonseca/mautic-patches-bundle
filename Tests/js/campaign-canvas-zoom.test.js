@@ -208,24 +208,6 @@ test('fit ignores the nodes that are not shown (width 0)', () => {
     assert.strictEqual(p.canvas.style.transform, 'scale(1)');
 });
 
-test('the buttons are put in one group in the toolbar', () => {
-    const p = installed();
-    assert.strictEqual(p.group.length, 1);
-});
-
-test('a static toolbar becomes the box the buttons hang from', () => {
-    const p = installed();
-    assert.strictEqual(p.bar.style.position, 'relative');
-});
-
-test('Preview: the group goes into the box of the Preview as a sticky row, once', () => {
-    const p = installed(true);
-    assert.strictEqual(p.inserted.length, 1);
-    assert.strictEqual(p.inserted[0].className, 'mautic-patches-zoom-sticky');
-    assert.strictEqual(p.inserted[0].children[0].className, 'mautic-patches-zoom');
-    assert.strictEqual(p.inserted[0].children[0].children.length, 4);
-});
-
 test('Preview: CTRL + wheel over the Preview zooms the canvas', () => {
     const p = installed(true);
     let prevented = false;

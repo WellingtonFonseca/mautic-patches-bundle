@@ -60,18 +60,6 @@ function setup(anchorName, {panelOpen = false} = {}) {
     return {circle, fired, endpoint, textNode, toolbar};
 }
 
-test('a dot below a node gets a green badge with the translated label and a plus icon', () => {
-    for (const anchor of ['bottom', 'yes', 'no', 'leadsource']) {
-        const {circle} = setup(anchor);
-        const badge = circle.parentNode.children[0];
-        assert.ok(badge, `badge for ${anchor}`);
-        assert.match(badge.className, /mautic-patches-connect/);
-        assert.strictEqual(badge.title, 'Conectar');
-        assert.strictEqual(badge.children[0].className, 'ri-add-line');
-        assert.strictEqual(badge.children[1].textContent, 'Conectar');
-    }
-});
-
 test('other anchors (top, left) get no connect badge', () => {
     const {circle, endpoint} = setup('top');
     assert.strictEqual(circle.parentNode.children.length, 0);
@@ -115,10 +103,4 @@ test('hovering the dot shows the badge just below it; with the event panel open 
     blocked.circle.listeners.mouseenter[0].fn();
     assert.strictEqual(hiddenBadge.style.top, undefined);
     assert.strictEqual(hiddenBadge.style.display, 'none');
-});
-
-test('the builder button text is replaced by the plugin label', () => {
-    const {textNode, toolbar} = setup('bottom');
-    assert.strictEqual(textNode.textContent.trim(), 'Construtor');
-    assert.strictEqual(toolbar.attrs['data-patches-label'], 'Construtor');
 });

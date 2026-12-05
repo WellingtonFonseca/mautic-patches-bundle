@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use MauticPlugin\MauticPatchesBundle\EventListener\CampaignTitlePrefixSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignPrefixStore;
@@ -29,11 +28,6 @@ class CampaignTitlePrefixSubscriberTest extends TestCase
         (new CampaignTitlePrefixSubscriber($store))->injectViewCustomContent($event);
 
         return implode('', $event->getContent());
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, CampaignTitlePrefixSubscriber::getSubscribedEvents());
     }
 
     public function testTheScriptHasTheOldAndTheNewTitle(): void

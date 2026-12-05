@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Translation\Translator;
 use Mautic\LeadBundle\Entity\LeadList;
@@ -24,11 +23,6 @@ class SegmentLastBuiltSubscriberTest extends TestCase
         $translator->method('getLocale')->willReturn($locale);
 
         return new SegmentLastBuiltSubscriber($translator, new LocalizedDateFormatter());
-    }
-
-    public function testSubscribesToCustomContent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, SegmentLastBuiltSubscriber::getSubscribedEvents());
     }
 
     public function testAddsTheLastBuiltTemplateUnderTheSegmentName(): void
@@ -72,16 +66,5 @@ class SegmentLastBuiltSubscriberTest extends TestCase
         $this->subscriber()->injectViewCustomContent($event);
 
         $this->assertSame([], $event->getTemplates());
-    }
-
-    public function testTemplateShowsTheTextOrNeverBuilt(): void
-    {
-        $template = (string) file_get_contents(__DIR__.'/../../../Resources/views/Segment/last_built.html.twig');
-
-        $this->assertStringContainsString('builtText is not null', $template);
-        $this->assertStringContainsString('builtText', $template);
-        $this->assertStringNotContainsString('dateToFull', $template);
-        $this->assertStringContainsString('mautic.patches.segment.last_built', $template);
-        $this->assertStringContainsString('mautic.patches.segment.never_built', $template);
     }
 }

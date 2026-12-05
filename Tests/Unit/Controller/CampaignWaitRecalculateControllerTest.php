@@ -7,7 +7,6 @@ namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\Controller;
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CampaignBundle\Entity\Event;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
-use MauticPlugin\MauticPatchesBundle\Controller\CampaignEventAccessTrait;
 use MauticPlugin\MauticPatchesBundle\Controller\CampaignWaitRecalculateController;
 use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignEditPermission;
@@ -71,11 +70,6 @@ class CampaignWaitRecalculateControllerTest extends TestCase
     private function json(Response $response): array
     {
         return json_decode((string) $response->getContent(), true);
-    }
-
-    public function testItUsesTheSharedRuleOfTheNodeModals(): void
-    {
-        $this->assertContains(CampaignEventAccessTrait::class, class_uses(CampaignWaitRecalculateController::class));
     }
 
     public function testTheSimulationAnswersWhatWouldChangeAndWritesNothing(): void

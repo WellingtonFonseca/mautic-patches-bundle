@@ -263,9 +263,4 @@ class RelativeWaitSchedulerTest extends TestCase
         $event = $this->event('patches.wait_calendar');
         $this->assertTrue($this->scheduler()->shouldScheduleEvent($event, $this->now, $this->now));
     }
-
-    public function testTheCoreSchedulerIsStillWhatItExtends(): void
-    {
-        $this->assertInstanceOf(\Mautic\CampaignBundle\Executioner\Scheduler\EventScheduler::class, $this->scheduler());
-    }
 }

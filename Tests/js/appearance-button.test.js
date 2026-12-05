@@ -19,11 +19,6 @@ function fakeStorage(data) {
     return {getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, store};
 }
 
-test('iconFor: a moon on the light themes, a sun on the three dark ones', () => {
-    for (const t of ['light', 'solarized-light', null, 'unknown']) { assert.strictEqual(api.iconFor(t), 'ri-moon-line', String(t)); }
-    for (const t of ['dark', 'solarized-dark', 'freire']) { assert.strictEqual(api.iconFor(t), 'ri-sun-line', t); }
-});
-
 test('currentChoice: storage wins, then the attribute of <html>, then the default', () => {
     const doc = fakeDoc({theme: 'dark'});
     assert.strictEqual(api.currentChoice(doc, fakeStorage({'m-toggle-setting-theme': 'freire'}), 'theme'), 'freire');

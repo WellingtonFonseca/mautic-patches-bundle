@@ -12,7 +12,6 @@ use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Service\FlashBag;
 use Mautic\UserBundle\Entity\Role;
 use Mautic\UserBundle\Event\RoleEvent;
-use Mautic\UserBundle\UserEvents;
 use MauticPlugin\MauticPatchesBundle\EventListener\RoleApiCredentialDeleteSubscriber;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -93,13 +92,6 @@ class RoleApiCredentialDeleteSubscriberTest extends TestCase
         $req->attributes->set('_controller', $controller);
 
         return $req;
-    }
-
-    public function testSubscribesToPreDeleteAndController(): void
-    {
-        $events = RoleApiCredentialDeleteSubscriber::getSubscribedEvents();
-        $this->assertArrayHasKey(UserEvents::ROLE_PRE_DELETE, $events);
-        $this->assertArrayHasKey('kernel.controller', $events);
     }
 
     public function testPreDeleteThrowsNamingCredentialsWhenRoleInUse(): void

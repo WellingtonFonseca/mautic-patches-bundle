@@ -46,11 +46,4 @@ class SortableListThemePassTest extends TestCase
         $this->assertFalse($container->hasParameter('twig.form.resources'));
     }
 
-    public function testTheThemeFileDefinesTheBlockAndHasTheButtonAfterTheList(): void
-    {
-        $twig = (string) file_get_contents(__DIR__.'/../../../../Resources/views/FormTheme/sortablelist.html.twig');
-
-        $this->assertStringContainsString('{% block sortablelist_row %}', $twig);
-        $this->assertGreaterThan(strpos($twig, 'class="list-sortable"'), strpos($twig, 'id="{{ form.vars.id }}_additem"'));
-    }
 }

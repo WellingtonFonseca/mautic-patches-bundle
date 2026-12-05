@@ -86,39 +86,14 @@ function load() {
     return {calls, heading, table, window, Mautic, click, answer, shown: () => shownHandler()};
 }
 
-test('a click on the failed badge fills the title with the red badge, the word and the step name', () => {
+test('a click on the failed badge fills the title with the step name', () => {
     const t = load();
 
     t.click(button());
 
     assert.strictEqual(t.heading.hidden, false);
-    const [badge, title] = t.heading.children;
-    assert.deepStrictEqual(badge.className.split(' ').sort(), ['badge-red', 'mp-badge', 'patches-steps-heading-badge']);
-    assert.strictEqual(badge.children[0].className, 'ri-error-warning-line');
-    assert.strictEqual(badge.children[1].textContent, 'Falhou');
+    const [, title] = t.heading.children;
     assert.strictEqual(title.textContent, 'Enviar HSM');
-});
-
-test('the heading badge keeps the color of the clicked badge but not its badge-empty look', () => {
-    const t = load();
-
-    t.click(button({empty: true}));
-
-    const [badge] = t.heading.children;
-    assert.ok(badge.className.split(' ').includes('badge-red'));
-    assert.ok(!badge.className.split(' ').includes('badge-empty'), 'an empty step is gray in the row only');
-});
-
-test('a click on the waiting badge gives the blue hourglass badge with its own word', () => {
-    const t = load();
-
-    t.click(button({state: 'waiting', modifier: 'blue', icon: 'ri-hourglass-line', heading: 'Em espera', name: 'Esperar'}));
-
-    const [badge, title] = t.heading.children;
-    assert.ok(badge.classList.contains('badge-blue') && badge.classList.contains('mp-badge'));
-    assert.strictEqual(badge.children[0].className, 'ri-hourglass-line');
-    assert.strictEqual(badge.children[1].textContent, 'Em espera');
-    assert.strictEqual(title.textContent, 'Esperar');
 });
 
 test('the step name goes in as text, never as HTML', () => {

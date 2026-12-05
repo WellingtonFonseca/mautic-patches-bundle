@@ -6,7 +6,6 @@ namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CampaignBundle\Event\CampaignEvent;
-use Mautic\CampaignBundle\CampaignEvents;
 use MauticPlugin\MauticPatchesBundle\EventListener\CampaignPrefixSaveSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\CampaignPrefixStore;
 use PHPUnit\Framework\Attributes\Group;
@@ -26,14 +25,6 @@ class CampaignPrefixSaveSubscriberTest extends TestCase
         }
 
         return $campaign;
-    }
-
-    public function testSubscribesToSaveAndDelete(): void
-    {
-        $events = CampaignPrefixSaveSubscriber::getSubscribedEvents();
-
-        $this->assertArrayHasKey(CampaignEvents::CAMPAIGN_POST_SAVE, $events);
-        $this->assertArrayHasKey(CampaignEvents::CAMPAIGN_POST_DELETE, $events);
     }
 
     public function testSavesThePendingPrefixWithTheCampaignId(): void

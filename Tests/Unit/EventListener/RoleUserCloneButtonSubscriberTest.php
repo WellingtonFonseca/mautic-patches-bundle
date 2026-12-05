@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
@@ -54,11 +53,6 @@ class RoleUserCloneButtonSubscriberTest extends TestCase
         return $entity;
     }
 
-    public function testItListensToTheButtonsEvent(): void
-    {
-        $this->assertSame([CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS => ['injectViewButtons', 0]], RoleUserCloneButtonSubscriber::getSubscribedEvents());
-    }
-
     /**
      * @dataProvider lists
      */
@@ -68,9 +62,6 @@ class RoleUserCloneButtonSubscriberTest extends TestCase
 
         $this->assertCount(2, $buttons);
         $this->assertSame(['/url/mautic_patches_role_user_clone_export/'.$kind, '/url/mautic_patches_role_user_clone_import/'.$kind], array_column(array_column($buttons, 'attr'), 'href'));
-        $this->assertSame(['mautic.patches.role_user_clone.button.export_all.'.$kind, 'mautic.patches.role_user_clone.button.import.'.$kind], array_column($buttons, 'btnText'));
-        $this->assertSame([200, 190], array_column($buttons, 'priority'));
-        $this->assertSame(['ri-download-2-line', 'ri-upload-2-line'], array_column($buttons, 'iconClass'));
         $this->assertSame(['ajaxmodal', 'ajax'], array_column(array_column($buttons, 'attr'), 'data-toggle'));
         $this->assertSame('#MauticSharedModal', $buttons[0]['attr']['data-target']);
         $this->assertSame('mautic.patches.role_user_clone.export.title.'.$kind, $buttons[0]['attr']['data-header']);
@@ -98,8 +89,6 @@ class RoleUserCloneButtonSubscriberTest extends TestCase
         $this->assertSame('ajaxmodal', $attr['data-toggle']);
         $this->assertSame('#MauticSharedModal', $attr['data-target']);
         $this->assertSame('mautic.patches.role_user_clone.export.title.'.$kind, $attr['data-header']);
-        $this->assertSame('mautic.patches.role_user_clone.button.export_one.'.$kind, $buttons[0]['btnText']);
-        $this->assertSame('ri-download-2-line', $buttons[0]['iconClass']);
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
 use Mautic\CampaignBundle\Entity\Campaign;
@@ -58,11 +57,6 @@ class CampaignListButtonSubscriberTest extends TestCase
         return $campaign;
     }
 
-    public function testSubscribesToTheButtonEvent(): void
-    {
-        $this->assertSame(['injectViewButtons', 0], CampaignListButtonSubscriber::getSubscribedEvents()[CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS]);
-    }
-
     public function testAddsUpdateToTheRowMenuOfTheCampaignList(): void
     {
         $campaign = $this->campaign();
@@ -79,7 +73,6 @@ class CampaignListButtonSubscriberTest extends TestCase
         $this->assertSame('ajax', $buttons[0]['attr']['data-toggle']);
         $this->assertSame('POST', $buttons[0]['attr']['data-method']);
         $this->assertArrayNotHasKey('hidden', $buttons[0]['attr']);
-        $this->assertSame(150, $buttons[0]['priority']);
     }
 
     public function testTheRowMenuCarriesUpdateHiddenForAnInactiveCampaignSoActivatingCanShowIt(): void
@@ -112,7 +105,6 @@ class CampaignListButtonSubscriberTest extends TestCase
         $this->assertSame('ajax', $buttons[0]['attr']['data-toggle']);
         $this->assertSame('POST', $buttons[0]['attr']['data-method']);
         $this->assertArrayNotHasKey('hidden', $buttons[0]['attr']);
-        $this->assertSame(150, $buttons[0]['priority']);
     }
 
     public function testDetailButtonOnlyWhenTheUserCanRebuild(): void

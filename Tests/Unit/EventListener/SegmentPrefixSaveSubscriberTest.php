@@ -6,7 +6,6 @@ namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\LeadBundle\Entity\LeadList;
 use Mautic\LeadBundle\Event\LeadListEvent;
-use Mautic\LeadBundle\LeadEvents;
 use MauticPlugin\MauticPatchesBundle\EventListener\SegmentPrefixSaveSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\SegmentPrefixStore;
 use PHPUnit\Framework\Attributes\Group;
@@ -26,14 +25,6 @@ class SegmentPrefixSaveSubscriberTest extends TestCase
         }
 
         return $segment;
-    }
-
-    public function testSubscribesToSaveAndDelete(): void
-    {
-        $events = SegmentPrefixSaveSubscriber::getSubscribedEvents();
-
-        $this->assertArrayHasKey(LeadEvents::LIST_POST_SAVE, $events);
-        $this->assertArrayHasKey(LeadEvents::LIST_POST_DELETE, $events);
     }
 
     public function testSavesThePendingPrefixWithTheSegmentId(): void

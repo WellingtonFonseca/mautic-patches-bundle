@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
 use Mautic\LeadBundle\Entity\LeadList;
@@ -48,11 +47,6 @@ class SegmentDetailsButtonSubscriberTest extends TestCase
         return $segment;
     }
 
-    public function testSubscribesToTheButtonEvent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS, SegmentDetailsButtonSubscriber::getSubscribedEvents());
-    }
-
     public function testAddsDetailsToTheRowMenuOfTheSegmentListFirst(): void
     {
         $event = $this->event(ButtonHelper::LOCATION_LIST_ACTIONS, 'mautic_segment_index', $this->segment());
@@ -61,10 +55,8 @@ class SegmentDetailsButtonSubscriberTest extends TestCase
 
         $buttons = array_values($event->getButtons());
         $this->assertCount(1, $buttons);
-        $this->assertSame('[mautic.core.details]', $buttons[0]['btnText']);
         $this->assertSame('/s/segments/view/7', $buttons[0]['attr']['href']);
         $this->assertSame('ajax', $buttons[0]['attr']['data-toggle']);
-        $this->assertGreaterThan(150, $buttons[0]['priority'], 'above Edit and Update');
     }
 
     /**

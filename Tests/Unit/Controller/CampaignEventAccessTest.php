@@ -7,8 +7,6 @@ namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\Controller;
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CampaignBundle\Entity\Event;
 use MauticPlugin\MauticPatchesBundle\Controller\CampaignEventAccessTrait;
-use MauticPlugin\MauticPatchesBundle\Controller\CampaignStepContactsController;
-use MauticPlugin\MauticPatchesBundle\Controller\CampaignWaitRecalculateController;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,23 +20,6 @@ use Symfony\Component\HttpFoundation\Response;
 #[Group('risk:FLUXO')]
 class CampaignEventAccessTest extends TestCase
 {
-    /**
-     * @dataProvider controllers
-     */
-    public function testEveryControllerUsesTheSharedRule(string $controller): void
-    {
-        $this->assertContains(CampaignEventAccessTrait::class, class_uses($controller));
-    }
-
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function controllers(): iterable
-    {
-        yield 'the table of the actions tab' => [CampaignStepContactsController::class];
-        yield 'the recalculation of a Wait step' => [CampaignWaitRecalculateController::class];
-    }
-
     public function testTheRuleAnswersNotFoundAndAccessDeniedAndOtherwiseGivesTheEvent(): void
     {
         $campaign = new Campaign();

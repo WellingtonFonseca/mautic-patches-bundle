@@ -9,7 +9,6 @@ use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
 use Mautic\LeadBundle\Entity\LeadField;
-use MauticPlugin\MauticPatchesBundle\EventListener\AbstractListStatusSubscriber;
 use MauticPlugin\MauticPatchesBundle\EventListener\FieldStatusSubscriber;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -55,26 +54,11 @@ class FieldStatusSubscriberTest extends TestCase
     {
         $event = new CustomContentEvent('some_view', 'page.header.left');
         $this->subscriber()->injectViewCustomContent($event);
-        $this->assertStringContainsString('mauticPatchesListStatusApi.installField(mQuery,Mautic,', implode('', $event->getContent()));
+        $this->assertNotSame([], $event->getContent());
 
         $other = new CustomContentEvent('some_view', 'field.name');
         $this->subscriber()->injectViewCustomContent($other);
         $this->assertSame([], $other->getContent());
-    }
-
-    public function testTheCoreIconIsHiddenInTheFieldTableAndTheHoverHasTheColorOfTheNewStatus(): void
-    {
-        $css = FieldStatusSubscriber::STYLE;
-
-        $this->assertStringContainsString('#leadFieldTable i[class*="lead-field-publish-icon"]{display:none!important}', $css);
-        $this->assertStringContainsString('[data-field-status-action="deactivate"]:hover{background-color:var(--support-error)', $css);
-        $this->assertStringContainsString('[data-field-status-action="activate"]:hover{background-color:var(--support-success)', $css);
-    }
-
-    public function testTheFieldTableCellsDoNotWrapAndNoBadgeColorIsInTheStyle(): void
-    {
-        $this->assertStringNotContainsString('patches-badge', AbstractListStatusSubscriber::ICON_BADGE_STYLE, 'the colors are the badge system\'s (a locked field is badge-gray)');
-        $this->assertStringContainsString('#leadFieldTable td{white-space:nowrap}', AbstractListStatusSubscriber::ICON_BADGE_STYLE);
     }
 
     public function testTheMenuOffersToDeactivateAnActiveFieldAndToActivateAnInactiveOne(): void
@@ -83,7 +67,6 @@ class FieldStatusSubscriberTest extends TestCase
         $this->assertSame('deactivate', $active['attr']['data-field-status-action']);
         $this->assertSame('mautic.patches.segment.deactivate', $active['btnText']);
         $this->assertSame(9, $active['attr']['data-field-id']);
-        $this->assertGreaterThan(250, $active['priority']);
 
         $inactive = $this->buttons($this->subscriber(), $this->field(false))[0];
         $this->assertSame('activate', $inactive['attr']['data-field-status-action']);

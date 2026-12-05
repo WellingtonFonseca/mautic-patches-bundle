@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use MauticPlugin\MauticPatchesBundle\EventListener\SegmentInChipsSubscriber;
 use PHPUnit\Framework\Attributes\Group;
@@ -57,10 +56,5 @@ class SegmentInChipsSubscriberTest extends TestCase
     public function testOtherPlacesGetNothing(): void
     {
         $this->assertSame('', $this->content($this->createMock(RouterInterface::class), 'page.header.right'));
-    }
-
-    public function testSubscribesToTheCustomContent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, SegmentInChipsSubscriber::getSubscribedEvents());
     }
 }

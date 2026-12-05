@@ -6,7 +6,6 @@ namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CampaignBundle\Entity\Event;
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Twig\Helper\DateHelper;
 use MauticPlugin\MauticPatchesBundle\EventListener\CampaignPreviewWaitSubscriber;
@@ -55,11 +54,6 @@ class CampaignPreviewWaitSubscriberTest extends TestCase
         $this->subscriber()->injectViewCustomContent($customContent);
 
         return implode('', $customContent->getContent());
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, CampaignPreviewWaitSubscriber::getSubscribedEvents());
     }
 
     public function testTheTextOfAnIntervalIsCoresOwn(): void

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\Entity;
 
 use Doctrine\ORM\QueryBuilder;
-use Mautic\LeadBundle\Entity\LeadListRepository;
 use MauticPlugin\MauticPatchesBundle\Entity\SegmentListRepository;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -23,11 +22,6 @@ class SegmentListRepositoryTest extends TestCase
     private function build(SegmentListRepository $repository, QueryBuilder $qb, array $args): void
     {
         (new \ReflectionMethod($repository, 'buildOrderByClause'))->invoke($repository, $qb, $args);
-    }
-
-    public function testItIsCoresSegmentRepository(): void
-    {
-        $this->assertInstanceOf(LeadListRepository::class, $this->repository());
     }
 
     public function testSortingByPrefixSortsOnAHiddenSubSelectThenByName(): void

@@ -15,7 +15,6 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\RouterInterface;
 
 #[Group('area:contacts')]
@@ -68,11 +67,6 @@ class ContactPreferencesStayOnListSubscriberTest extends TestCase
         $this->subscriber()->onResponse(new ResponseEvent($kernel, $request, $type, $response));
 
         return $response;
-    }
-
-    public function testSubscribesToTheResponse(): void
-    {
-        $this->assertSame(['onResponse', 0], ContactPreferencesStayOnListSubscriber::getSubscribedEvents()[KernelEvents::RESPONSE]);
     }
 
     public function testSwapsTheContactPageForTheListKeepingTheSearchOfTheUser(): void

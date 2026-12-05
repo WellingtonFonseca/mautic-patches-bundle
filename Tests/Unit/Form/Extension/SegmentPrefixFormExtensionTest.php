@@ -64,11 +64,6 @@ class SegmentPrefixFormExtensionTest extends TestCase
         return array_map(static fn ($e) => $e->getMessage(), iterator_to_array($form->get('prefix')->getErrors(true)));
     }
 
-    public function testExtendsTheSegmentForm(): void
-    {
-        $this->assertSame([ListType::class], [...SegmentPrefixFormExtension::getExtendedTypes()]);
-    }
-
     public function testARegisteredPrefixIsAcceptedAndRemembered(): void
     {
         $segment = new LeadList();

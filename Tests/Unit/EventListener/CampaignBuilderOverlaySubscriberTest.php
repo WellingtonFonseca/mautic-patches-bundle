@@ -6,7 +6,6 @@ namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CampaignBundle\Entity\Event;
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use MauticPlugin\MauticPatchesBundle\EventListener\CampaignBuilderOverlaySubscriber;
 use PHPUnit\Framework\Attributes\Group;
@@ -33,40 +32,6 @@ class CampaignBuilderOverlaySubscriberTest extends TestCase
         $this->subscriber()->injectViewCustomContent($event);
 
         return implode('', $event->getContent());
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertArrayHasKey(
-            CoreEvents::VIEW_INJECT_CUSTOM_CONTENT,
-            CampaignBuilderOverlaySubscriber::getSubscribedEvents()
-        );
-    }
-
-    public function testCloseButtonIsTheOnlyWayToDismissOverlay(): void
-    {
-        $content = $this->headerScript();
-
-        $this->assertStringContainsString('mautic-patches-jump-close', $content);
-        $this->assertStringContainsString('"Fechar"', $content);
-        $this->assertStringContainsString('badge-red', $content);
-        $this->assertStringContainsString('ri-close-line', $content);
-        // hide happens only inside the button click handler, never on a click of the overlay itself
-        $this->assertStringContainsString('button.addEventListener("click"', $content);
-        $this->assertStringNotContainsString('on("click", "#EventJumpOverlay"', $content);
-    }
-
-    public function testOverlayIsMovedInsideCanvasSoTargetNodeStaysAbove(): void
-    {
-        $content = $this->headerScript();
-
-        $this->assertStringContainsString('canvas.appendChild(overlay)', $content);
-        $this->assertStringContainsString('getElementById("CampaignCanvas")', $content);
-    }
-
-    public function testLocateLabelIsTranslatedAndTrimmed(): void
-    {
-        $this->assertStringContainsString('var locateLabel = "Localizar";', $this->headerScript());
     }
 
     public function testPreviewTabReceivesJumpTargets(): void

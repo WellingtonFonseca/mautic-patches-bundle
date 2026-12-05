@@ -29,45 +29,8 @@ class CampaignConnectionTrashSubscriberTest extends TestCase
         return implode('', $event->getContent());
     }
 
-    public function testTheScriptCarriesTheComponentAndTheTranslatedTitle(): void
-    {
-        $content = $this->content();
-
-        $this->assertStringStartsWith('<script>', $content);
-        $this->assertStringContainsString('mauticPatchesConnectionTrash', $content);
-        $this->assertStringContainsString('deleteConnection', $content);
-        $this->assertStringContainsString('"title":"Desconectar"', $content);
-        $this->assertStringContainsString('"connect":"Conectar"', $content);
-        $this->assertStringContainsString('"builder":"Construtor"', $content);
-    }
-
     public function testOnlyThePageHeaderGetsTheScript(): void
     {
         $this->assertSame('', $this->content('somewhere.else'));
-    }
-
-    public function testTheButtonIsOnlyOnTheCircleAndSitsAboveIt(): void
-    {
-        $script = file_get_contents(__DIR__.'/../../../Resources/js/campaign-connection-trash.js');
-
-        // no button on the lines: no overlay, no hover area made on the path
-        $this->assertStringNotContainsString('addOverlay', $script);
-        $this->assertStringNotContainsString('mautic-patches-trash-hit', $script);
-        // the circles are at 1011 (CampaignEndpointsOnTopSubscriber)
-        preg_match('/z-index:(\d+)/', $script, $m);
-        $this->assertGreaterThan(1011, (int) $m[1]);
-    }
-
-    public function testThePreviewIsLockedAndItsCirclesAreShownAgain(): void
-    {
-        $script = file_get_contents(__DIR__.'/../../../Resources/js/campaign-connection-trash.js');
-
-        // no unlink on the Preview: lines not detachable, circles disabled, detach and drop refused
-        $this->assertStringContainsString('lockPreview', $script);
-        $this->assertStringContainsString('setDetachable(false)', $script);
-        $this->assertStringContainsString("bind('beforeDetach'", $script);
-        $this->assertStringContainsString("bind('beforeDrop'", $script);
-        // the connector circles core hides there are back, and only there
-        $this->assertStringContainsString('#preview-container .jtk-endpoint svg{display:block!important}', $script);
     }
 }

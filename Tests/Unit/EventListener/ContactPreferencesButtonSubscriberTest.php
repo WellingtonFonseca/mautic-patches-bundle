@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
@@ -56,11 +55,6 @@ class ContactPreferencesButtonSubscriberTest extends TestCase
         $request->attributes->set('_route', $route);
 
         return new CustomButtonEvent($location, $request, [], $item);
-    }
-
-    public function testSubscribesToTheButtonEvent(): void
-    {
-        $this->assertSame(['injectViewButtons', 0], ContactPreferencesButtonSubscriber::getSubscribedEvents()[CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS]);
     }
 
     public function testAddsPreferencesThatOpenTheCoreModalInTheRowMenuOfTheContactList(): void

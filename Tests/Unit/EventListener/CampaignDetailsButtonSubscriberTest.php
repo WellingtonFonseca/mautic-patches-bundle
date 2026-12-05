@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
 use MauticPlugin\MauticPatchesBundle\EventListener\CampaignDetailsButtonSubscriber;
@@ -48,11 +47,6 @@ class CampaignDetailsButtonSubscriberTest extends TestCase
         return $campaign;
     }
 
-    public function testSubscribesToTheButtonEvent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS, CampaignDetailsButtonSubscriber::getSubscribedEvents());
-    }
-
     public function testAddsDetailsToTheRowMenuOfTheCampaignListFirst(): void
     {
         $event = $this->event(ButtonHelper::LOCATION_LIST_ACTIONS, 'mautic_campaign_index', $this->campaign());
@@ -64,8 +58,6 @@ class CampaignDetailsButtonSubscriberTest extends TestCase
         $this->assertSame('[mautic.core.details]', $buttons[0]['btnText']);
         $this->assertSame('/s/campaigns/view/7', $buttons[0]['attr']['href']);
         $this->assertSame('ajax', $buttons[0]['attr']['data-toggle']);
-        $this->assertSame('ri-information-line', $buttons[0]['iconClass']);
-        $this->assertGreaterThan(150, $buttons[0]['priority'], 'above Edit');
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\Model;
 
-use Mautic\CampaignBundle\Model\CampaignModel;
 use MauticPlugin\MauticPatchesBundle\Model\CampaignPrefixModel;
 use MauticPlugin\MauticPatchesBundle\Service\SegmentPrefixStore;
 use PHPUnit\Framework\Attributes\Group;
@@ -15,11 +14,6 @@ use PHPUnit\Framework\TestCase;
 #[Group('risk:DADOS')]
 class CampaignPrefixModelTest extends TestCase
 {
-    public function testItIsCoresCampaignModel(): void
-    {
-        $this->assertTrue(is_subclass_of(CampaignPrefixModel::class, CampaignModel::class));
-    }
-
     /**
      * @param array<int|string, mixed> $parentResult
      *

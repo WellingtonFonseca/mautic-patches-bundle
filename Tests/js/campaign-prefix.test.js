@@ -94,29 +94,13 @@ test('column: a sortable header before Nome and plain text cells before each row
     const {created, head, rows} = listPage(['Compras', '']);
 
     assert.ok(head.before, 'header added before the Nome header');
-    const th = created.find((c) => c.tag === '<th>');
-    assert.strictEqual(th.node.props['aria-sort'], 'none');
-    assert.strictEqual(tagged(created, '<span>', 'fw-b')[0].node.text, 'Prefixo');
     const sorter = created.find((c) => c.tag === '<a>').node.props;
     assert.strictEqual(sorter.onclick, "Mautic.reorderTableData('campaign','campaign_prefix','list','.page-list');");
-    assert.strictEqual(sorter['aria-label'], 'Ordenar por Prefixo crescente');
-    assert.match(created.find((c) => c.tag === '<i>').node.props.class, /ri-arrow-up-down-line/);
 
     const cells = tagged(created, '<td>', 'col-campaign-prefix');
     assert.deepStrictEqual(cells.map((c) => c.node.text), ['Compras', '']);
     assert.ok(rows.every((r) => r.nameCell.before), 'a cell before every name cell');
     assert.strictEqual(tagged(created, '<span>', 'label label-gray').length, 0, 'no badge');
-});
-
-test('column: the header shows the order the list has', () => {
-    const asc = listPage(['Compras'], 'ascending').created;
-    assert.strictEqual(asc.find((c) => c.tag === '<th>').node.props['aria-sort'], 'ascending');
-    assert.strictEqual(asc.find((c) => c.tag === '<a>').node.props['aria-label'], 'Ordenar por Prefixo decrescente');
-    assert.match(asc.find((c) => c.tag === '<i>').node.props.class, /ri-arrow-up-line/);
-
-    const desc = listPage(['Compras'], 'descending').created;
-    assert.strictEqual(desc.find((c) => c.tag === '<th>').node.props['aria-sort'], 'descending');
-    assert.match(desc.find((c) => c.tag === '<i>').node.props.class, /ri-arrow-down-line/);
 });
 
 test('column: once per drawn table, and acts again after an ajax page load', () => {

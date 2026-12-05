@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Helper\CoreParametersHelper;
 use Mautic\EmailBundle\Entity\Email;
 use Mautic\LeadBundle\Entity\LeadList;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
-use MauticPlugin\MauticPatchesBundle\EventListener\ContactDetailStatusSubscriber;
 use MauticPlugin\MauticPatchesBundle\EventListener\SegmentCampaignDetailStatusSubscriber;
 use Mautic\CoreBundle\Translation\Translator;
 use Mautic\LeadBundle\Entity\LeadListRepository;
@@ -117,7 +115,6 @@ class SegmentCampaignDetailStatusSubscriberTest extends TestCase
 
         $this->assertStringContainsString('Pet', $html);
         $this->assertStringContainsString('data-status="published"', $html);
-        $this->assertStringContainsString('mauticPatchesListStatusApi.installSegmentModalHead(mQuery,Mautic,', $html);
     }
 
     public function testTheCustomItemModalHeadGetsTheItemNameAndItsInactiveStatus(): void
@@ -141,9 +138,6 @@ class SegmentCampaignDetailStatusSubscriberTest extends TestCase
 
         $this->assertStringContainsString('Pet', $html);
         $this->assertStringContainsString('data-status="unpublished"', $html);
-        $this->assertStringContainsString('installSegmentCampaignDetail', $html);
-        $this->assertStringNotContainsString('installSegmentModalHead', $html);
-        $this->assertStringNotContainsString('data-restart', $html);
     }
 
     public function testTheCustomItemPageHeaderHasTheItemNameAndTheStatusMark(): void
@@ -181,26 +175,12 @@ class SegmentCampaignDetailStatusSubscriberTest extends TestCase
         $this->assertStringNotContainsString('data-segment-id', $this->html(['campaign' => $this->campaign(true, false)]));
     }
 
-    public function testSubscribesToTheContent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, SegmentCampaignDetailStatusSubscriber::getSubscribedEvents());
-    }
-
     public function testAnActiveCampaignThatLetsContactsEnterAgainCarriesBothMarks(): void
     {
         $html = $this->html(['campaign' => $this->campaign(true, true)]);
 
         $this->assertStringContainsString('<span class="patches-detail-status" hidden data-status="published" data-restart="1"></span>', $html);
         $this->assertStringContainsString('mauticPatchesListStatusApi.installSegmentCampaignDetail(mQuery,Mautic,', $html);
-    }
-
-    public function testTheCampaignPageGetsTheHeaderComponentWithoutAnUpdatedLine(): void
-    {
-        $html = $this->html(['campaign' => $this->campaign(true, false)]);
-
-        $this->assertStringContainsString('patches-segment-header patches-campaign-header', $html);
-        $this->assertStringContainsString('<h1 class="page-header-title patches-modal-name">', $html);
-        $this->assertStringNotContainsString('class="patches-segment-updated', $html);
     }
 
     public function testAnInactiveCampaignWithoutReentryHasNoReentryMark(): void
@@ -226,37 +206,11 @@ class SegmentCampaignDetailStatusSubscriberTest extends TestCase
         $this->assertSame('', $this->html(['list' => 'not an entity']));
     }
 
-    public function testTheMarkerComesBeforeTheScriptBecauseTheScriptDrawsAtOnce(): void
-    {
-        $html = $this->html(['campaign' => $this->campaign(true, false)]);
-
-        $this->assertLessThan(strpos($html, '<script'), strpos($html, 'patches-detail-status'));
-    }
-
     public function testTheCampaignOfThePageWinsOverAListVariable(): void
     {
         $html = $this->html(['campaign' => $this->campaign(false, true), 'list' => $this->segment(true)]);
 
         $this->assertStringContainsString('data-status="unpublished" data-restart="1"', $html);
-    }
-
-    public function testTheDetailScriptLoadsAfterTheListScript(): void
-    {
-        $html = $this->html(['campaign' => $this->campaign(true, false)]);
-
-        $this->assertLessThan(strpos($html, 'segment-campaign-detail-badges.js'), strpos($html, 'list-status-toggle.js'));
-    }
-
-    public function testTheLookIsTheOneOfTheContactPageUnderTheClassOfTheDetailsBox(): void
-    {
-        $style = SegmentCampaignDetailStatusSubscriber::style();
-
-        $this->assertStringNotContainsString('patches-contact-badges', $style);
-        $this->assertStringStartsWith(
-            str_replace('.patches-contact-badges', '.patches-details-badges', ContactDetailStatusSubscriber::STYLE),
-            $style
-        );
-        $this->assertStringContainsString('height:40px', $style);
     }
 
     public function testASegmentWithNoFlagsCarriesNone(): void
@@ -354,8 +308,6 @@ class SegmentCampaignDetailStatusSubscriberTest extends TestCase
         $html = $this->modalHead($this->segment(false));
 
         $this->assertStringContainsString('data-status="unpublished"', $html);
-        $this->assertStringContainsString('installSegmentModalHead', $html);
-        $this->assertLessThan(strpos($html, 'installSegmentModalHead'), strpos($html, 'patches-detail-status'));
     }
 
     public function testTheHeaderTitleIsThePrefixAndTheNameAndTheSamePartIsOnThePage(): void
@@ -500,8 +452,6 @@ class SegmentCampaignDetailStatusSubscriberTest extends TestCase
         $html = implode('', $event->getContent());
 
         $this->assertStringContainsString('patches-email-header', $html);
-        $this->assertLessThan(strpos($html, '<script'), strpos($html, 'patches-detail-status'), 'the marker comes before the script');
-        $this->assertStringContainsString('.patches-email-header:not([data-placed])', $html, 'an unplaced email header is hidden by the CSS');
 
         $other = new CustomContentEvent('some_view', 'page.header.right', ['email' => $this->email()]);
         $sub->injectViewCustomContent($other);

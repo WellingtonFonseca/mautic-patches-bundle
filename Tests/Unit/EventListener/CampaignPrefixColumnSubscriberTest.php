@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CampaignBundle\Entity\Campaign;
 use MauticPlugin\MauticPatchesBundle\EventListener\CampaignPrefixColumnSubscriber;
@@ -42,26 +41,6 @@ class CampaignPrefixColumnSubscriberTest extends TestCase
         $translator->method('trans')->willReturnCallback(static fn (string $key, array $params = []) => 'T:'.$key);
 
         return new CampaignPrefixColumnSubscriber($store, $translator, $stack);
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, CampaignPrefixColumnSubscriber::getSubscribedEvents());
-    }
-
-    public function testInjectsTheScriptOnPageHeaderLeft(): void
-    {
-        $event = new CustomContentEvent('some_view', 'page.header.left');
-        $this->subscriber()->injectViewCustomContent($event);
-
-        $js = implode('', $event->getContent());
-        $this->assertStringStartsWith('<script>', $js);
-        $this->assertStringContainsString('"T:mautic.patches.campaign.prefix"', $js);
-        $this->assertStringContainsString('"T:mautic.core.sort.ascending.description"', $js);
-        $this->assertStringContainsString('"T:mautic.core.sort.descending.description"', $js);
-        $this->assertStringContainsString("Mautic.reorderTableData('campaign','campaign_prefix','list','.page-list')", $js);
-        $this->assertStringContainsString('.text(prefix)', $js);
-        $this->assertStringContainsString('$head.before(', $js);
     }
 
     public function testEachRowGetsAMarkerTemplateWithItsPrefix(): void

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\Form\Extension;
 
 use Mautic\LeadBundle\Entity\LeadList;
-use Mautic\LeadBundle\Form\Type\ListType;
 use MauticPlugin\MauticPatchesBundle\DTO\SegmentDistinctConfig;
 use MauticPlugin\MauticPatchesBundle\Form\Extension\SegmentDistinctFormExtension;
 use MauticPlugin\MauticPatchesBundle\Service\IndexedLeadFields;
@@ -48,11 +47,6 @@ class SegmentDistinctFormExtensionTest extends TestCase
         (new SegmentDistinctFormExtension($translator, $fields, $store))->buildForm($builder, ['data' => $segment]);
 
         return $builder->getForm();
-    }
-
-    public function testExtendsTheSegmentForm(): void
-    {
-        $this->assertSame([ListType::class], [...SegmentDistinctFormExtension::getExtendedTypes()]);
     }
 
     public function testTwoFieldsSharingALabelBothAppearAndStayDistinct(): void

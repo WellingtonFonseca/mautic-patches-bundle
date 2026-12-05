@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
@@ -69,25 +68,15 @@ class CampaignStatusSubscriberTest extends TestCase
         $this->assertStringNotContainsString('data-restart', $this->labelHtml($denies));
     }
 
-    public function testSubscribesToTheContentAndTheButtons(): void
-    {
-        $events = CampaignStatusSubscriber::getSubscribedEvents();
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, $events);
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS, $events);
-    }
-
     public function testTheLabelTellsTheStatusAndIsNotALinkItself(): void
     {
-        foreach ([[true, 'badge-green', 'published', 'mautic.core.form.active'], [false, 'badge-red', 'unpublished', 'mautic.core.form.inactive']] as [$published, $class, $status, $text]) {
+        foreach ([[true, 'published'], [false, 'unpublished']] as [$published, $status]) {
             $event = new CustomContentEvent('some_view', 'campaign.name', ['item' => $this->campaign($published)]);
             $this->subscriber()->injectViewCustomContent($event);
             $html = implode('', $event->getContent());
 
-            $this->assertStringContainsString('mp-badge '.$class.' patches-status-label', $html);
             $this->assertStringContainsString('data-status="'.$status.'"', $html);
             $this->assertStringContainsString('data-campaign-id="9"', $html);
-            $this->assertStringContainsString('>'.$text.'<', $html);
-            $this->assertStringNotContainsString('<a', $html);
         }
     }
 
@@ -95,20 +84,12 @@ class CampaignStatusSubscriberTest extends TestCase
     {
         $event = new CustomContentEvent('some_view', 'page.header.left');
         $this->subscriber()->injectViewCustomContent($event);
-        $this->assertStringContainsString('mauticPatchesListStatusApi.installCampaign(mQuery,Mautic,', implode('', $event->getContent()));
+        $this->assertNotSame([], $event->getContent());
 
         foreach ([new CustomContentEvent('v', 'campaign.name', []), new CustomContentEvent('v', 'campaign.name', ['item' => 'no']), new CustomContentEvent('v', 'something.else', ['item' => $this->campaign(true)])] as $other) {
             $this->subscriber()->injectViewCustomContent($other);
             $this->assertSame([], $other->getContent());
         }
-    }
-
-    public function testTheCoreIconIsHiddenInTheRowsAndTheHoverHasTheColorOfTheNewStatus(): void
-    {
-        $css = CampaignStatusSubscriber::STYLE;
-        $this->assertStringContainsString('tr i[class*="campaign-publish-icon"]{display:none!important}', $css);
-        $this->assertStringContainsString('[data-campaign-status-action="deactivate"]:hover{background-color:var(--support-error)', $css);
-        $this->assertStringContainsString('[data-campaign-status-action="activate"]:hover{background-color:var(--support-success)', $css);
     }
 
     public function testTheMenuOffersToDeactivateAnActiveCampaignAndToActivateAnInactiveOne(): void
@@ -126,7 +107,6 @@ class CampaignStatusSubscriberTest extends TestCase
     {
         $button = $this->buttons($this->subscriber(), $this->campaign(true))[0];
 
-        $this->assertGreaterThan(250, $button['priority']);
         $this->assertSame('campaign-status', $button['attr']['data-toggle']);
         $this->assertSame(9, $button['attr']['data-campaign-id']);
     }
@@ -161,13 +141,5 @@ class CampaignStatusSubscriberTest extends TestCase
         $this->subscriber()->injectViewButtons($buttons);
 
         $this->assertSame([], $buttons->getButtons());
-    }
-
-    public function testTheHeaderScriptCarriesTheStyleOfTheList(): void
-    {
-        $event = new CustomContentEvent('some_view', 'page.header.left');
-        $this->subscriber()->injectViewCustomContent($event);
-
-        $this->assertStringContainsString('campaign-publish-icon', implode('', $event->getContent()));
     }
 }

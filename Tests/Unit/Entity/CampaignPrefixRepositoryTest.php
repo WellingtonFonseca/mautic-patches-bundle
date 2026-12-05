@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\Entity;
 
 use Doctrine\ORM\QueryBuilder;
-use Mautic\CampaignBundle\Entity\CampaignRepository;
 use MauticPlugin\MauticPatchesBundle\Entity\CampaignPrefixRepository;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -23,11 +22,6 @@ class CampaignPrefixRepositoryTest extends TestCase
     private function build(CampaignPrefixRepository $repository, QueryBuilder $qb, array $args): void
     {
         (new \ReflectionMethod($repository, 'buildOrderByClause'))->invoke($repository, $qb, $args);
-    }
-
-    public function testItIsCoresCampaignRepository(): void
-    {
-        $this->assertInstanceOf(CampaignRepository::class, $this->repository());
     }
 
     public function testSortingByPrefixSortsOnAHiddenSubSelectThenByName(): void

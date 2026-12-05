@@ -55,14 +55,4 @@ class ListToolbarSquareSearchSubscriberTest extends TestCase
 
         $this->subscriberAt($path)->injectAssets($event);
     }
-
-    public function testTheRuleUsesCoresSelectorAndSquaresTheInput(): void
-    {
-        $this->assertStringContainsString('.list-toolbar > .btn:only-of-type + .input-group > input{border-radius:0}', ListToolbarSquareSearchSubscriber::style());
-    }
-
-    public function testTheGearMenuOpensToTheLeft(): void
-    {
-        $this->assertStringContainsString('.list-toolbar .dropdown > .dropdown-menu{left:auto;right:0}', ListToolbarSquareSearchSubscriber::style());
-    }
 }

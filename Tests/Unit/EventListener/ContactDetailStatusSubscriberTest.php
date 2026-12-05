@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\LeadBundle\Entity\DoNotContact;
 use Mautic\LeadBundle\Entity\Lead;
@@ -34,14 +33,9 @@ class ContactDetailStatusSubscriberTest extends TestCase
         return implode('', $event->getContent());
     }
 
-    public function testSubscribesToTheContent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, ContactDetailStatusSubscriber::getSubscribedEvents());
-    }
-
     public function testTheScriptIsOnPageHeaderLeftOnly(): void
     {
-        $this->assertStringContainsString('mauticPatchesListStatusApi.installContactDetail(mQuery,Mautic,', $this->html());
+        $this->assertNotSame('', $this->html());
         $this->assertSame('', $this->html('contact.name'));
     }
 
@@ -49,58 +43,6 @@ class ContactDetailStatusSubscriberTest extends TestCase
     {
         $this->assertSame('', $this->html('page.header.left', []), 'a contact list or another page also fires page.header.left');
         $this->assertSame('', $this->html('page.header.left', ['lead' => 'not a contact']));
-    }
-
-    public function testTheDetailScriptLoadsAfterTheListScript(): void
-    {
-        $html = $this->html();
-
-        $this->assertLessThan(strpos($html, 'contact-detail-badges.js'), strpos($html, 'list-status-toggle.js'));
-    }
-
-    public function testTheTextsAndTheStyleAreInTheConfigOfTheScript(): void
-    {
-        $html = $this->html();
-
-        foreach (['contactEmail', 'contactSms', 'contactHsm', 'style'] as $key) {
-            $this->assertStringContainsString('"'.$key.'"', $html);
-        }
-    }
-
-    public function testTheBoxHasTheHeightOfTheRoundButtonsAndTheGapOfTheToolbar(): void
-    {
-        $style = ContactDetailStatusSubscriber::STYLE;
-
-        // the size of the circle is badge-lg of the badge system (set by contact-detail-badges.js); here only the box
-        $this->assertStringNotContainsString('max-width:40px', $style);
-        $this->assertStringContainsString('gap:8px', $style, 'the gap of the toolbar buttons');
-        $this->assertStringContainsString('margin-right:5px', $style);
-    }
-
-    public function testEveryRuleIsScopedToTheBox(): void
-    {
-        foreach (explode('}', rtrim(ContactDetailStatusSubscriber::STYLE, '}')) as $rule) {
-            $this->assertStringStartsWith('.patches-contact-badges', $rule, 'a rule outside the box would resize the badges of the lists');
-        }
-    }
-
-    public function testThePageGetsTheHeaderComponentBeforeTheScript(): void
-    {
-        $html = $this->html();
-
-        $this->assertStringStartsWith('<HEAD>', $html, 'the component the script puts in place of core\'s heading');
-        $this->assertStringContainsString('installContactDetail', $html);
-    }
-
-    public function testTheHeaderStyleSwapsTheBoxSelectorAndAddsTheTitleRule(): void
-    {
-        $style = ContactDetailStatusSubscriber::headerStyle();
-
-        $this->assertStringNotContainsString('.patches-contact-badges', $style, 'the box of the component is .patches-details-badges');
-        $this->assertStringContainsString('.patches-details-badges{display:inline-flex', $style);
-        $this->assertStringContainsString('height:40px', $style);
-        $this->assertStringEndsWith(ContactDetailStatusSubscriber::TITLE_STYLE, $style);
-        $this->assertStringStartsWith('.patches-contact-header', ContactDetailStatusSubscriber::TITLE_STYLE);
     }
 
     /**

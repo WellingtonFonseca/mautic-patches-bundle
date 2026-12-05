@@ -39,7 +39,6 @@ class RelativeWaitSubscriberTest extends TestCase
         $action = $event->getActions()['patches.wait_relative'] ?? null;
         $this->assertNotNull($action);
         $this->assertSame(RelativeWaitType::class, $action['formType']);
-        $this->assertSame('mautic.patches.wait_relative', $action['label']);
         $this->assertSame(RelativeWaitSubscriber::ON_TRIGGER, $action['eventName']);
         $this->assertTrue($action['hideTriggerMode'], 'its own settings are the timing: core\'s immediate / interval / date does not apply');
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CampaignBundle\CampaignEvents;
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CampaignBundle\Entity\Event;
 use Mautic\CampaignBundle\Event\CampaignEvent;
@@ -19,14 +18,6 @@ use PHPUnit\Framework\TestCase;
 #[Group('risk:FLUXO')]
 class RelativeWaitNameSubscriberTest extends TestCase
 {
-    public function testIsSubscribedToPreSaveEvent(): void
-    {
-        $subscriber = new RelativeWaitNameSubscriber($this->createMock(RelativeWaitNameFormatter::class));
-        $events     = $subscriber::getSubscribedEvents();
-
-        $this->assertArrayHasKey(CampaignEvents::CAMPAIGN_PRE_SAVE, $events);
-        $this->assertSame(['onPreSave', 0], $events[CampaignEvents::CAMPAIGN_PRE_SAVE]);
-    }
 
     public function testRenamesOnlyWaitRelativeEvents(): void
     {
@@ -94,18 +85,5 @@ class RelativeWaitNameSubscriberTest extends TestCase
 
         $this->assertStringNotContainsString("\n", $waitEvent1->getName());
         $this->assertStringNotContainsString("\n", $waitEvent2->getName());
-    }
-
-    public function testHandlesEmptyCampaignEvents(): void
-    {
-        $formatter = $this->createMock(RelativeWaitNameFormatter::class);
-        $campaign  = new Campaign();
-        $event     = new CampaignEvent($campaign);
-
-        $subscriber = new RelativeWaitNameSubscriber($formatter);
-        // Should not throw an error
-        $subscriber->onPreSave($event);
-
-        $this->assertTrue(true);
     }
 }

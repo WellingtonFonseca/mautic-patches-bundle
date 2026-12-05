@@ -32,10 +32,4 @@ class BadgeColorExtensionTest extends TestCase
     {
         $this->assertSame('badge-gray', $this->render('{{ s|badge_color }}', ['s' => 'whatever']));
     }
-
-    public function testTheFilterIsTheOnlyOneTheExtensionAdds(): void
-    {
-        $names = array_map(static fn ($f) => $f->getName(), (new BadgeColorExtension())->getFilters());
-        $this->assertSame(['badge_color'], $names);
-    }
 }

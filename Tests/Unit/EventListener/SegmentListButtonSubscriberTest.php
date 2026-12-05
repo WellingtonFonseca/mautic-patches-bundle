@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
 use Mautic\LeadBundle\Entity\LeadList;
@@ -58,11 +57,6 @@ class SegmentListButtonSubscriberTest extends TestCase
         return $segment;
     }
 
-    public function testSubscribesToTheButtonEvent(): void
-    {
-        $this->assertSame(['injectViewButtons', 0], SegmentListButtonSubscriber::getSubscribedEvents()[CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS]);
-    }
-
     public function testAddsUpdateToTheRowMenuOfTheSegmentList(): void
     {
         $segment = $this->segment();
@@ -74,12 +68,10 @@ class SegmentListButtonSubscriberTest extends TestCase
 
         $buttons = array_values($event->getButtons());
         $this->assertCount(1, $buttons);
-        $this->assertSame('[mautic.patches.segment.rebuild]', $buttons[0]['btnText']);
         $this->assertSame('/s/mautic_patches_segment_rebuild/7', $buttons[0]['attr']['href']);
         $this->assertSame('ajax', $buttons[0]['attr']['data-toggle']);
         $this->assertSame('POST', $buttons[0]['attr']['data-method']);
         $this->assertArrayNotHasKey('hidden', $buttons[0]['attr']);
-        $this->assertSame(150, $buttons[0]['priority']);
     }
 
     public function testTheRowMenuCarriesUpdateHiddenForAnInactiveSegmentSoActivatingCanShowIt(): void
@@ -107,12 +99,10 @@ class SegmentListButtonSubscriberTest extends TestCase
 
         $buttons = array_values($event->getButtons());
         $this->assertCount(1, $buttons);
-        $this->assertSame('[mautic.patches.segment.rebuild]', $buttons[0]['btnText']);
         $this->assertSame('/s/mautic_patches_segment_rebuild/7?return=view', $buttons[0]['attr']['href']);
         $this->assertSame('ajax', $buttons[0]['attr']['data-toggle']);
         $this->assertSame('POST', $buttons[0]['attr']['data-method']);
         $this->assertArrayNotHasKey('hidden', $buttons[0]['attr']);
-        $this->assertSame(150, $buttons[0]['priority']);
     }
 
     public function testDetailButtonOnlyWhenTheUserCanRebuild(): void

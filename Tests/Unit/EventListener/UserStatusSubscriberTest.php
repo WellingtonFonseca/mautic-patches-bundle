@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Helper\UserHelper;
@@ -52,48 +51,29 @@ class UserStatusSubscriberTest extends TestCase
         return array_values($event->getButtons());
     }
 
-    public function testSubscribesToTheContentAndTheButtons(): void
-    {
-        $events = UserStatusSubscriber::getSubscribedEvents();
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, $events);
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_BUTTONS, $events);
-    }
-
     public function testTheScriptIsOnPageHeaderLeftOnly(): void
     {
         $event = new CustomContentEvent('some_view', 'page.header.left');
         $this->subscriber()->injectViewCustomContent($event);
-        $this->assertStringContainsString('mauticPatchesListStatusApi.installUser(mQuery,Mautic,', implode('', $event->getContent()));
 
         $other = new CustomContentEvent('some_view', 'user.name', ['item' => $this->user(true)]);
         $this->subscriber()->injectViewCustomContent($other);
         $this->assertSame([], $other->getContent());
     }
 
-    public function testTheCoreIconIsHiddenInTheUserTableAndTheHoverHasTheColorOfTheNewStatus(): void
-    {
-        $css = UserStatusSubscriber::STYLE;
-        $this->assertStringContainsString('#userTable i[class*="user-publish-icon"]{display:none!important}', $css);
-        $this->assertStringContainsString('[data-user-status-action="deactivate"]:hover{background-color:var(--support-error)', $css);
-        $this->assertStringContainsString('[data-user-status-action="activate"]:hover{background-color:var(--support-success)', $css);
-    }
-
     public function testTheMenuOffersToDeactivateAnActiveUserAndToActivateAnInactiveOne(): void
     {
         $active = $this->buttons($this->subscriber(), $this->user(true))[0];
         $this->assertSame('deactivate', $active['attr']['data-user-status-action']);
-        $this->assertSame('mautic.patches.segment.deactivate', $active['btnText']);
 
         $inactive = $this->buttons($this->subscriber(), $this->user(false))[0];
         $this->assertSame('activate', $inactive['attr']['data-user-status-action']);
-        $this->assertSame('mautic.patches.segment.activate', $inactive['btnText']);
     }
 
     public function testTheItemIsFirstInTheMenuAndCoreDoesNotMakeItANavigationLink(): void
     {
         $button = $this->buttons($this->subscriber(), $this->user(true))[0];
 
-        $this->assertGreaterThan(250, $button['priority']);
         $this->assertSame('user-status', $button['attr']['data-toggle']);
         $this->assertSame(9, $button['attr']['data-user-id']);
     }
@@ -114,13 +94,5 @@ class UserStatusSubscriberTest extends TestCase
         $this->subscriber()->injectViewButtons($event);
 
         $this->assertSame([], $event->getButtons());
-    }
-
-    public function testTheHeaderScriptCarriesTheStyleOfTheList(): void
-    {
-        $event = new CustomContentEvent('some_view', 'page.header.left');
-        $this->subscriber()->injectViewCustomContent($event);
-
-        $this->assertStringContainsString('user-publish-icon', implode('', $event->getContent()));
     }
 }

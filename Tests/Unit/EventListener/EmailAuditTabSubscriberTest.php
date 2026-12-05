@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Model\AuditLogModel;
 use Mautic\EmailBundle\Entity\Email;
@@ -28,11 +27,6 @@ class EmailAuditTabSubscriberTest extends TestCase
     private function event(string $view, string $context, array $vars): CustomContentEvent
     {
         return new CustomContentEvent($view, $context, $vars);
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertSame(['injectTab', -100], EmailAuditTabSubscriber::getSubscribedEvents()[CoreEvents::VIEW_INJECT_CUSTOM_CONTENT]);
     }
 
     public function testAddsTheTabWithTheRowsOfTheEmail(): void

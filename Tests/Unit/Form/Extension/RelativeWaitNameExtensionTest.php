@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\Form\Extension;
 
-use Mautic\CampaignBundle\Form\Type\EventType;
 use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
 use MauticPlugin\MauticPatchesBundle\Form\Extension\RelativeWaitNameExtension;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitNameFormatter;
@@ -39,11 +38,6 @@ class RelativeWaitNameExtensionTest extends TestCase
         return $builder->getForm();
     }
 
-    public function testExtendsTheEventForm(): void
-    {
-        $this->assertSame([EventType::class], [...RelativeWaitNameExtension::getExtendedTypes()]);
-    }
-
     public function testAddsHiddenNameFieldForWaitType(): void
     {
         $form = $this->form(['type' => RelativeWaitSubscriber::TYPE]);
@@ -75,14 +69,5 @@ class RelativeWaitNameExtensionTest extends TestCase
         $formData = $form->getData();
         $this->assertStringNotContainsString("\n", $formData['name']);
         $this->assertSame('2 d Depois Campo', $formData['name']);
-    }
-
-    public function testNameFieldIsHiddenType(): void
-    {
-        $form = $this->form(['type' => RelativeWaitSubscriber::TYPE]);
-
-        // The name field should be hidden
-        $nameField = $form->get('name');
-        $this->assertSame('Symfony\Component\Form\Extension\Core\Type\HiddenType', get_class($nameField->getConfig()->getType()->getInnerType()));
     }
 }

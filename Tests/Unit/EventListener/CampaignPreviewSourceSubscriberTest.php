@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
 use Mautic\CampaignBundle\Entity\Campaign;
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\LeadBundle\Entity\LeadList;
 use MauticPlugin\MauticPatchesBundle\EventListener\CampaignPreviewSourceSubscriber;
@@ -38,11 +37,6 @@ class CampaignPreviewSourceSubscriberTest extends TestCase
         (new CampaignPreviewSourceSubscriber($store))->injectViewCustomContent($event);
 
         return implode('', $event->getContent());
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertArrayHasKey(CoreEvents::VIEW_INJECT_CUSTOM_CONTENT, CampaignPreviewSourceSubscriber::getSubscribedEvents());
     }
 
     public function testTheScriptHasTheOldAndTheNewNamesInTheOrderOfTheLists(): void

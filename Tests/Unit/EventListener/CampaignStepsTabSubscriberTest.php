@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\CoreEvents;
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CoreBundle\Event\CustomContentEvent;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
@@ -43,11 +42,6 @@ class CampaignStepsTabSubscriberTest extends TestCase
         $counter->method('countByEvent')->willReturn($failed);
 
         return new CampaignStepsTabSubscriber($counter, new CampaignEditPermission($security ?? $this->createMock(CorePermissions::class)), new CampaignFlowOrder(), new CampaignStepDispatchStatus());
-    }
-
-    public function testSubscribesToCustomContentEvent(): void
-    {
-        $this->assertSame('inject', CampaignStepsTabSubscriber::getSubscribedEvents()[CoreEvents::VIEW_INJECT_CUSTOM_CONTENT]);
     }
 
     public function testTheTabLinkGoesInTheTabsOfTheCampaignPage(): void

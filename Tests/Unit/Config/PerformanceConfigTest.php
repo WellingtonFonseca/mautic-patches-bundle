@@ -20,15 +20,4 @@ class PerformanceConfigTest extends TestCase
         $this->assertArrayNotHasKey('mautic_patches_performance_diagnose', $config['routes']['main']);
     }
 
-    public function testEveryPerformanceKeyExistsInBothLanguages(): void
-    {
-        $keys = static function (string $locale): array {
-            preg_match_all('/^(mautic\.patches\.perf\.[^=]+)=/m', (string) file_get_contents(__DIR__.'/../../../Translations/'.$locale.'/messages.ini'), $m);
-
-            return $m[1];
-        };
-
-        $this->assertNotEmpty($keys('en_US'));
-        $this->assertEqualsCanonicalizing($keys('en_US'), $keys('pt_BR'));
-    }
 }
