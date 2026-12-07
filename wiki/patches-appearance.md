@@ -23,5 +23,5 @@ A sun / moon button left of the notification bell opens the Appearance screen of
 
 ## Tests
 
-- Tests/js/appearance-button.test.js (icon, choice, storage that throws), Tests/Unit/EventListener/AppearanceButtonSubscriberTest.php.
+- Tests/js/appearance-button.test.js (icon, choice, storage that throws).
 - scripts/5/e2e/tests/appearance-modal.spec.js: place left of the bell, icon per theme, modal body, a card and a color apply and persist, hidden on the account page and back by ajax.

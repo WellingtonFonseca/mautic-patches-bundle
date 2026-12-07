@@ -23,7 +23,7 @@ The small layout rules of a campaign node: the counts (done / waiting) of the Pr
   "fix": "EventListener/CampaignNodeButtonTooltipSubscriber + Resources/js/campaign-node-button-tooltips.js (page.header.left, installed once): `.campaign-event-buttons [data-toggle=\"tooltip\"]` is destroyed through Bootstrap and loses data-toggle, title, data-original-title, data-placement (and a tooltip that is up is removed). A MutationObserver strips buttons that come into the page later (a clone, a new node).",
   "not touched": "every other tooltip, such as the counts of the Preview tab.",
   "rejected": "a sweeper that removes the tooltips left behind (button gone or hidden): it worked, but any new way to lose the mouseleave brought the bug back. Removing the tooltip cannot fail.",
-  "tests": "e2e/tests/campaign-node-tooltip.spec.js (no tooltip on hover, none after remove, none after the late insertion of buttons, the counts keep theirs); Tests/js/campaign-node-button-tooltips.test.js; CampaignNodeButtonTooltipSubscriberTest."
+  "tests": "Tests/js/campaign-node-button-tooltips.test.js; CampaignNodeButtonTooltipSubscriberTest."
 }
 ```
 
