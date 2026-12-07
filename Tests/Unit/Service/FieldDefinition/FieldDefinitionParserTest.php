@@ -101,7 +101,7 @@ class FieldDefinitionParserTest extends TestCase
 
         $this->assertSame(
             ['object' => 'lead', 'alias' => 'abc', 'label' => 'Abc', 'type' => 'text', 'group' => 'core', 'order' => 1, 'charLengthLimit' => null,
-                'defaultValue' => null, 'properties' => [], 'isPublished' => true, 'isRequired' => false, 'isListable' => true, 'isVisible' => true,
+                'defaultValue' => null, 'properties' => [], 'description' => '', 'isPublished' => true, 'isRequired' => false, 'isListable' => true, 'isVisible' => true,
                 'isShortVisible' => false, 'isPubliclyUpdatable' => false, 'isUniqueIdentifier' => false, 'isIndex' => false],
             $fields[0]
         );
@@ -113,12 +113,12 @@ class FieldDefinitionParserTest extends TestCase
         $fields = $this->parser()->parse(self::json(self::field([
             'group' => 'social', 'charLengthLimit' => 20, 'defaultValue' => 5, 'properties' => ['list' => [['label' => 'A', 'value' => 'a']]],
             'isPublished' => false, 'isRequired' => true, 'isListable' => false, 'isVisible' => false, 'isShortVisible' => true,
-            'isPubliclyUpdatable' => true, 'isUniqueIdentifier' => true, 'isIndex' => true,
+            'isPubliclyUpdatable' => true, 'isUniqueIdentifier' => true, 'isIndex' => true, 'description' => '  Text ',
         ])));
 
         $this->assertSame(
             ['object' => 'lead', 'alias' => 'abc', 'label' => 'Abc', 'type' => 'text', 'group' => 'social', 'order' => 1, 'charLengthLimit' => 20,
-                'defaultValue' => '5', 'properties' => ['list' => [['label' => 'A', 'value' => 'a']]], 'isPublished' => false, 'isRequired' => true,
+                'defaultValue' => '5', 'properties' => ['list' => [['label' => 'A', 'value' => 'a']]], 'description' => 'Text', 'isPublished' => false, 'isRequired' => true,
                 'isListable' => false, 'isVisible' => false, 'isShortVisible' => true, 'isPubliclyUpdatable' => true, 'isUniqueIdentifier' => true, 'isIndex' => true],
             $fields[0]
         );

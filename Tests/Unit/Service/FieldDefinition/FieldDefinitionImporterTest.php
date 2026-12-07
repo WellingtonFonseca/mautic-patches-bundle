@@ -12,6 +12,7 @@ use Mautic\LeadBundle\Model\FieldModel;
 use MauticPlugin\MauticPatchesBundle\Exception\FieldDefinitionImportException;
 use MauticPlugin\MauticPatchesBundle\Service\FieldDefinition\FieldDefinitionImporter;
 use MauticPlugin\MauticPatchesBundle\Service\FieldDefinition\FieldDefinitionParser;
+use MauticPlugin\MauticPatchesBundle\Service\FieldDefinition\FieldDescriptions;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -36,12 +37,20 @@ class FieldDefinitionImporterTest extends TestCase
 
     private ConstraintViolationList $violations;
 
+    /** @var MockObject&FieldDescriptions */
+    private $descriptions;
+
+    /** @var array<string, array<string, string>> descriptions of this instance by object and alias */
+    private array $texts = [];
+
     /** @var array<string, LeadList[]> */
     private array $segments = [];
 
     protected function setUp(): void
     {
-        $this->violations = new ConstraintViolationList();
+        $this->violations   = new ConstraintViolationList();
+        $this->descriptions = $this->createMock(FieldDescriptions::class);
+        $this->descriptions->method('forObject')->willReturnCallback(fn (string $o): array => $this->texts[$o] ?? []);
         $this->repository = $this->createMock(LeadFieldRepository::class);
         $this->repository->method('findAll')->willReturnCallback(fn (): array => array_values($this->existing));
         $this->fieldModel = $this->createMock(FieldModel::class);
@@ -56,7 +65,7 @@ class FieldDefinitionImporterTest extends TestCase
         $validator = $this->createMock(ValidatorInterface::class);
         $validator->method('validate')->willReturn($this->violations);
 
-        return new FieldDefinitionImporter($this->fieldModel, new FieldDefinitionParser($translator), $validator, $translator);
+        return new FieldDefinitionImporter($this->fieldModel, new FieldDefinitionParser($translator), $validator, $translator, $this->descriptions);
     }
 
     private function exists(string $alias, bool $published = true, string $type = 'text', bool $identifier = false, string $object = 'lead'): LeadField
@@ -305,5 +314,89 @@ class FieldDefinitionImporterTest extends TestCase
 
         $this->assertTrue($saved->isIsIndex());
         $this->assertFalse($saved->getIsUniqueIdentifier());
+    }
+
+    public function testWithoutTheMcpPluginTheDescriptionIsIgnoredAndNewFieldsAreNotBlocked(): void
+    {
+        $this->descriptions->method('isAvailable')->willReturn(false);
+        $this->descriptions->expects($this->never())->method('save');
+        $this->descriptions->expects($this->never())->method('stage');
+        $this->fieldModel->expects($this->once())->method('saveEntity');
+
+        $result = $this->importer()->import(self::json(self::field('no_mcp', ['description' => 'ignored'])));
+
+        $this->assertSame([], $result->getMissingDescriptions());
+        $this->assertSame(['lead: no_mcp'], $result->getCreated());
+    }
+
+    public function testANewFieldWithoutDescriptionBlocksTheWholeImportAndSavesNothing(): void
+    {
+        $this->descriptions->method('isAvailable')->willReturn(true);
+        $this->descriptions->expects($this->never())->method('stage');
+        $this->descriptions->expects($this->never())->method('save');
+        $this->fieldModel->expects($this->never())->method('saveEntity');
+        $this->repository->expects($this->never())->method('saveEntities');
+        $this->exists('on', false);
+
+        $preview = $this->importer()->import(self::json(self::field('on', ['isPublished' => true]), self::field('has', ['description' => 'ok']), self::field('lacks', ['description' => '  '])), false);
+        $this->assertSame(['lead: lacks'], $preview->getMissingDescriptions());
+        $this->assertTrue($preview->hasBlockingMissingDescriptions());
+
+        try {
+            $this->importer()->import(self::json(self::field('on', ['isPublished' => true]), self::field('has', ['description' => 'ok']), self::field('lacks')));
+            $this->fail('no error');
+        } catch (FieldDefinitionImportException $e) {
+            $this->assertStringContainsString('lead: lacks', $e->getErrors()[0]);
+            $this->assertStringContainsString('missing_description', $e->getErrors()[0]);
+        }
+    }
+
+    public function testANewFieldWithDescriptionStagesItAndAnExistingEmptyOneCopiesIt(): void
+    {
+        $this->descriptions->method('isAvailable')->willReturn(true);
+        $this->exists('old');
+        $this->texts['lead']['old'] = '   ';
+        $calls = [];
+        $this->descriptions->method('stage')->willReturnCallback(function (string $o, string $a, string $t) use (&$calls): void { $calls[] = ['stage', $o, $a, $t]; });
+        $this->descriptions->method('save')->willReturnCallback(function (string $o, string $a, string $t) use (&$calls): void { $calls[] = ['save', $o, $a, $t]; });
+
+        $this->importer()->import(self::json(self::field('fresh', ['description' => 'Fresh text']), self::field('old', ['description' => 'Old text'])));
+
+        $this->assertEqualsCanonicalizing([['stage', 'lead', 'fresh', 'Fresh text'], ['save', 'lead', 'old', 'Old text']], $calls);
+    }
+
+    public function testAnExistingDescriptionOfTheTargetIsNeverOverwritten(): void
+    {
+        $this->descriptions->method('isAvailable')->willReturn(true);
+        $this->descriptions->expects($this->never())->method('save');
+        $this->exists('old');
+        $this->texts['lead']['old'] = 'Target text';
+
+        $result = $this->importer()->import(self::json(self::field('old', ['description' => 'File text'])), false);
+
+        $this->assertSame(['lead: old'], $result->getKeptDescriptions());
+        $this->assertSame([], $result->getCopiedDescriptions());
+        $this->assertFalse($result->hasChanges());
+    }
+
+    public function testACheckReportsTheCopyButWritesNothing(): void
+    {
+        $this->descriptions->method('isAvailable')->willReturn(true);
+        $this->descriptions->expects($this->never())->method('save');
+        $this->exists('old');
+
+        $result = $this->importer()->import(self::json(self::field('old', ['description' => 'File text'])), false);
+
+        $this->assertSame(['lead: old'], $result->getCopiedDescriptions());
+        $this->assertTrue($result->hasChanges());
+    }
+
+    public function testADescriptionThatIsNotATextIsAnError(): void
+    {
+        $this->descriptions->method('isAvailable')->willReturn(true);
+        $this->fieldModel->expects($this->never())->method('saveEntity');
+
+        $this->expectException(FieldDefinitionImportException::class);
+        $this->importer()->import(self::json(self::field('bad', ['description' => ['x']])));
     }
 }

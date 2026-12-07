@@ -62,4 +62,14 @@ class FieldDefinitionImportAlertsTest extends TestCase
             $this->alerts()->fromResult($result, true)
         );
     }
+
+    public function testAFieldWithoutDescriptionIsADangerAlertListedFirst(): void
+    {
+        $result = new FieldDefinitionImportResult(['lead: a'], [], [], [], [], [], 0, [], ['lead: a']);
+
+        $alerts = $this->alerts()->fromResult($result, true);
+
+        $this->assertSame('danger', $alerts[0]['type']);
+        $this->assertSame(['lead: a'], $alerts[0]['items']);
+    }
 }
