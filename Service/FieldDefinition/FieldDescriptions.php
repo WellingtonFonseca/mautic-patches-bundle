@@ -19,6 +19,9 @@ class FieldDescriptions
 
     private bool $looked = false;
 
+    /** @var array<string, array<string, string>> the texts read so far, by object (the plan asks once per field) */
+    private array $read = [];
+
     public function __construct(private ContainerInterface $container)
     {
     }
@@ -33,13 +36,14 @@ class FieldDescriptions
      */
     public function forObject(string $object): array
     {
-        return $this->store()?->getMany($object, '') ?? [];
+        return $this->read[$object] ??= $this->store()?->getMany($object, '') ?? [];
     }
 
     /** Saves the text of a field that exists now. */
     public function save(string $object, string $alias, string $description): void
     {
         $this->store()?->upsert($object, '', $alias, $description);
+        unset($this->read[$object]);
     }
 
     /** Keeps the text until the new field is saved: the MCP plugin writes it on the field's post-save. */
