@@ -2,6 +2,10 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-07
+- Exportar definição dos campos agora inclui a descrição de cada campo, quando o plugin MCP está instalado
+- Importar definição: campo novo sem descrição bloqueia a importação inteira (nada é salvo) e a conferência lista os campos. Campo que já existe só recebe a descrição se estiver sem uma; a conferência avisa quando copia ou mantém
+
 ## 2026-12-04
 <!-- v0.22.0 -->
 - Nova ação de campanha Quando: segura o contato até a próxima data do calendário que bate com a regra, escolhida entre dia do mês (de 1 a 31) ou dias da semana. Contados a partir da chegada do contato ao passo; o dia da chegada conta

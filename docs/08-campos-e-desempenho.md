@@ -13,6 +13,7 @@ grupo: Uso
 - O botão **Copiar** leva o texto para a área de transferência e mostra um aviso.
 - O arquivo não guarda ids, datas nem criadores.
 - Serve para clonar os campos para outra instância do Mautic.
+- Com o plugin MCP instalado, o JSON traz também a descrição de cada campo. Sem ele, não há descrição.
 
 ## 42. Importar definição dos campos {#importar}
 
@@ -24,6 +25,8 @@ grupo: Uso
 - Um check sem nenhuma mudança esconde o botão de salvar.
 - Alias novo: o campo é criado com todos os valores do arquivo.
 - Alias que já existe: só muda o status ativo/inativo. Rótulo, tipo, grupo, opções e ordem ficam como estão.
+- Com o plugin MCP, campo novo sem descrição bloqueia a importação inteira: nada é salvo e a conferência lista os campos. Preencha a descrição no JSON e importe de novo.
+- Alias que já existe: a descrição do arquivo só é copiada se o campo estiver sem descrição. Se já tem uma, ela é mantida. A conferência avisa nos dois casos.
 - Tipo diferente do arquivo vira um aviso.
 - O mesmo alias no outro objeto (contato ou empresa) é um erro.
 - Identificadores únicos (como `email` e `companyname`) nunca são desativados. A conferência avisa.

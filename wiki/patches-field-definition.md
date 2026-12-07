@@ -38,6 +38,7 @@ The list of custom fields (Settings > Custom Fields, route `mautic_contactfield_
 - The path `/s/field-definition/import` is taken by core's `/s/{object}/import` (the list of Importações). The routes are `/s/field-definition/clone-export` and `/s/field-definition/clone-import`.
 - The core API lets an admin deactivate a fixed field, even `email`. Only this importer protects the unique identifiers.
 - The back button goes in the `indexButton` block (Field/_back_button.html.twig). The pt_BR text of `mautic.core.close_back` names its placeholder `%alvo%`: both `%target%` and `%alvo%` are passed.
+- Description (Service/FieldDefinition/FieldDescriptions): comes from the MCP bundle's FieldDescriptionStore, looked up by class_exists and container, never a dependency. Without it the JSON has no description and the import ignores the key. With it: a new field without description blocks the WHOLE import (atomic, nothing saved, alert lists the aliases); an existing field gets the description only when its own is empty.
 - Plugins stay independent: the form and the page copy the ones of the Custom Objects import on purpose (../mc-cs-plugin-custom-objects-5/wiki/custom-objects-definition-clone.md).
 
 ## Tests
