@@ -3,6 +3,7 @@
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
 ## 2026-12-07
+<!-- v0.23.0 -->
 - Exportar definição dos campos agora inclui a descrição de cada campo, quando o plugin MCP está instalado
 - Importar definição: campo novo sem descrição bloqueia a importação inteira (nada é salvo) e a conferência lista os campos. Campo que já existe só recebe a descrição se estiver sem uma; a conferência avisa quando copia ou mantém
 
