@@ -24,7 +24,8 @@ class FieldDefinitionImporter
         private FieldModel $fieldModel,
         private FieldDefinitionParser $parser,
         private ValidatorInterface $validator,
-        private TranslatorInterface $translator
+        private TranslatorInterface $translator,
+        private FieldDescriptions $descriptions
     ) {
     }
 
@@ -40,7 +41,12 @@ class FieldDefinitionImporter
             return $result;
         }
 
-        return $result->withColumnsInBackground($this->apply($plan->newFields(), $plan->toggled()));
+        // a new field with no description blocks the whole file: nothing is saved (atomic), the person fills the JSON and imports again
+        if ($result->hasBlockingMissingDescriptions()) {
+            throw new FieldDefinitionImportException([$this->translator->trans('mautic.patches.field_definition.error.missing_description', ['%fields%' => implode(', ', $result->getMissingDescriptions())])]);
+        }
+
+        return $result->withColumnsInBackground($this->apply($plan->newFields(), $plan->toggled(), $plan->descriptionsToCopy()));
     }
 
     /**
@@ -80,6 +86,16 @@ class FieldDefinitionImporter
 
         $plan->fail($this->violations($field, $name));
         $plan->create($name, $field);
+
+        if (!$this->descriptions->isAvailable()) {
+            return;
+        }
+        if ('' === $entry['description']) {
+            $plan->missingDescription($name);
+
+            return;
+        }
+        $plan->copyDescription($entry['object'], $entry['alias'], $entry['description'], true);
     }
 
     /**
@@ -96,6 +112,8 @@ class FieldDefinitionImporter
 
             return;
         }
+
+        $this->planDescription($plan, $entry, $name);
 
         if ($existing->getType() !== $entry['type']) {
             $plan->keepType($name);
@@ -120,6 +138,25 @@ class FieldDefinitionImporter
         }
 
         $plan->deactivate($name, $existing, $this->segmentNames($existing));
+    }
+
+    /**
+     * The description of a field that exists is copied only when the target has none; otherwise the target text stays.
+     *
+     * @param array<string, mixed> $entry
+     */
+    private function planDescription(FieldDefinitionPlan $plan, array $entry, string $name): void
+    {
+        if (!$this->descriptions->isAvailable() || '' === $entry['description']) {
+            return;
+        }
+
+        $current = $this->descriptions->forObject($entry['object'])[$entry['alias']] ?? '';
+        if ('' === trim($current)) {
+            $plan->copyDescription($entry['object'], $entry['alias'], $entry['description'], false);
+        } elseif (trim($current) !== $entry['description']) {
+            $plan->keepDescription($name);
+        }
     }
 
     /**
@@ -191,11 +228,20 @@ class FieldDefinitionImporter
     /**
      * @param array<string, LeadField>              $new
      * @param array<int, array{0: LeadField, 1: bool}> $toggle
+     * @param array<int, array{0: string, 1: string, 2: string, 3: bool}> $texts object, alias, text, is the field new
      *
      * @return string[] the new fields whose column a background job makes
      */
-    private function apply(array $new, array $toggle): array
+    private function apply(array $new, array $toggle, array $texts): array
     {
+        foreach ($texts as [$object, $alias, $text, $isNew]) {
+            if ($isNew) {
+                $this->descriptions->stage($object, $alias, $text);
+            } else {
+                $this->descriptions->save($object, $alias, $text);
+            }
+        }
+
         $inBackground = [];
         foreach ($new as $name => $field) {
             try {

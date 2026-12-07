@@ -17,6 +17,9 @@ class FieldDefinitionImportResult
      * @param string[]              $keptType            fields that exist with another type
      * @param string[]              $keptIdentifier      unique identifier fields the file would deactivate
      * @param string[]              $columnsInBackground created fields whose column a background job makes
+     * @param string[]              $missingDescriptions new fields the file gives no description (they block the import)
+     * @param string[]              $keptDescriptions    fields that exist with a description of their own, which stays
+     * @param string[]              $copiedDescriptions  existing fields that had no description and get the one of the file
      */
     public function __construct(
         private array $created,
@@ -26,7 +29,10 @@ class FieldDefinitionImportResult
         private array $keptType,
         private array $keptIdentifier,
         private int $unchanged,
-        private array $columnsInBackground = []
+        private array $columnsInBackground = [],
+        private array $missingDescriptions = [],
+        private array $keptDescriptions = [],
+        private array $copiedDescriptions = []
     ) {
     }
 
@@ -83,6 +89,29 @@ class FieldDefinitionImportResult
         return $this->columnsInBackground;
     }
 
+    /** @return string[] */
+    public function getMissingDescriptions(): array
+    {
+        return $this->missingDescriptions;
+    }
+
+    /** @return string[] */
+    public function getKeptDescriptions(): array
+    {
+        return $this->keptDescriptions;
+    }
+
+    /** @return string[] */
+    public function getCopiedDescriptions(): array
+    {
+        return $this->copiedDescriptions;
+    }
+
+    public function hasBlockingMissingDescriptions(): bool
+    {
+        return [] !== $this->missingDescriptions;
+    }
+
     public function getUnchanged(): int
     {
         return $this->unchanged;
@@ -90,6 +119,6 @@ class FieldDefinitionImportResult
 
     public function hasChanges(): bool
     {
-        return [] !== $this->created || [] !== $this->activated || [] !== $this->deactivated;
+        return [] !== $this->created || [] !== $this->activated || [] !== $this->deactivated || [] !== $this->copiedDescriptions;
     }
 }

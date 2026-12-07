@@ -25,13 +25,16 @@ class FieldDefinitionImportAlerts
         $suffix = $preview ? '.preview' : '';
         $alerts = [];
 
+        $this->add($alerts, 'danger', 'missing_description', $result->getMissingDescriptions());
         $this->add($alerts, 'success', 'created'.$suffix, $result->getCreated());
         $this->add($alerts, 'success', 'activated'.$suffix, $result->getActivated());
         $this->add($alerts, 'success', 'deactivated'.$suffix, $result->getDeactivated());
+        $this->add($alerts, 'success', 'copied_description'.$suffix, $result->getCopiedDescriptions());
         $this->add($alerts, 'warning', 'background'.$suffix, $result->getColumnsInBackground());
         $this->add($alerts, 'warning', 'in_use', $this->inUseLines($result));
         $this->add($alerts, 'warning', 'kept_identifier', $result->getKeptIdentifier());
         $this->add($alerts, 'warning', 'kept_type', $result->getKeptType());
+        $this->add($alerts, 'info', 'kept_description', $result->getKeptDescriptions());
 
         if (!$result->hasChanges()) {
             $alerts[] = ['type' => 'info', 'message' => $this->translator->trans('mautic.patches.field_definition.alert.nothing'), 'items' => []];

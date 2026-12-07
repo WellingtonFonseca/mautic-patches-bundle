@@ -137,6 +137,9 @@ class FieldDefinitionParser
                 $errors[] = $this->error('flag', ['%field%' => $name, '%key%' => $flag]);
             }
         }
+        if (isset($raw['description']) && !is_string($raw['description'])) {
+            $errors[] = $this->error('description', ['%field%' => $name]);
+        }
         if (isset($raw['properties']) && !is_array($raw['properties'])) {
             $errors[] = $this->error('properties', ['%field%' => $name]);
         }
@@ -161,6 +164,7 @@ class FieldDefinitionParser
             'charLengthLimit' => is_int($raw['charLengthLimit'] ?? null) ? $raw['charLengthLimit'] : null,
             'defaultValue'    => is_scalar($raw['defaultValue'] ?? null) ? (string) $raw['defaultValue'] : null,
             'properties'      => $raw['properties'] ?? [],
+            'description'     => trim((string) ($raw['description'] ?? '')),
         ];
 
         $defaults = ['isPublished' => true, 'isListable' => true, 'isVisible' => true];

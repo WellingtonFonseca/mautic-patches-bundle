@@ -31,6 +31,18 @@ class FieldDefinitionPlan
 
     private int $unchanged = 0;
 
+    /** @var string[] new fields the file gives no description */
+    private array $missingDescription = [];
+
+    /** @var string[] existing fields that get the description of the file */
+    private array $copiedDescription = [];
+
+    /** @var string[] fields that keep their own description */
+    private array $keptDescription = [];
+
+    /** @var array<int, array{0: string, 1: string, 2: string, 3: bool}> */
+    private array $texts = [];
+
     public function create(string $name, LeadField $field): void
     {
         $this->new[$name]         = $field;
@@ -64,6 +76,33 @@ class FieldDefinitionPlan
     public function keepIdentifier(string $name): void
     {
         $this->lists['keptIdentifier'][] = $name;
+    }
+
+    public function missingDescription(string $name): void
+    {
+        $this->missingDescription[] = $name;
+    }
+
+    public function keepDescription(string $name): void
+    {
+        $this->keptDescription[] = $name;
+    }
+
+    public function copyDescription(string $object, string $alias, string $text, bool $isNew): void
+    {
+        $this->texts[] = [$object, $alias, $text, $isNew];
+
+        if (!$isNew) {
+            $this->copiedDescription[] = $object.': '.$alias;
+        }
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string, 2: string, 3: bool}>
+     */
+    public function descriptionsToCopy(): array
+    {
+        return $this->texts;
     }
 
     public function keepAsIs(): void
@@ -114,7 +153,11 @@ class FieldDefinitionPlan
             $this->inUse,
             $this->lists['keptType'],
             $this->lists['keptIdentifier'],
-            $this->unchanged
+            $this->unchanged,
+            [],
+            $this->missingDescription,
+            $this->keptDescription,
+            $this->copiedDescription
         );
     }
 }

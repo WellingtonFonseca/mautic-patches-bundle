@@ -17,7 +17,7 @@ class FieldDefinitionExporter
     public const FORMAT  = 'custom-field-definition';
     public const VERSION = 1;
 
-    public function __construct(private FieldModel $fieldModel)
+    public function __construct(private FieldModel $fieldModel, private FieldDescriptions $descriptions)
     {
     }
 
@@ -27,11 +27,14 @@ class FieldDefinitionExporter
     public function toArray(): array
     {
         $fields = $this->fieldModel->getRepository()->findBy([], ['object' => 'ASC', 'order' => 'ASC', 'id' => 'ASC']);
+        $texts  = $this->descriptions->isAvailable()
+            ? ['lead' => $this->descriptions->forObject('lead'), 'company' => $this->descriptions->forObject('company')]
+            : null;
 
         return [
             'format'  => self::FORMAT,
             'version' => self::VERSION,
-            'fields'  => array_map(fn (LeadField $field): array => $this->fieldToArray($field), $fields),
+            'fields'  => array_map(fn (LeadField $field): array => $this->fieldToArray($field, $texts), $fields),
         ];
     }
 
@@ -41,11 +44,13 @@ class FieldDefinitionExporter
     }
 
     /**
+     * @param array<string, array<string, string>>|null $texts descriptions by object and alias; null without the MCP plugin (no key)
+     *
      * @return array<string, mixed>
      */
-    private function fieldToArray(LeadField $field): array
+    private function fieldToArray(LeadField $field, ?array $texts): array
     {
-        return [
+        $data = [
             'object'              => $field->getObject(),
             'alias'               => $field->getAlias(),
             'label'               => $field->getLabel(),
@@ -65,5 +70,11 @@ class FieldDefinitionExporter
             'defaultValue'        => $field->getDefaultValue(),
             'properties'          => $field->getProperties(),
         ];
+
+        if (null !== $texts) {
+            $data['description'] = $texts[$field->getObject()][$field->getAlias()] ?? '';
+        }
+
+        return $data;
     }
 }

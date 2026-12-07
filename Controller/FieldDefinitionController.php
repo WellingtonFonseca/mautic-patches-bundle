@@ -74,11 +74,13 @@ class FieldDefinitionController extends CommonController
             return $this->view('import_definition', 'mautic_patches_field_definition_import', ['done' => true, 'doneAlerts' => $alerts->fromResult($result)]);
         }
 
+        $canConfirm = $result->hasChanges() && !$result->hasBlockingMissingDescriptions();
+
         return $this->renderImportForm(
-            $this->createImportForm($formFactory, true, $json, $result->hasChanges()),
+            $this->createImportForm($formFactory, true, $json, $canConfirm),
             [],
             $alerts->fromResult($result, true),
-            $result->hasChanges()
+            $canConfirm
         );
     }
 
