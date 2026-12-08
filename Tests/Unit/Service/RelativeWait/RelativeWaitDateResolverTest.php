@@ -313,4 +313,34 @@ class RelativeWaitDateResolverTest extends TestCase
         $this->assertCount(1, array_filter($queries, static fn (array $q): bool => str_contains($q[0], 'FROM lead_fields')));
         $this->assertCount(3, array_filter($queries, static fn (array $q): bool => str_contains($q[0], 'FROM leads')), 'the value is per contact');
     }
+
+    public function testOnIsTheDateItselfWithNoOffset(): void
+    {
+        $resolver = $this->resolver(['FROM lead_fields' => 'datetime', 'FROM leads' => '2026-03-20 10:00:00']);
+
+        $this->assertSame('2026-03-20 10:00:00', $this->utc($resolver->resolve(7, $this->config(['direction' => 'on']))));
+    }
+
+    public function testOnIgnoresAmountAndUnitEvenWhenBroken(): void
+    {
+        $resolver = $this->resolver(['FROM lead_fields' => 'date', 'FROM leads' => '2026-03-20']);
+        $date     = $resolver->resolve(7, $this->config(['direction' => 'on', 'amount' => -5, 'unit' => 'zz']));
+
+        $this->assertSame('2026-03-20 00:00:00', $date->setTimezone(new \DateTimeZone(self::ZONE))->format('Y-m-d H:i:s'));
+    }
+
+    public function testOnWithoutTheDateHasNoDate(): void
+    {
+        $resolver = $this->resolver(['FROM lead_fields' => 'datetime']);
+
+        $this->assertNull($resolver->resolve(7, $this->config(['direction' => 'on'])));
+    }
+
+    public function testANegativeAmountStillHasNoDateForBeforeAndAfter(): void
+    {
+        $resolver = $this->resolver(['FROM lead_fields' => 'datetime', 'FROM leads' => '2026-03-20 10:00:00']);
+
+        $this->assertNull($resolver->resolve(7, $this->config(['direction' => 'before', 'amount' => -3])));
+        $this->assertNull($resolver->resolve(7, $this->config(['direction' => 'after', 'amount' => -3])));
+    }
 }

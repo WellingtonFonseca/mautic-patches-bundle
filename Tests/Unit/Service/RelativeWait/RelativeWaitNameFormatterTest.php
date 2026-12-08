@@ -228,4 +228,21 @@ class RelativeWaitNameFormatterTest extends TestCase
 
         $this->assertSame('3 dias antes de Attribution Date', $result);
     }
+
+    public function testOnNamesTheDateWithoutAmountOrUnit(): void
+    {
+        $this->translator->setLocale('pt_BR');
+
+        $this->assertSame('até a data de Contato: Data', $this->formatter->format(9, 'd', 'on', 'Contato: Data'));
+    }
+
+    public function testOnFromPropertiesIgnoresTheAmount(): void
+    {
+        $this->translator->setLocale('pt_BR');
+        $catalog = $this->createMock(\MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitFieldCatalog::class);
+        $catalog->method('labelOf')->willReturn('Attribution Date');
+        $formatter = new RelativeWaitNameFormatter($this->translator, $catalog);
+
+        $this->assertSame('até a data de Attribution Date', $formatter->fromProperties(['amount' => 4, 'unit' => 'w', 'direction' => 'on', 'dateField' => 'contact:attribution_date']));
+    }
 }
