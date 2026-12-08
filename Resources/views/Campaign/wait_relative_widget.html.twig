@@ -17,7 +17,10 @@
             };
             if (!document.__patchesWaitOn) {
                 document.__patchesWaitOn = true;
-                document.addEventListener('change', function (e) { if (e.target && 'campaignevent_properties_direction' === e.target.id) { sync(); } });
+                var onChange = function (e) { if (e.target && 'campaignevent_properties_direction' === e.target.id) { sync(); } };
+                // the select is a Chosen widget: it triggers a jQuery change that a native listener never sees
+                document.addEventListener('change', onChange);
+                if (window.mQuery) { window.mQuery(document).on('change', '#campaignevent_properties_direction', sync); }
             }
             sync();
         })();
