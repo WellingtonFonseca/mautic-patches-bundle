@@ -13,9 +13,10 @@ grupo: Uso
 - A ação não envia nada. Os passos seguintes rodam quando a data chega.
 - No formulário você escolhe:
   - o campo de data (agrupado: contato e depois cada Custom Object);
-  - a quantidade (0 ou mais);
-  - a unidade: minutos, horas, dias, semanas, meses ou anos;
-  - **antes** ou **depois** do campo.
+  - **antes**, **na data** ou **depois** do campo;
+  - a quantidade (maior que zero; não aceita negativo);
+  - a unidade: minutos, horas, dias, semanas, meses ou anos.
+- Com **na data**, o contato espera até a própria data do campo: quantidade e unidade somem. Exemplo: um disparo "8 dias antes" e outro "na data".
 - No canvas, o passo tem o ícone de pausa.
 
 ## 23. Como a data é calculada {#datas}
