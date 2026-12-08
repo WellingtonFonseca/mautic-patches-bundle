@@ -9,6 +9,8 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -37,9 +39,21 @@ class RelativeWaitType extends AbstractType
         $builder->add('amount', IntegerType::class, [
             'label'       => 'mautic.patches.wait_relative.amount',
             'data'        => $options['data']['amount'] ?? 1,
-            'constraints' => [new Assert\NotBlank(['message' => 'mautic.core.value.required']), new Assert\Positive(['message' => 'mautic.patches.wait_relative.amount.negative'])],
             'attr'        => ['class' => 'form-control', 'min' => 1],
         ]);
+
+        // the amount is hidden (and ignored) when direction is "on": validate it only for before/after
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event): void {
+            $data = $event->getData();
+            if ('on' === ($data['direction'] ?? null)) {
+                return;
+            }
+            $event->getForm()->add('amount', IntegerType::class, [
+                'label'       => 'mautic.patches.wait_relative.amount',
+                'constraints' => [new Assert\NotBlank(['message' => 'mautic.core.value.required']), new Assert\Positive(['message' => 'mautic.patches.wait_relative.amount.negative'])],
+                'attr'        => ['class' => 'form-control', 'min' => 1],
+            ]);
+        });
 
         $builder->add('unit', ChoiceType::class, [
             'label'    => 'mautic.patches.wait_relative.unit',

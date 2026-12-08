@@ -13,6 +13,10 @@
                     var el = document.getElementById('campaignevent_properties_' + f);
                     var row = el && (el.closest('.form-group') || el.parentElement);
                     if (row) { row.style.display = 'on' === d.value ? 'none' : ''; }
+                    if (el && 'amount' === f) {
+                        // a hidden input with min=1 would block the browser submit (old events saved with 0)
+                        if ('on' === d.value) { el.removeAttribute('min'); } else { el.setAttribute('min', '1'); }
+                    }
                 });
             };
             if (!document.__patchesWaitOn) {
