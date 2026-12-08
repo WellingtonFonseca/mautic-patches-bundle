@@ -13,7 +13,7 @@ use Doctrine\DBAL\Connection;
  *
  * Settings (the properties of the event): `dateField` = `contact:<alias>` (a date / datetime contact field) or
  * `custom_object:<custom field id>` (a date / datetime field of a Custom Object), `amount`, `unit` (i, h, d, w, m, y) and
- * `direction` (after / before).
+ * `direction` (after / before / on: the date itself, amount and unit are ignored).
  *
  * A Custom Object field is read from the item linked to the contact with the LATEST date and, on a tie, the highest item id
  * (so a contact with two items is always answered with the same one). When the campaign's source segments select items of the
@@ -48,13 +48,19 @@ class RelativeWaitDateResolver
         $amount    = $config['amount'] ?? null;
         $unit      = (string) ($config['unit'] ?? '');
         $direction = (string) ($config['direction'] ?? '');
-        if (!is_numeric($amount) || (int) $amount < 0 || !isset(self::UNITS[$unit]) || !in_array($direction, ['after', 'before'], true)) {
+        $on        = 'on' === $direction;
+        if (!$on && (!is_numeric($amount) || (int) $amount < 0 || !isset(self::UNITS[$unit]) || !in_array($direction, ['after', 'before'], true))) {
             return null;
         }
 
         $base = $this->baseDate($contactId, (string) ($config['dateField'] ?? ''), $itemIds);
         if (null === $base) {
             return null;
+        }
+
+        if ($on) {
+            // "on the date": no offset, the base date itself (a `date` is midnight of the system zone, a `datetime` its instant)
+            return $base;
         }
 
         $interval = new \DateInterval(sprintf(self::UNITS[$unit], (int) $amount));

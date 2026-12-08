@@ -18,12 +18,18 @@ class RelativeWaitNameFormatter
     }
 
     /**
-     * One line (the "Esperar" title is already the type heading of the node): "2 dias depois de Data de nascimento". A direction other than after/before drops the third line.
+     * One line (the "Esperar" title is already the type heading of the node): "2 dias depois de Data de nascimento". "on": "até a data de Data de nascimento". A direction other than after/before/on drops the third line.
      */
     public function format(int $amount, string $unit, string $direction, ?string $fieldLabel): string
     {
-        $key   = in_array($unit, self::UNITS, true) ? 'mautic.patches.wait_relative.name.'.$unit : 'mautic.patches.wait_relative.name.unknown';
-        $lines = [$this->translator->trans($key, ['%count%' => max(0, $amount)])];
+        $lines = [];
+        if ('on' === $direction) {
+            // "até a data de <campo>": no amount or unit
+            $lines[] = $this->translator->trans('mautic.patches.wait_relative.name.direction.on');
+        } else {
+            $key     = in_array($unit, self::UNITS, true) ? 'mautic.patches.wait_relative.name.'.$unit : 'mautic.patches.wait_relative.name.unknown';
+            $lines[] = $this->translator->trans($key, ['%count%' => max(0, $amount)]);
+        }
         if (in_array($direction, ['after', 'before'], true)) {
             $lines[] = $this->translator->trans('mautic.patches.wait_relative.name.direction.'.$direction);
         }

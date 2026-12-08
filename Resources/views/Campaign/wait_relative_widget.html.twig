@@ -4,5 +4,23 @@
 #}
 {% block _campaignevent_properties_row %}
     {{ form_widget(form) }}
+    <script>
+        (function () {
+            var sync = function () {
+                var d = document.getElementById('campaignevent_properties_direction');
+                if (!d) { return; }
+                ['amount', 'unit'].forEach(function (f) {
+                    var el = document.getElementById('campaignevent_properties_' + f);
+                    var row = el && (el.closest('.form-group') || el.parentElement);
+                    if (row) { row.style.display = 'on' === d.value ? 'none' : ''; }
+                });
+            };
+            if (!document.__patchesWaitOn) {
+                document.__patchesWaitOn = true;
+                document.addEventListener('change', function (e) { if (e.target && 'campaignevent_properties_direction' === e.target.id) { sync(); } });
+            }
+            sync();
+        })();
+    </script>
     <div class="alert alert-info">{{ 'mautic.patches.wait_relative.alert.recalculate'|trans }}</div>
 {% endblock %}

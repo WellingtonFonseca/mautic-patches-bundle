@@ -37,8 +37,8 @@ class RelativeWaitType extends AbstractType
         $builder->add('amount', IntegerType::class, [
             'label'       => 'mautic.patches.wait_relative.amount',
             'data'        => $options['data']['amount'] ?? 1,
-            'constraints' => [new Assert\NotBlank(['message' => 'mautic.core.value.required']), new Assert\PositiveOrZero()],
-            'attr'        => ['class' => 'form-control'],
+            'constraints' => [new Assert\NotBlank(['message' => 'mautic.core.value.required']), new Assert\PositiveOrZero(['message' => 'mautic.patches.wait_relative.amount.negative'])],
+            'attr'        => ['class' => 'form-control', 'min' => 0],
         ]);
 
         $builder->add('unit', ChoiceType::class, [
@@ -58,8 +58,9 @@ class RelativeWaitType extends AbstractType
         $builder->add('direction', ChoiceType::class, [
             'label'    => 'mautic.patches.wait_relative.direction',
             'choices'  => [
-                'mautic.patches.wait_relative.direction.after'  => 'after',
                 'mautic.patches.wait_relative.direction.before' => 'before',
+                'mautic.patches.wait_relative.direction.on'     => 'on',
+                'mautic.patches.wait_relative.direction.after'  => 'after',
             ],
             'data'     => $options['data']['direction'] ?? 'after',
             'attr'     => ['class' => 'form-control'],
