@@ -88,6 +88,7 @@ class SegmentFilterUiSubscriber implements EventSubscriberInterface
         .'.patches-sf-head.patches-sf-sticky{position:fixed;z-index:900}'
         .'.patches-sf-main{display:flex;align-items:flex-start;min-width:0}'
         .'.patches-sf-row>.panel-body::before,.patches-sf-row>.panel-body::after{display:none}'
+        .'.patches-sf-row>.panel-body{padding-top:7.5px;padding-bottom:7.5px}'
         .'.patches-sf-main>div{box-sizing:border-box;min-width:0;margin:0 8px 0 0}'
         .'.patches-sf-glue{flex:0 1 calc(8.3333% - 8px)}.patches-sf-glue.is-first{visibility:hidden}'
         .'.patches-sf-field{flex:0 1 calc(33.3333% - 8px)}.patches-sf-operator{flex:0 1 calc(16.6667% - 8px)}'
