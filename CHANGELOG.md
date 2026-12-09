@@ -4,6 +4,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 
 ## 2026-12-08
 <!-- v0.24.0 -->
+<!-- v0.25.0 -->
 - Esperar: nova opção "Na data" no campo Quando: o contato espera até a própria data do campo, sem quantidade nem unidade (esses campos somem). Útil para um disparo 8 dias antes e outro no dia exato
 - Esperar: a quantidade de Antes/Depois agora precisa ser maior que zero; valor negativo ou zero é recusado com aviso. Para esperar até a própria data, use "Na data"
 
