@@ -1,16 +1,17 @@
 /* Opt-in collapsible alert: add `mp-collapse-alert` to a core `alert alert-info|warning|danger` (colors, icon and dark theme stay core's) with
    <span class="mp-ca-text"> + <span class="mp-ca-bar"> inside. It always has the core's open design (padding, icon, text); closed it is only that
    same alert clipped from the right and from the bottom to a square (the icon corner). Assets/js/collapse-alert.js measures it: closed =
-   --mp-ca-size (50px, Wellington), open = the width of its column (--mp-ca-tw is the text width then, so the text never reflows
-   while it shrinks) and --mp-ca-open (the height of its text). Only the closed square is fixed. */
+   --mp-ca-w x --mp-ca-size (55px x 50px, Wellington), open = the width of its column (--mp-ca-tw is the text width then, so the text never reflows
+   while it shrinks) and --mp-ca-open (the height of its text). Only the closed size is fixed. */
 .alert.mp-collapse-alert {
+    --mp-ca-w: 55px;
     --mp-ca-size: 50px;
     box-sizing: border-box;
     flex-wrap: nowrap;
     align-items: flex-start;
     padding: 15px;
     cursor: pointer;
-    width: var(--mp-ca-size);
+    width: var(--mp-ca-w);
     height: var(--mp-ca-size);
     transition: width var(--mp-ca-motion, 350ms) ease, height var(--mp-ca-motion, 350ms) ease;
 }

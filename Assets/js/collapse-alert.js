@@ -1,6 +1,6 @@
 /**
  * Opt-in collapsible auto-close alert (look: Assets/css/collapse-alert.css). Markup: .alert.alert-info.mp-collapse-alert > .mp-ca-text + .mp-ca-bar.
- * Closed = a fixed 50px square (--mp-ca-size in the CSS); click opens it to the width of its column and the
+ * Closed = a fixed 55x50px box (--mp-ca-w, --mp-ca-size in the CSS); click opens it to the width of its column and the
  * height of its text; it closes alone after 2s (bar shows the time); mouse over keeps it open (bar full), mouse out counts 2s again; a click closes
  * it at once. The open height and text width are measured; re-measured when the window or the alert's column changes size.
  * window.mpCollapseAlert.init(root) is safe to call again (an alert is wired once).
