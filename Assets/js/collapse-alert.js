@@ -21,11 +21,15 @@
         var ref = field(el), h = ref ? ref.offsetHeight : 0;
         if (!h) { return; }
         el.style.setProperty('--mp-ca-size', h + 'px');
-        var wasOpen = el.classList.contains('mp-ca-open');
+        var wasOpen = el.classList.contains('mp-ca-open'), text = el.querySelector('.mp-ca-text');
         // open height: lay the alert out at its open width with auto height, read it, put it back
         el.style.transition = 'none';
         el.classList.add('mp-ca-open');
         el.style.height = 'auto';
+        text.style.width = 'auto';
+        text.style.flex = '1 1 0';
+        el.style.setProperty('--mp-ca-tw', text.offsetWidth + 'px');
+        text.style.width = text.style.flex = '';
         el.style.setProperty('--mp-ca-open', el.offsetHeight + 'px');
         el.classList.toggle('mp-ca-open', wasOpen);
         el.style.height = '';
