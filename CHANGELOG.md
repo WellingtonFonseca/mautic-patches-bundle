@@ -3,6 +3,7 @@
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
 ## 2026-12-11
+<!-- v0.25.1 -->
 - Esperar: corrigido o erro que derrubava o servidor quando o fuso horário padrão do sistema estava vazio; agora o plugin usa UTC nesse caso
 
 ## 2026-12-08
