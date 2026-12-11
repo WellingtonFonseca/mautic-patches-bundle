@@ -20,8 +20,12 @@ namespace MauticPlugin\MauticPatchesBundle\Service\CalendarWait;
  */
 class CalendarWaitDateResolver
 {
-    public function __construct(private string $timezone = 'UTC')
+    private string $timezone;
+
+    /** @param string|null $timezone the system time zone (null or empty: UTC) */
+    public function __construct(?string $timezone = 'UTC')
     {
+        $this->timezone = $timezone ?: 'UTC';
     }
 
     /**

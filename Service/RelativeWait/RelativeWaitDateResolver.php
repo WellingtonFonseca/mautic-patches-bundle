@@ -35,8 +35,12 @@ class RelativeWaitDateResolver
     /** The type of a field, by the key of the lookup: it is the same for every contact of a batch (null: not a field). */
     private array $fieldTypes = [];
 
-    public function __construct(private Connection $connection, private string $timezone = 'UTC')
+    private string $timezone;
+
+    /** @param string|null $timezone the system time zone (null or empty: UTC) */
+    public function __construct(private Connection $connection, ?string $timezone = 'UTC')
     {
+        $this->timezone = $timezone ?: 'UTC';
     }
 
     /**
