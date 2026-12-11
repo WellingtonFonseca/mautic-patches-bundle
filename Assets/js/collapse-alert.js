@@ -70,7 +70,13 @@
         el.addEventListener('mouseenter', function () { el._hover = true; if (el.classList.contains('mp-ca-open')) { hold(el); } });
         el.addEventListener('mouseleave', function () { el._hover = false; if (el.classList.contains('mp-ca-open')) { run(el); } });
         if (root.ResizeObserver && el.parentNode) {
-            new root.ResizeObserver(function () { size(el); }).observe(el.parentNode);
+            var lastW = null;
+            new root.ResizeObserver(function (entries) {
+                var w = entries && entries[0] ? entries[0].contentRect.width : null;
+                if (w === lastW) { return; }
+                lastW = w;
+                size(el);
+            }).observe(el.parentNode);
         }
     }
 
