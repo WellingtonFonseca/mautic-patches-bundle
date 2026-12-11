@@ -20,4 +20,14 @@ class BadgeAssetsSubscriberTest extends TestCase
 
         $this->assertSame([], $event->getContent());
     }
+
+    public function testInjectedHtmlLoadsTheCollapsibleAlertScriptAndStyle(): void
+    {
+        $html = BadgeAssetsSubscriber::html();
+
+        $this->assertStringContainsString(BadgeAssetsSubscriber::ALERT_JS, $html);
+        $this->assertStringContainsString(BadgeAssetsSubscriber::ALERT_CSS, $html);
+        $this->assertFileExists(__DIR__.'/../../../'.BadgeAssetsSubscriber::ALERT_JS);
+        $this->assertFileExists(__DIR__.'/../../../'.BadgeAssetsSubscriber::ALERT_CSS);
+    }
 }
