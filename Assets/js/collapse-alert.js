@@ -1,8 +1,8 @@
 /**
  * Opt-in collapsible auto-close alert (look: Assets/css/collapse-alert.css). Markup: .alert.alert-info.mp-collapse-alert > .mp-ca-text + .mp-ca-bar.
- * Closed = a square the height of the element beside it (the alert's column previous sibling); click opens it to the width of its column and the
+ * Closed = a fixed 50px square (--mp-ca-size in the CSS); click opens it to the width of its column and the
  * height of its text; it closes alone after 2s (bar shows the time); mouse over keeps it open (bar full), mouse out counts 2s again; a click closes
- * it at once. Sizes are measured, never fixed; re-measured when the window or the field beside it changes size.
+ * it at once. The open height and text width are measured; re-measured when the window or the alert's column changes size.
  * window.mpCollapseAlert.init(root) is safe to call again (an alert is wired once).
  */
 (function (root) {
@@ -11,16 +11,8 @@
     var DELAY = 2000;
     var all = [];
 
-    // the field beside the alert: the content of the previous column (the column itself is stretched to the row, so it would follow the alert)
-    function field(el) {
-        var col = el.parentNode, prev = col && col.previousElementSibling;
-        return prev && (prev.firstElementChild || prev);
-    }
-
     function size(el) {
-        var ref = field(el), h = ref ? ref.offsetHeight : 0;
-        if (!h) { return; }
-        el.style.setProperty('--mp-ca-size', h + 'px');
+        if (!el.offsetParent) { return; }
         var wasOpen = el.classList.contains('mp-ca-open'), text = el.querySelector('.mp-ca-text');
         // open height: lay the alert out at its open width with auto height, read it, put it back
         el.style.transition = 'none';
@@ -73,8 +65,8 @@
         });
         el.addEventListener('mouseenter', function () { el._hover = true; if (el.classList.contains('mp-ca-open')) { hold(el); } });
         el.addEventListener('mouseleave', function () { el._hover = false; if (el.classList.contains('mp-ca-open')) { run(el); } });
-        if (root.ResizeObserver && field(el)) {
-            new root.ResizeObserver(function () { size(el); }).observe(field(el));
+        if (root.ResizeObserver && el.parentNode) {
+            new root.ResizeObserver(function () { size(el); }).observe(el.parentNode);
         }
     }
 
