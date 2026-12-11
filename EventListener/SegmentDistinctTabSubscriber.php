@@ -75,9 +75,10 @@ class SegmentDistinctTabSubscriber implements EventSubscriberInterface
             .'});'
             // the side panel is half again as wide as core's col-md-3 (25% -> 37.5%); the main column gives up the same space (min-width: where core's columns sit side by side)
             .'var $col=$side.closest(".col-md-3.bdr-l");'
-            .'if($col.length&&!mQuery("#patches-segment-side-width").length){'
+            .'if($col.length){'
             .'$col.addClass("patches-segment-side").prev(".col-md-9").addClass("patches-segment-main");'
-            .'mQuery("<style id=\"patches-segment-side-width\">@media(min-width:992px){.patches-segment-side{width:37.5%}.patches-segment-main{width:62.5%}}</style>").appendTo("head");'
+            .'if(!mQuery("#patches-segment-side-width").length){'
+            .'mQuery("<style id=\"patches-segment-side-width\">@media(min-width:992px){.patches-segment-side{width:37.5%}.patches-segment-main{width:62.5%}}</style>").appendTo("head");}'
             .'}'
             .'if(window.mpCollapseAlert){mpCollapseAlert.init($side[0]);}'
             .'}'
