@@ -4,6 +4,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 
 ## 2026-12-11
 <!-- v0.25.1 -->
+<!-- v0.26.0 -->
 - Segmentos: a ajuda do campo Distinct agora é um aviso recolhido (ícone quadrado) que abre ao clicar, fecha sozinho em 2 segundos, fica aberto com o mouse em cima e fecha ao clicar de novo
 - Esperar: corrigido o erro que derrubava o servidor quando o fuso horário padrão do sistema estava vazio; agora o plugin usa UTC nesse caso
 
