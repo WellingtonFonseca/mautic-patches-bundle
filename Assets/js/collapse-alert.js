@@ -8,6 +8,8 @@
 (function (root) {
     'use strict';
 
+    if (root.mpCollapseAlert) { return; } // script injected twice (segment page + ajax nav)
+
     var DELAY = 2000;
     var all = [];
 
@@ -25,6 +27,7 @@
         el.style.setProperty('--mp-ca-open', el.offsetHeight + 'px');
         el.classList.toggle('mp-ca-open', wasOpen);
         el.style.height = '';
+        el.offsetHeight; // flush the closed layout while transitions are off
         el.style.transition = '';
     }
 
@@ -60,6 +63,7 @@
         el.addEventListener('click', function () {
             if (el.classList.contains('mp-ca-open')) { close(el); return; }
             size(el);
+            el.offsetHeight; // layout the closed state so opening animates
             el.classList.add('mp-ca-open');
             if (el._hover) { hold(el); } else { run(el); }
         });
@@ -80,5 +84,5 @@
         }
     };
     root.addEventListener('resize', root.mpCollapseAlert.remeasure);
-    document.addEventListener('shown.bs.tab', root.mpCollapseAlert.remeasure);
+    if (root.mQuery) { root.mQuery(document).on('shown.bs.tab', root.mpCollapseAlert.remeasure); }
 }(window));

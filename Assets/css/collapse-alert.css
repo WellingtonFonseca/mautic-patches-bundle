@@ -6,6 +6,8 @@
 .alert.mp-collapse-alert {
     --mp-ca-w: 55px;
     --mp-ca-size: 50px;
+    position: relative;
+    overflow: hidden;
     box-sizing: border-box;
     flex-wrap: nowrap;
     align-items: flex-start;
