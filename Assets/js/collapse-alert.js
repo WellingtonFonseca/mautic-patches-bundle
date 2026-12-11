@@ -1,0 +1,82 @@
+/**
+ * Opt-in collapsible auto-close alert (look: Assets/css/collapse-alert.css). Markup: .alert.alert-info.mp-collapse-alert > .mp-ca-text + .mp-ca-bar.
+ * Closed = a square the height of the element beside it (the alert's column previous sibling); click opens it to the width of its column and the
+ * height of its text; it closes alone after 2s (bar shows the time); mouse over keeps it open (bar full), mouse out counts 2s again; a click closes
+ * it at once. Sizes are measured, never fixed; re-measured when the window or the field beside it changes size.
+ * window.mpCollapseAlert.init(root) is safe to call again (an alert is wired once).
+ */
+(function (root) {
+    'use strict';
+
+    var DELAY = 2000;
+    var all = [];
+
+    function size(el) {
+        var col = el.parentNode, ref = col && col.previousElementSibling, h = ref ? ref.offsetHeight : 0;
+        if (!h) { return; }
+        el.style.setProperty('--mp-ca-size', h + 'px');
+        var wasOpen = el.classList.contains('mp-ca-open');
+        // open height: lay the alert out at its open width with auto height, read it, put it back
+        el.style.transition = 'none';
+        el.classList.add('mp-ca-open');
+        el.style.height = 'auto';
+        el.style.setProperty('--mp-ca-open', el.offsetHeight + 'px');
+        el.classList.toggle('mp-ca-open', wasOpen);
+        el.style.height = '';
+        el.style.transition = '';
+    }
+
+    function reset(el) {
+        clearTimeout(el._t);
+        var bar = el.querySelector('.mp-ca-bar');
+        bar.style.transition = 'none';
+        bar.style.width = '0';
+    }
+
+    function close(el) { el.classList.remove('mp-ca-open'); reset(el); }
+
+    function run(el) {
+        var bar = el.querySelector('.mp-ca-bar');
+        reset(el);
+        bar.style.width = '100%';
+        bar.offsetWidth;
+        bar.style.transition = 'width ' + DELAY + 'ms linear';
+        bar.style.width = '0';
+        el._t = setTimeout(function () { close(el); }, DELAY);
+    }
+
+    function hold(el) {
+        reset(el);
+        el.querySelector('.mp-ca-bar').style.width = '100%';
+    }
+
+    function wire(el) {
+        if (el._mpCa) { return; }
+        el._mpCa = true;
+        all.push(el);
+        size(el);
+        el.addEventListener('click', function () {
+            if (el.classList.contains('mp-ca-open')) { close(el); return; }
+            size(el);
+            el.classList.add('mp-ca-open');
+            if (el._hover) { hold(el); } else { run(el); }
+        });
+        el.addEventListener('mouseenter', function () { el._hover = true; if (el.classList.contains('mp-ca-open')) { hold(el); } });
+        el.addEventListener('mouseleave', function () { el._hover = false; if (el.classList.contains('mp-ca-open')) { run(el); } });
+        if (root.ResizeObserver && el.parentNode && el.parentNode.previousElementSibling) {
+            new root.ResizeObserver(function () { size(el); }).observe(el.parentNode.previousElementSibling);
+        }
+    }
+
+    root.mpCollapseAlert = {
+        init: function (scope) {
+            Array.prototype.forEach.call((scope || document).querySelectorAll('.mp-collapse-alert'), wire);
+        },
+        remeasure: function () {
+            all = all.filter(function (el) { return document.documentElement.contains(el); });
+            all.forEach(size);
+        }
+    };
+    root.addEventListener('resize', root.mpCollapseAlert.remeasure);
+    document.addEventListener('shown.bs.tab', root.mpCollapseAlert.remeasure);
+}(window));

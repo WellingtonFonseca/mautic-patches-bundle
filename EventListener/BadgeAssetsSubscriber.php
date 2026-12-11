@@ -16,6 +16,9 @@ class BadgeAssetsSubscriber implements EventSubscriberInterface
 {
     public const CSS = 'Assets/css/badges.css';
     public const JS  = 'Assets/js/badge-color.js';
+    // the opt-in collapsible auto-close alert (mp-collapse-alert), same pages
+    public const ALERT_CSS = 'Assets/css/collapse-alert.css';
+    public const ALERT_JS  = 'Assets/js/collapse-alert.js';
 
     public static function getSubscribedEvents(): array
     {
@@ -35,7 +38,8 @@ class BadgeAssetsSubscriber implements EventSubscriberInterface
 
     public static function html(): string
     {
-        return '<link rel="stylesheet" href="'.self::url(self::CSS).'"><script src="'.self::url(self::JS).'"></script>';
+        return '<link rel="stylesheet" href="'.self::url(self::CSS).'"><script src="'.self::url(self::JS).'"></script>'
+            .'<link rel="stylesheet" href="'.self::url(self::ALERT_CSS).'"><script src="'.self::url(self::ALERT_JS).'"></script>';
     }
 
     private static function url(string $path): string
