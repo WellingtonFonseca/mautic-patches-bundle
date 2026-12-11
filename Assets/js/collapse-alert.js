@@ -11,8 +11,14 @@
     var DELAY = 2000;
     var all = [];
 
+    // the field beside the alert: the content of the previous column (the column itself is stretched to the row, so it would follow the alert)
+    function field(el) {
+        var col = el.parentNode, prev = col && col.previousElementSibling;
+        return prev && (prev.firstElementChild || prev);
+    }
+
     function size(el) {
-        var col = el.parentNode, ref = col && col.previousElementSibling, h = ref ? ref.offsetHeight : 0;
+        var ref = field(el), h = ref ? ref.offsetHeight : 0;
         if (!h) { return; }
         el.style.setProperty('--mp-ca-size', h + 'px');
         var wasOpen = el.classList.contains('mp-ca-open');
@@ -63,8 +69,8 @@
         });
         el.addEventListener('mouseenter', function () { el._hover = true; if (el.classList.contains('mp-ca-open')) { hold(el); } });
         el.addEventListener('mouseleave', function () { el._hover = false; if (el.classList.contains('mp-ca-open')) { run(el); } });
-        if (root.ResizeObserver && el.parentNode && el.parentNode.previousElementSibling) {
-            new root.ResizeObserver(function () { size(el); }).observe(el.parentNode.previousElementSibling);
+        if (root.ResizeObserver && field(el)) {
+            new root.ResizeObserver(function () { size(el); }).observe(field(el));
         }
     }
 
