@@ -8,6 +8,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 - Segmentos: as sugestões de valores dos filtros agora mostram só os valores dos contatos e empresas do próprio usuário quando ele só pode ver os próprios registros
 - Segmentos: a lista de contatos de um segmento agora respeita a permissão: segmento inexistente retorna não encontrado e segmento de outro usuário retorna acesso negado
 - Segurança: os botões de atualizar segmento, atualizar campanha, recalcular datas de espera e a exclusão de contatos em lote agora exigem o token CSRF do Mautic; um envio sem o token é recusado com erro 403
+- Segurança: nomes de contato, perfil e credencial com caracteres HTML agora aparecem como texto no cabeçalho do modal de preferências e no erro ao excluir perfil; links de campos de contato só abrem se começarem com http ou https
 
 ## 2026-12-11
 <!-- v0.25.1 -->
