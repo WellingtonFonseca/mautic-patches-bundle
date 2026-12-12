@@ -104,6 +104,21 @@ class RoleApiCredentialDeleteSubscriberTest extends TestCase
         $sub->onPreDelete(new RoleEvent($role));
     }
 
+    public function testRoleAndCredentialNamesAreHtmlEscapedInTheErrorMessage(): void
+    {
+        $role = $this->role(7, '<b>Ops</b>');
+        $sub  = $this->subscriber([7 => $role], ['<b>Ops</b>' => ['<script>x</script>', 'ERP']]);
+
+        try {
+            $sub->onPreDelete(new RoleEvent($role));
+            $this->fail('expected PreconditionRequiredHttpException');
+        } catch (PreconditionRequiredHttpException $e) {
+            $this->assertStringNotContainsString('<', $e->getMessage());
+            $this->assertStringContainsString('&lt;b&gt;Ops&lt;/b&gt;', $e->getMessage());
+            $this->assertStringContainsString('&lt;script&gt;x&lt;/script&gt;, ERP', $e->getMessage());
+        }
+    }
+
     public function testPreDeleteLetsUnusedRoleThrough(): void
     {
         $role = $this->role(7, 'Ops');

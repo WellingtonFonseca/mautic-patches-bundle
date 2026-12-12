@@ -75,6 +75,23 @@ class ContactPreferencesButtonSubscriberTest extends TestCase
         $this->assertSame('[mautic.lead.contact.frequency]', $buttons[0]['btnText']);
     }
 
+    public function testContactNameIsHtmlEscapedInTheModalHeader(): void
+    {
+        $contact = $this->createMock(Lead::class);
+        $contact->method('getId')->willReturn(9);
+        $contact->method('getPrimaryIdentifier')->willReturn('<img src=x onerror=alert(1)> "O\'Neil"');
+        $contact->method('getPermissionUser')->willReturn(3);
+        $this->security->method('hasEntityAccess')->willReturn(true);
+        $event = $this->event(ButtonHelper::LOCATION_LIST_ACTIONS, 'mautic_contact_index', $contact);
+
+        $this->subscriber->injectViewButtons($event);
+
+        $header = array_values($event->getButtons())[0]['attr']['data-header'];
+        $this->assertStringNotContainsString('<img', $header);
+        $this->assertStringNotContainsString('"O', $header);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $header);
+    }
+
     public function testNothingWithoutEditAccess(): void
     {
         $this->security->method('hasEntityAccess')->willReturn(false);
