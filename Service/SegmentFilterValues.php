@@ -27,9 +27,11 @@ class SegmentFilterValues
     /**
      * @return string[]
      *
+     * @param int|null $ownerId only the records owned by this user (viewown scope); null = all
+     *
      * @throws \OutOfBoundsException when the object or the field is not a contact / company text field
      */
-    public function find(string $object, string $alias, string $search, int $limit = 20): array
+    public function find(string $object, string $alias, string $search, int $limit = 20, ?int $ownerId = null): array
     {
         if (!isset(self::TABLES[$object]) || 1 !== preg_match('/^[a-z0-9_]+$/', $alias)) {
             throw new \OutOfBoundsException("{$object}.{$alias} is not a contact or company field");
@@ -45,10 +47,11 @@ class SegmentFilterValues
         }
 
         $limit = max(1, min(self::MAX, $limit));
+        $owner = null === $ownerId ? '' : ' AND owner_id = :owner';
 
         return array_map('strval', $this->connection->fetchFirstColumn(
-            'SELECT DISTINCT `'.$alias.'` FROM '.$prefix.self::TABLES[$object].' WHERE `'.$alias.'` LIKE :search AND `'.$alias.'` <> \'\' ORDER BY `'.$alias.'` LIMIT '.$limit,
-            ['search' => '%'.addcslashes($search, '%_\\').'%']
+            'SELECT DISTINCT `'.$alias.'` FROM '.$prefix.self::TABLES[$object].' WHERE `'.$alias.'` LIKE :search AND `'.$alias.'` <> \'\''.$owner.' ORDER BY `'.$alias.'` LIMIT '.$limit,
+            ['search' => '%'.addcslashes($search, '%_\\').'%'] + (null === $ownerId ? [] : ['owner' => $ownerId])
         ));
     }
 }

@@ -7,6 +7,7 @@ namespace MauticPlugin\MauticPatchesBundle\Controller;
 use Mautic\CoreBundle\Factory\PageHelperFactoryInterface;
 use Mautic\CoreBundle\Helper\InputHelper;
 use Mautic\LeadBundle\Controller\ListController;
+use Mautic\LeadBundle\Model\ListModel;
 use Mautic\LeadBundle\Security\Permissions\LeadPermissions;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -24,8 +25,16 @@ class SegmentContactsController extends ListController
      * @param int $objectId
      * @param int $page
      */
-    public function contactsAction(Request $request, PageHelperFactoryInterface $pageHelperFactory, $objectId, $page = 1)
+    public function contactsAction(Request $request, PageHelperFactoryInterface $pageHelperFactory, ListModel $listModel, $objectId, $page = 1)
     {
+        $segment = $listModel->getEntity((int) $objectId);
+        if (null === $segment) {
+            return $this->notFound();
+        }
+        if (!$segment->isGlobal() && !$this->security->hasEntityAccess(LeadPermissions::LISTS_VIEW_OWN, LeadPermissions::LISTS_VIEW_OTHER, $segment->getCreatedBy())) {
+            return $this->accessDenied();
+        }
+
         $session = $request->getSession();
         $session->set('mautic.segment.contact.page', $page);
 
