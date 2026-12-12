@@ -17,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SegmentRebuildController extends CommonController
 {
+    use CsrfGuardTrait;
+
     private const FLASH_BY_STATUS = [
         SegmentRebuildResult::DISPATCHED    => ['notice', 'mautic.patches.segment.rebuild.started'],
         SegmentRebuildResult::NOT_FOUND     => ['error', 'mautic.patches.segment.rebuild.not_found'],
@@ -44,6 +46,12 @@ class SegmentRebuildController extends CommonController
     {
         if (!$request->isMethod('POST')) {
             return $this->notFound();
+        }
+
+        $denied = $this->csrfDenied($request);
+
+        if (null !== $denied) {
+            return $denied;
         }
 
         $result = $rebuilder->request($id);

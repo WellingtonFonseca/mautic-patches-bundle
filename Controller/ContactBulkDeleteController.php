@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ContactBulkDeleteController extends CommonController
 {
     use ContactsTableTrait;
+    use CsrfGuardTrait;
 
     /** One rule for the pages and for the menu entry. */
     public const PERMISSION = 'lead:leads:deleteother';
@@ -75,6 +76,12 @@ class ContactBulkDeleteController extends CommonController
     {
         if (!$this->security->isGranted(self::PERMISSION)) {
             return new JsonResponse(['error' => 'access_denied'], Response::HTTP_FORBIDDEN);
+        }
+
+        $denied = $this->csrfDenied($request);
+
+        if (null !== $denied) {
+            return $denied;
         }
 
         $search = trim((string) $request->request->get('search', ''));

@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class CampaignRebuildController extends CommonController
 {
+    use CsrfGuardTrait;
+
     private const FLASH_BY_STATUS = [
         CampaignRebuildResult::DISPATCHED    => ['notice', 'mautic.patches.campaign.rebuild.started'],
         CampaignRebuildResult::RUNNING       => ['notice', 'mautic.patches.campaign.rebuild.running'],
@@ -45,6 +47,12 @@ class CampaignRebuildController extends CommonController
     {
         if (!$request->isMethod('POST')) {
             return $this->notFound();
+        }
+
+        $denied = $this->csrfDenied($request);
+
+        if (null !== $denied) {
+            return $denied;
         }
 
         $result = $rebuilder->request($id);

@@ -10,6 +10,7 @@ use MauticPlugin\MauticPatchesBundle\Service\CampaignEditPermission;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitRecalculator;
 use MauticPlugin\MauticPatchesBundle\Service\Wait\WaitTypes;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -22,6 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 class CampaignWaitRecalculateController extends CommonController
 {
     use CampaignEventAccessTrait;
+    use CsrfGuardTrait;
 
     public function simulateAction(RelativeWaitRecalculator $recalculator, CampaignEditPermission $editPermission, int $eventId): Response
     {
@@ -39,8 +41,14 @@ class CampaignWaitRecalculateController extends CommonController
         ]);
     }
 
-    public function applyAction(RelativeWaitRecalculator $recalculator, CampaignEditPermission $editPermission, int $eventId): Response
+    public function applyAction(Request $request, RelativeWaitRecalculator $recalculator, CampaignEditPermission $editPermission, int $eventId): Response
     {
+        $denied = $this->csrfDenied($request);
+
+        if (null !== $denied) {
+            return $denied;
+        }
+
         $event = $this->waitEventOrDeny($eventId);
 
         if ($event instanceof Response) {
