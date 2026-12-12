@@ -9,6 +9,7 @@ use MauticPlugin\MauticPatchesBundle\EventListener\RelativeWaitSubscriber;
 use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitNameFormatter;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -52,7 +53,7 @@ class RelativeWaitRenameCommand extends Command
             }
 
             ++$changed;
-            $output->writeln(sprintf('  event %d: "%s" -> "%s"', $row['id'], str_replace("\n", ' / ', (string) $row['name']), str_replace("\n", ' / ', $new)));
+            $output->writeln(sprintf('  event %d: "%s" -> "%s"', $row['id'], self::safe((string) $row['name']), self::safe($new)));
             if (!$input->getOption('dry-run')) {
                 $this->connection->update($prefix.'campaign_events', ['name' => $new], ['id' => $row['id']]);
             }
@@ -63,5 +64,13 @@ class RelativeWaitRenameCommand extends Command
             : sprintf('%d of %d Wait event(s) renamed.', $changed, count($rows)));
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Single line, no control characters, no console formatting tags.
+     */
+    private static function safe(string $text): string
+    {
+        return OutputFormatter::escape(preg_replace('/[\\x00-\\x1F\\x7F]+/u', ' ', str_replace("\n", ' / ', $text)) ?? '');
     }
 }

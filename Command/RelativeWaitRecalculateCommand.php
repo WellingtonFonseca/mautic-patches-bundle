@@ -10,6 +10,7 @@ use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitRecalculat
 use MauticPlugin\MauticPatchesBundle\Service\Wait\WaitTypes;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -47,7 +48,7 @@ class RelativeWaitRecalculateCommand extends Command
         $plan    = $this->recalculator->plan($event, null, null);
         $summary = $plan['summary'];
 
-        $output->writeln(sprintf('Wait event %d, campaign %s', $eventId, $event->getCampaign()?->getName()));
+        $output->writeln(sprintf('Wait event %d, campaign %s', $eventId, OutputFormatter::escape((string) preg_replace('/[\\x00-\\x1F\\x7F]+/u', ' ', (string) $event->getCampaign()?->getName()))));
         $output->writeln(sprintf('  %d contact(s) waiting', $summary['total']));
         $output->writeln(sprintf('  changed:      %d', $summary['changed']));
         $output->writeln(sprintf('  leaving now:  %d', $summary['leaving_now']));

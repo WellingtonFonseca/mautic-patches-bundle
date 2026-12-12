@@ -109,4 +109,21 @@ class RelativeWaitRecalculateCommandTest extends TestCase
     {
         $this->assertSame(1, $this->tester($this->waitEvent())->execute([]));
     }
+
+    public function testCampaignNameWithConsoleTagsAndControlCharsIsPrintedLiterally(): void
+    {
+        $campaign = $this->createMock(Campaign::class);
+        $campaign->method('getName')->willReturn("<error>boom</error>\e[31m\x07Evil");
+        $event = $this->createMock(Event::class);
+        $event->method('getType')->willReturn(RelativeWaitSubscriber::TYPE);
+        $event->method('getCampaign')->willReturn($campaign);
+
+        $tester = $this->tester($event);
+        $tester->execute(['--event-id' => '42', '--dry-run' => true], ['decorated' => true]);
+        $display = $tester->getDisplay();
+
+        $this->assertStringContainsString('<error>boom</error>', $display);
+        $this->assertStringNotContainsString("\x07", $display);
+        $this->assertStringNotContainsString("\e[31m", $display);
+    }
 }

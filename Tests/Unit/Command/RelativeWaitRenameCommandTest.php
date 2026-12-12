@@ -206,4 +206,19 @@ class RelativeWaitRenameCommandTest extends TestCase
         $this->assertSame(0, $status2);
         $this->assertStringContainsString('0 of 1', $tester2->getDisplay());
     }
+
+    public function testConsoleTagsAndControlCharsInNamesAreNotInterpreted(): void
+    {
+        $rows = [
+            ['id' => 1, 'name' => "<error>boom</error>\e[31m\x07Evil", 'properties' => serialize(['amount' => 1, 'unit' => 'd', 'direction' => 'after'])],
+        ];
+
+        $tester = $this->tester($rows, expectUpdate: false);
+        $tester->execute(['--dry-run' => true], ['decorated' => true]);
+        $display = $tester->getDisplay();
+
+        $this->assertStringContainsString('<error>boom</error>', $display, 'tag must be printed literally, not applied');
+        $this->assertStringNotContainsString("\x07", $display);
+        $this->assertStringNotContainsString("\e[31m", $display, 'raw escape sequence from the name must be stripped');
+    }
 }
