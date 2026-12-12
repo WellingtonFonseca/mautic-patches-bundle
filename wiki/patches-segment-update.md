@@ -24,7 +24,7 @@ Each row of the segment list has a three-dots menu (Edit, Clone, Delete, View co
 ```json
 {
   "click": "ajax POST (data-toggle=ajax, data-method=POST) to /s/segment-rebuild/{id}, route mautic_patches_segment_rebuild, Controller/SegmentRebuildController. Session login, not API auth. Answers with a flash and goes back to the segment list.",
-  "csrf": "Mautic's own JS sends the page's ajax token (X-CSRF-Token) on every ajax call, so the route is protected for free. Without it nothing happens (tested).",
+  "csrf": "Mautic's own JS sends the page's ajax token (X-CSRF-Token) on every ajax call, but core only checks it for ajax requests, so the controller itself calls CsrfGuardTrait::csrfDenied (403 JSON invalid_csrf_token without a valid token). Every state-changing POST of the plugin (segment rebuild, campaign rebuild, wait recalculate, bulk delete batch) must use it.",
   "why not /segments/rebuild/{id}": "core's /s/segments/{objectAction}/{objectId} would match first",
   "one implementation": "Service/SegmentRebuilder (existence, editown/editother, published, launch) is used by the API and by this button; DTO/SegmentRebuildResult carries the outcome. API maps it to 404/403/409/500/202, the button to flash messages (Translations/*/flashes.ini)."
 }
