@@ -9,6 +9,9 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -79,5 +82,19 @@ class ContactFieldsCriterionType extends AbstractType
 
         // Each field has its own operators: the list is replaced by the browser, so the choice is not validated against it.
         $builder->get('operator')->resetViewTransformers();
+
+        // ...but the submitted operator must belong to the chosen field.
+        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
+            $form = $event->getForm();
+            if (!$form->has('field') || !$form->has('operator')) {
+                return;
+            }
+            $catalog  = $this->catalog->fields();
+            $field    = $form->get('field')->getData();
+            $operator = $form->get('operator')->getData();
+            if (is_string($field) && isset($catalog[$field]) && !array_key_exists((string) $operator, $catalog[$field]['operators'])) {
+                $form->get('operator')->addError(new FormError($this->translator->trans('mautic.patches.condition.contact_fields.operator_invalid')));
+            }
+        });
     }
 }
