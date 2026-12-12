@@ -38,6 +38,26 @@ class SegmentFilterValuesTest extends TestCase
         $this->assertSame(['abc', 'zab'], $this->values->find('lead', 'inst_alias', 'ab'));
     }
 
+    public function testOwnerScopeAddsTheOwnerConditionAndBinding(): void
+    {
+        $this->connection->method('fetchOne')->willReturn('text');
+        $this->connection->expects($this->once())->method('fetchFirstColumn')
+            ->with($this->callback(static fn (string $sql) => str_contains($sql, 'AND owner_id = :owner')), ['search' => '%ab%', 'owner' => 7])
+            ->willReturn(['abc']);
+
+        $this->assertSame(['abc'], $this->values->find('lead', 'inst_alias', 'ab', 20, 7));
+    }
+
+    public function testNoOwnerMeansNoOwnerCondition(): void
+    {
+        $this->connection->method('fetchOne')->willReturn('text');
+        $this->connection->expects($this->once())->method('fetchFirstColumn')
+            ->with($this->callback(static fn (string $sql) => !str_contains($sql, 'owner_id')), ['search' => '%ab%'])
+            ->willReturn([]);
+
+        $this->values->find('lead', 'inst_alias', 'ab');
+    }
+
     public function testACompanyFieldReadsTheCompaniesTable(): void
     {
         $this->connection->method('fetchOne')->willReturn('text');
