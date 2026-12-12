@@ -47,7 +47,7 @@ class CampaignWaitRecalculateScript
         .'idle();out.innerHTML="";out.hidden=false;'
         .'var summary=data.summary,list=document.createElement("ul"),any=summary.changed+summary.leaving_now>0;'
         .'["changed","leaving_now","unchanged"].forEach(function(key){if(summary[key]){var li=document.createElement("li");li.textContent=text(key,summary[key]);list.appendChild(li);}});'
-        .'line(any?text("intro",""):text("nothing",""));'
+        .'line(summary.pending>0?text("pending",summary.pending):(any?text("intro",""):text("nothing","")));'
         .'if(any){out.appendChild(list);}'
         // only Apply and Cancel while there is something to apply
         .'if(data.canApply){start.hidden=true;apply.hidden=false;cancel.hidden=false;}'

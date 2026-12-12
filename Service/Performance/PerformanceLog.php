@@ -43,7 +43,7 @@ class PerformanceLog
         $firstOfDay = !is_file($file);
         $line       = json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
 
-        if (strlen($line) > self::MAX_LINE_BYTES || (!$firstOfDay && (int) @filesize($file) >= self::MAX_FILE_BYTES)) {
+        if (strlen($line) > self::MAX_LINE_BYTES || (!$firstOfDay && self::size($file) >= self::MAX_FILE_BYTES)) {
             return;
         }
 
@@ -52,6 +52,14 @@ class PerformanceLog
         if ($firstOfDay) {
             $this->purge();
         }
+    }
+
+    private static function size(string $file): int
+    {
+        // the stat cache is stale in a long CLI run: without this the size cap never applies
+        clearstatcache(true, $file);
+
+        return (int) @filesize($file);
     }
 
     /**
