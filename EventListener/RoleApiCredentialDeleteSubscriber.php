@@ -105,8 +105,8 @@ class RoleApiCredentialDeleteSubscriber implements EventSubscriberInterface
     private function message(Role $role, array $names): string
     {
         return $this->translator->trans('mautic.patches.role.error.delete_api_credentials', [
-            '%name%'        => $role->getName(),
-            '%credentials%' => implode(', ', $names),
+            '%name%'        => htmlspecialchars((string) $role->getName(), ENT_QUOTES),
+            '%credentials%' => implode(', ', array_map(static fn (string $n): string => htmlspecialchars($n, ENT_QUOTES), $names)),
         ], 'flashes');
     }
 }

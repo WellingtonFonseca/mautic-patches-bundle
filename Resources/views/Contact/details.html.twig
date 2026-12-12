@@ -55,7 +55,11 @@
                                                     {{ field.normalizedValue|purify|replace({'|': ', '}) }}
                                                 {% endif %}
                                             {% elseif 'url' == field.type %}
-                                                <a href="{{ field.value|purify }}" target="_blank" rel="noopener">{{ field.value }}</a>
+                                                {% if field.value matches '/^https?:\\/\\//i' %}
+                                                    <a href="{{ field.value|e('html_attr') }}" target="_blank" rel="noopener">{{ field.value }}</a>
+                                                {% else %}
+                                                    {{ field.value }}
+                                                {% endif %}
                                             {% elseif 'html' == field.type %}
                                                 <div style="resize: vertical; overflow: auto">{{ field.value|e }}</div>
                                             {% elseif 'datetime' == field.type %}

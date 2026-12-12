@@ -48,7 +48,7 @@ class ContactPreferencesButtonSubscriber implements EventSubscriberInterface
             'attr' => [
                 'data-toggle' => 'ajaxmodal',
                 'data-target' => '#MauticSharedModal',
-                'data-header' => $this->translator->trans('mautic.lead.lead.header.contact.frequency', ['%name%' => $contact->getPrimaryIdentifier()]),
+                'data-header' => $this->translator->trans('mautic.lead.lead.header.contact.frequency', ['%name%' => htmlspecialchars((string) $contact->getPrimaryIdentifier(), ENT_QUOTES)]),
                 'href'        => $this->router->generate('mautic_contact_action', ['objectId' => $contact->getId(), 'objectAction' => 'contactFrequency']),
             ],
             'btnText'   => $this->translator->trans('mautic.lead.contact.frequency'),
