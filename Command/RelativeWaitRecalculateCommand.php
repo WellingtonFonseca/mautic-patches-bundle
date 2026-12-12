@@ -44,7 +44,7 @@ class RelativeWaitRecalculateCommand extends Command
             return Command::FAILURE;
         }
 
-        $plan    = $this->recalculator->plan($event);
+        $plan    = $this->recalculator->plan($event, null, null);
         $summary = $plan['summary'];
 
         $output->writeln(sprintf('Wait event %d, campaign %s', $eventId, $event->getCampaign()?->getName()));
