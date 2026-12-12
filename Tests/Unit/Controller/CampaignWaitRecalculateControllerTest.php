@@ -14,6 +14,7 @@ use MauticPlugin\MauticPatchesBundle\Service\RelativeWait\RelativeWaitRecalculat
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -67,6 +68,11 @@ class CampaignWaitRecalculateControllerTest extends TestCase
         return $controller;
     }
 
+    private function postWithToken(): Request
+    {
+        return Request::create('/', 'POST', [], [], [], ['HTTP_X_CSRF_TOKEN' => 'good']);
+    }
+
     private function json(Response $response): array
     {
         return json_decode((string) $response->getContent(), true);
@@ -103,7 +109,7 @@ class CampaignWaitRecalculateControllerTest extends TestCase
         $this->recalculator->method('plan')->with($this->event)->willReturn(self::PLAN);
         $this->recalculator->expects($this->once())->method('apply')->with(self::PLAN)->willReturn(5);
 
-        $response = $this->controller()->applyAction($this->recalculator, new CampaignEditPermission($this->security), 42);
+        $response = $this->controller()->applyAction($this->postWithToken(), $this->recalculator, new CampaignEditPermission($this->security), 42);
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(['applied' => 5, 'summary' => self::PLAN['summary']], $this->json($response));
@@ -114,7 +120,7 @@ class CampaignWaitRecalculateControllerTest extends TestCase
         $this->granted = ['campaign:campaigns:viewown' => true];
         $this->recalculator->expects($this->never())->method('apply');
 
-        $this->assertSame(403, $this->controller()->applyAction($this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
+        $this->assertSame(403, $this->controller()->applyAction($this->postWithToken(), $this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
     }
 
     public function testNoViewPermissionIsA403ForTheSimulation(): void
@@ -130,7 +136,7 @@ class CampaignWaitRecalculateControllerTest extends TestCase
         $this->event = null;
 
         $this->assertSame(404, $this->controller()->simulateAction($this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
-        $this->assertSame(404, $this->controller()->applyAction($this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
+        $this->assertSame(404, $this->controller()->applyAction($this->postWithToken(), $this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
     }
 
     public function testOnlyAWaitNodeCanBeRecalculated(): void
@@ -139,7 +145,7 @@ class CampaignWaitRecalculateControllerTest extends TestCase
         $this->recalculator->expects($this->never())->method('plan');
 
         $this->assertSame(404, $this->controller()->simulateAction($this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
-        $this->assertSame(404, $this->controller()->applyAction($this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
+        $this->assertSame(404, $this->controller()->applyAction($this->postWithToken(), $this->recalculator, new CampaignEditPermission($this->security), 42)->getStatusCode());
     }
 }
 
@@ -149,6 +155,11 @@ class CampaignWaitRecalculateControllerTest extends TestCase
 class CampaignWaitRecalculateControllerDouble extends CampaignWaitRecalculateController
 {
     public ?Event $event = null;
+
+    protected function isCsrfTokenValid(string $id, #[\SensitiveParameter] ?string $token): bool
+    {
+        return 'mautic_ajax_post' === $id && 'good' === $token;
+    }
 
     protected function findEvent(int $eventId): ?Event
     {
