@@ -25,9 +25,11 @@ class SegmentContactsController extends ListController
      * @param int $objectId
      * @param int $page
      */
-    public function contactsAction(Request $request, PageHelperFactoryInterface $pageHelperFactory, ListModel $listModel, $objectId, $page = 1)
+    public function contactsAction(Request $request, PageHelperFactoryInterface $pageHelperFactory, $objectId, $page = 1)
     {
-        $segment = $listModel->getEntity((int) $objectId);
+        /** @var ListModel $listModel */
+        $listModel = $this->getModel('lead.list');
+        $segment   = $listModel->getEntity((int) $objectId);
         if (null === $segment) {
             return $this->notFound();
         }
