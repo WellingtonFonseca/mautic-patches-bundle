@@ -5,7 +5,7 @@
 {% macro criterion(row) %}
     <div class="row cf-criterion" style="margin-bottom: 5px;">
         <div class="col-xs-4">{{ form_widget(row.field) }}</div>
-        <div class="col-xs-3">{{ form_widget(row.operator) }}</div>
+        <div class="col-xs-3">{{ form_widget(row.operator) }}{{ form_errors(row.operator) }}</div>
         <div class="col-xs-5">
             <div class="input-group">
                 {{ form_widget(row.value) }}
@@ -20,7 +20,7 @@
     <div id="cf-criteria" data-index="{{ form.additionalCriteria|length }}" data-prototype="{{ cf.criterion(form.additionalCriteria.vars.prototype)|e('html_attr') }}">
         <div class="row cf-criterion" style="margin-bottom: 5px;">
             <div class="col-xs-4">{{ form_label(form.field) }}{{ form_widget(form.field) }}</div>
-            <div class="col-xs-3">{{ form_label(form.operator) }}{{ form_widget(form.operator) }}</div>
+            <div class="col-xs-3">{{ form_label(form.operator) }}{{ form_widget(form.operator) }}{{ form_errors(form.operator) }}</div>
             <div class="col-xs-5">{{ form_label(form.value) }}{{ form_widget(form.value) }}</div>
         </div>
         <div id="cf-criteria-extra">
