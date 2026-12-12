@@ -39,7 +39,7 @@ class CampaignWaitRecalculateScript
         .'function current(){return mine===run;}'
         .'var out=box.querySelector(".patches-wait-recalc-result"),running=box.querySelector(".patches-wait-recalc-running"),start=box.querySelector("[data-recalc=start]"),'
         .'apply=box.querySelector("[data-recalc=apply]"),cancel=box.querySelector("[data-recalc=cancel]");'
-        .'function text(key,count){return box.getAttribute("data-text-"+key).replace("%count%",count);}'
+        .'function text(key,count,id){return box.getAttribute("data-text-"+key).replace("%count%",count).replace("%id%",id);}'
         .'function line(value){var p=document.createElement("p");p.textContent=value;out.appendChild(p);return p;}'
         // Recalculate alone: no request running, nothing to apply
         .'function idle(){running.hidden=true;start.hidden=false;start.disabled=false;apply.hidden=true;apply.disabled=false;cancel.hidden=true;}'
@@ -47,7 +47,7 @@ class CampaignWaitRecalculateScript
         .'idle();out.innerHTML="";out.hidden=false;'
         .'var summary=data.summary,list=document.createElement("ul"),any=summary.changed+summary.leaving_now>0;'
         .'["changed","leaving_now","unchanged"].forEach(function(key){if(summary[key]){var li=document.createElement("li");li.textContent=text(key,summary[key]);list.appendChild(li);}});'
-        .'line(summary.pending>0?text("pending",summary.pending):(any?text("intro",""):text("nothing","")));'
+        .'line(summary.pending>0?text("pending",summary.pending,data.eventId):(any?text("intro",""):text("nothing","")));'
         .'if(any){out.appendChild(list);}'
         // only Apply and Cancel while there is something to apply
         .'if(data.canApply){start.hidden=true;apply.hidden=false;cancel.hidden=false;}'
@@ -69,7 +69,10 @@ class CampaignWaitRecalculateScript
         .'idle();out.innerHTML="";out.hidden=false;line(text("applied",data.applied)).className="patches-wait-recalc-applied";'
         // the list on screen shows the new dates (Mautic.patchesStepsLoad is the pane's loader of the table)
         .'Mautic.patchesStepsLoad(button.getAttribute("data-target-url"));})'
-        .'.fail(function(request,status,error){if(current()){apply.disabled=false;}Mautic.processAjaxError(request,status,error);});'
+        // 409: waiting logs appeared after the simulation; the partial list cannot be applied here, so Apply goes away
+        .'.fail(function(request,status,error){'
+        .'if(409===request.status&&request.responseJSON&&request.responseJSON.summary){if(current()){show({summary:request.responseJSON.summary,eventId:request.responseJSON.eventId,canApply:false});}return;}'
+        .'if(current()){apply.disabled=false;}Mautic.processAjaxError(request,status,error);});'
         .'};'
         .'}'
         .'})();';

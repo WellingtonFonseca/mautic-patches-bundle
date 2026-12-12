@@ -36,6 +36,7 @@ class CampaignWaitRecalculateController extends CommonController
         $summary = $recalculator->plan($event)['summary'];
 
         return new JsonResponse([
+            'eventId'  => $eventId,
             'summary'  => $summary,
             'canApply' => $editPermission->allows($event->getCampaign()) && 0 === ($summary['pending'] ?? 0) && $summary['changed'] + $summary['leaving_now'] > 0,
         ]);
@@ -63,7 +64,7 @@ class CampaignWaitRecalculateController extends CommonController
 
         // more waiting logs than one web run handles: a partial apply would restart at the first ones every time; the CLI does it all
         if (($plan['summary']['pending'] ?? 0) > 0) {
-            return new JsonResponse(['applied' => 0, 'summary' => $plan['summary']], Response::HTTP_CONFLICT);
+            return new JsonResponse(['applied' => 0, 'eventId' => $eventId, 'summary' => $plan['summary']], Response::HTTP_CONFLICT);
         }
 
         return new JsonResponse(['applied' => $recalculator->apply($plan), 'summary' => $plan['summary']]);
