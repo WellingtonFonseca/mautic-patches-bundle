@@ -31,6 +31,11 @@ class RelativeWaitRecalculator
 
     public const FORMAT = 'Y-m-d H:i:s';
 
+    /** Logs one plan() handles at most (the web screens); the rest is reported in summary.pending and a next run takes it. */
+    public const MAX_LOGS = 5000;
+
+    private const BATCH = 500;
+
     public function __construct(
         private Connection $connection,
         private RelativeWaitDateResolver $dateResolver,
@@ -42,10 +47,10 @@ class RelativeWaitRecalculator
     /**
      * @return array{
      *     rows: list<array{log: int, contact: int, old: \DateTimeImmutable, new: \DateTimeImmutable, status: string, without_date: bool}>,
-     *     summary: array{total: int, changed: int, leaving_now: int, unchanged: int, without_date: int}
+     *     summary: array{total: int, changed: int, leaving_now: int, unchanged: int, without_date: int, pending: int}
      * }
      */
-    public function plan(Event $event, ?\DateTimeImmutable $now = null): array
+    public function plan(Event $event, ?\DateTimeImmutable $now = null, ?int $maxLogs = self::MAX_LOGS): array
     {
         if (!WaitTypes::isWait($event)) {
             throw new \InvalidArgumentException('Only a Wait or When node can be recalculated.');
@@ -55,17 +60,52 @@ class RelativeWaitRecalculator
         $config  = (array) $event->getProperties();
         $prefix  = defined('MAUTIC_TABLE_PREFIX') ? (string) MAUTIC_TABLE_PREFIX : '';
         $rows    = [];
-        $summary = ['total' => 0, 'changed' => 0, 'leaving_now' => 0, 'unchanged' => 0, 'without_date' => 0];
+        $summary = ['total' => 0, 'changed' => 0, 'leaving_now' => 0, 'unchanged' => 0, 'without_date' => 0, 'pending' => 0];
 
-        $logs = $this->connection->fetchAllAssociative(
-            'SELECT l.id, l.lead_id, l.trigger_date, l.date_triggered FROM '.$prefix.'campaign_lead_event_log l'
-            .' WHERE l.event_id = :event AND l.is_scheduled = 1'
-            .' AND NOT EXISTS (SELECT 1 FROM '.$prefix.'campaign_lead_event_failed_log f WHERE f.log_id = l.id)'
-            .' ORDER BY l.id',
-            ['event' => $event->getId()]
-        );
+        $where  = ' FROM '.$prefix.'campaign_lead_event_log l WHERE l.event_id = :event AND l.is_scheduled = 1'
+            .' AND NOT EXISTS (SELECT 1 FROM '.$prefix.'campaign_lead_event_failed_log f WHERE f.log_id = l.id)';
+        $lastId = 0;
+        $done   = 0;
+
+        // Count first, then read in id-ordered batches (no OFFSET) up to $maxLogs (null = all, for the CLI).
+        $scheduled = (int) $this->connection->fetchOne('SELECT COUNT(*)'.$where, ['event' => $event->getId()]);
+        $summary['pending'] = null === $maxLogs ? 0 : max(0, $scheduled - $maxLogs);
+
+        while (null === $maxLogs || $done < $maxLogs) {
+            $take = null === $maxLogs ? self::BATCH : min(self::BATCH, $maxLogs - $done);
+            $logs = $this->connection->fetchAllAssociative(
+                'SELECT l.id, l.lead_id, l.trigger_date, l.date_triggered'.$where.' AND l.id > :last ORDER BY l.id LIMIT '.$take,
+                ['event' => $event->getId(), 'last' => $lastId]
+            );
+
+            if ([] === $logs) {
+                break;
+            }
+
+            foreach ($this->planBatch($logs, $event, $config, $now, $rows, $summary) as $id) {
+                $lastId = $id;
+            }
+
+            $done += count($logs);
+        }
+
+        return ['rows' => $rows, 'summary' => $summary];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $logs
+     * @param array<string, mixed>       $config
+     * @param list<array<string, mixed>> $rows
+     * @param array<string, int>         $summary
+     *
+     * @return list<int> the log ids, in order
+     */
+    private function planBatch(array $logs, Event $event, array $config, \DateTimeImmutable $now, array &$rows, array &$summary): array
+    {
+        $ids = [];
 
         foreach ($logs as $log) {
+            $ids[] = (int) $log['id'];
             $contact = new Lead();
             $contact->setId((int) $log['lead_id']);
 
@@ -84,7 +124,7 @@ class RelativeWaitRecalculator
             $summary['without_date'] += null === $date ? 1 : 0;
         }
 
-        return ['rows' => $rows, 'summary' => $summary];
+        return $ids;
     }
 
     /**

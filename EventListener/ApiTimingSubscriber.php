@@ -79,22 +79,26 @@ class ApiTimingSubscriber implements EventSubscriberInterface
         $request = $event->getRequest();
         $measure = $this->measure($request->attributes->get(self::ATTR));
 
-        if (null === $measure) {
+        // Only requests that matched a route and were not turned away at the door (401/403): an anonymous scanner must not fill the log.
+        $route = (string) $request->attributes->get('_route', '');
+        $code  = $event->getResponse()->getStatusCode();
+
+        if (null === $measure || '' === $route || 401 === $code || 403 === $code) {
             return;
         }
 
         $entry = [
             't'   => time(),
             'm'   => $request->getMethod(),
-            'r'   => (string) $request->attributes->get('_route', ''),
-            'p'   => self::normalizePath($request->getPathInfo()),
-            's'   => $event->getResponse()->getStatusCode(),
+            'r'   => mb_substr($route, 0, 100),
+            'p'   => mb_substr(self::normalizePath($request->getPathInfo()), 0, 200),
+            's'   => $code,
             'ms'  => round($measure['ms'], 1),
             'db'  => round($measure['db'], 1),
             'q'   => $measure['q'],
             'mem' => round(memory_get_peak_usage(true) / 1048576, 1),
             // Which filters the caller sent (names only: the values can be personal data) and how big the answer was.
-            'qs'  => array_slice(array_keys($request->query->all()), 0, 10),
+            'qs'  => array_map(static fn ($k): string => mb_substr((string) $k, 0, 40), array_slice(array_keys($request->query->all()), 0, 10)),
             'kb'  => round(strlen((string) $event->getResponse()->getContent()) / 1024, 1),
         ];
 

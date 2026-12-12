@@ -18,6 +18,10 @@ class PerformanceLog
 {
     public const RETENTION_DAYS = 7;
 
+    /** A day's file stops growing at this size (bytes); a longer line is dropped. */
+    public const MAX_FILE_BYTES = 20971520;
+    public const MAX_LINE_BYTES = 16384;
+
     /**
      * @param string $prefix file name prefix: 'api' (requests) or 'segments' (segment rebuilds); each prefix reads and purges only its own files
      */
@@ -37,7 +41,13 @@ class PerformanceLog
         }
 
         $firstOfDay = !is_file($file);
-        @file_put_contents($file, json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n", FILE_APPEND | LOCK_EX);
+        $line       = json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
+
+        if (strlen($line) > self::MAX_LINE_BYTES || (!$firstOfDay && (int) @filesize($file) >= self::MAX_FILE_BYTES)) {
+            return;
+        }
+
+        @file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
 
         if ($firstOfDay) {
             $this->purge();
@@ -60,13 +70,24 @@ class PerformanceLog
                 continue;
             }
 
-            foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            $handle = @fopen($file, 'r');
+
+            if (false === $handle) {
+                continue;
+            }
+
+            // One line at a time, and never more than the cap of a file (older files may be bigger than the cap now).
+            $read = 0;
+            while ($read < self::MAX_FILE_BYTES * 2 && false !== ($line = fgets($handle, self::MAX_LINE_BYTES + 2))) {
+                $read += strlen($line);
                 $entry = json_decode($line, true);
 
                 if (is_array($entry) && ($entry['t'] ?? 0) >= $since) {
                     $entries[] = $entry;
                 }
             }
+
+            fclose($handle);
         }
 
         return $entries;
