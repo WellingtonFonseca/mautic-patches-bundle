@@ -10,6 +10,8 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 - Segmentos: a lista de contatos de um segmento agora respeita a permissão: segmento inexistente retorna não encontrado e segmento de outro usuário retorna acesso negado
 - Segurança: os botões de atualizar segmento, atualizar campanha, recalcular datas de espera e a exclusão de contatos em lote agora exigem o token CSRF do Mautic; um envio sem o token é recusado com erro 403
 - Segurança: nomes de contato, perfil e credencial com caracteres HTML agora aparecem como texto no cabeçalho do modal de preferências e no erro ao excluir perfil; links de campos de contato só abrem se começarem com http ou https
+- Recalcular datas de espera: a tela analisa no máximo 5000 contatos por vez; se houver mais, mostra aviso de lista parcial, bloqueia o botão de aplicar (a aplicação recusa com erro 409) e indica o comando de terminal mautic:patches:wait:recalculate
+- Segurança: o registro de tempo da API agora ignora requisições sem login (401/403) e rotas inexistentes, e cada arquivo diário do log tem limite de tamanho (20 MB) e de linha (16 KB)
 
 ## 2026-12-11
 <!-- v0.25.1 -->
