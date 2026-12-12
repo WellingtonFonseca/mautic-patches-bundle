@@ -20,9 +20,9 @@ use Symfony\Component\HttpFoundation\Request;
  * The state-changing POSTs of the plugin refuse a request without core's ajax CSRF token (header X-CSRF-Token or posted
  * `_csrf_token`): a cross-site form POST must not rebuild a segment/campaign nor delete contacts. The service behind never runs.
  */
-#[Group('area:csrf')]
 #[Group('area:segment')]
 #[Group('area:campaign')]
+#[Group('area:contacts')]
 #[Group('risk:CRITICO')]
 #[Group('risk:FLUXO')]
 class CsrfGuardPostActionsTest extends TestCase
