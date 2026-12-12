@@ -86,7 +86,7 @@ class CampaignWaitRecalculateControllerTest extends TestCase
         $response = $this->controller()->simulateAction($this->recalculator, new CampaignEditPermission($this->security), 42);
 
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame(['summary' => self::PLAN['summary'], 'canApply' => true], $this->json($response));
+        $this->assertSame(['eventId' => 42, 'summary' => self::PLAN['summary'], 'canApply' => true], $this->json($response));
     }
 
     public function testWithoutEditPermissionTheSimulationCannotBeApplied(): void
@@ -113,6 +113,29 @@ class CampaignWaitRecalculateControllerTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(['applied' => 5, 'summary' => self::PLAN['summary']], $this->json($response));
+    }
+
+    public function testASimulationWithMoreLogsThanTheCapCannotBeApplied(): void
+    {
+        $partial = ['rows' => [], 'summary' => ['total' => 5000, 'changed' => 3, 'leaving_now' => 2, 'unchanged' => 4995, 'without_date' => 0, 'pending' => 120]];
+        $this->recalculator->method('plan')->willReturn($partial);
+
+        $response = $this->controller()->simulateAction($this->recalculator, new CampaignEditPermission($this->security), 42);
+
+        $this->assertFalse($this->json($response)['canApply']);
+        $this->assertSame(120, $this->json($response)['summary']['pending']);
+    }
+
+    public function testApplyingAPartialPlanIsRefusedWithAConflictAndWritesNothing(): void
+    {
+        $partial = ['rows' => [], 'summary' => ['total' => 5000, 'changed' => 3, 'leaving_now' => 2, 'unchanged' => 4995, 'without_date' => 0, 'pending' => 7]];
+        $this->recalculator->method('plan')->willReturn($partial);
+        $this->recalculator->expects($this->never())->method('apply');
+
+        $response = $this->controller()->applyAction($this->postWithToken(), $this->recalculator, new CampaignEditPermission($this->security), 42);
+
+        $this->assertSame(409, $response->getStatusCode());
+        $this->assertSame(0, $this->json($response)['applied']);
     }
 
     public function testApplyingNeedsTheEditPermission(): void

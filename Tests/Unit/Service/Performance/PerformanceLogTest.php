@@ -96,4 +96,45 @@ class PerformanceLogTest extends TestCase
 
         $this->assertFileExists($recent);
     }
+
+    public function testALineOverTheLimitIsDroppedAndNormalOneIsKept(): void
+    {
+        $log = new PerformanceLog($this->dir);
+        $log->write(['t' => time(), 'ms' => 1.0]);
+        $log->write(['t' => time(), 'blob' => str_repeat('x', PerformanceLog::MAX_LINE_BYTES)]);
+
+        $this->assertCount(1, $log->read(time() - 60));
+    }
+
+    public function testADayFileStopsGrowingAtTheSizeCap(): void
+    {
+        mkdir($this->dir);
+        $file = $this->dir.'/api-'.date('Y-m-d').'.log';
+        $fh   = fopen($file, 'w');
+        ftruncate($fh, PerformanceLog::MAX_FILE_BYTES);
+        fclose($fh);
+        $before = filesize($file);
+
+        $log = new PerformanceLog($this->dir);
+        $log->write(['t' => time(), 'ms' => 1.0]);
+        $log->write(['t' => time(), 'ms' => 2.0]);
+        clearstatcache(true, $file);
+
+        $this->assertSame($before, filesize($file));
+    }
+
+    public function testReadingStopsAtTheCapEvenIfTheFileIsHuge(): void
+    {
+        mkdir($this->dir);
+        $file = $this->dir.'/api-'.date('Y-m-d').'.log';
+        $old  = json_encode(['t' => 1, 'ms' => 1.0])."\n";
+        $fh   = fopen($file, 'w');
+        for ($i = 0; $i < (int) (PerformanceLog::MAX_FILE_BYTES * 2 / strlen($old)) + 100; ++$i) {
+            fwrite($fh, $old);
+        }
+        fwrite($fh, json_encode(['t' => time(), 'ms' => 9.0])."\n"); // past the read cap: never reached
+        fclose($fh);
+
+        $this->assertSame([], (new PerformanceLog($this->dir))->read(time() - 60));
+    }
 }

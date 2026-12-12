@@ -85,7 +85,23 @@ class RelativeWaitRecalculatorTest extends TestCase
         foreach ($logs as $contactId => $date) {
             $rows[] = ['id' => (string) (100 + $contactId), 'lead_id' => (string) $contactId, 'trigger_date' => $date];
         }
-        $this->connection->method('fetchAllAssociative')->willReturn($rows);
+        $this->serveRows($rows);
+    }
+
+    /**
+     * Serves the rows like the id-ordered batch query: only those after :last, at most the LIMIT of the SQL.
+     *
+     * @param list<array<string, string>> $rows
+     */
+    private function serveRows(array $rows): void
+    {
+        $this->connection->method('fetchOne')->willReturn(count($rows));
+        $this->connection->method('fetchAllAssociative')->willReturnCallback(function (string $sql, array $params = []) use ($rows): array {
+            preg_match('/LIMIT (\d+)/', $sql, $m);
+            $after = array_filter($rows, fn (array $r): bool => (int) $r['id'] > (int) ($params['last'] ?? 0));
+
+            return array_slice(array_values($after), 0, (int) ($m[1] ?? 0));
+        });
     }
 
     /**
@@ -127,7 +143,7 @@ class RelativeWaitRecalculatorTest extends TestCase
         $this->assertSame('unchanged', $this->statusOf($plan, 3));
         $this->assertSame('now', $this->statusOf($plan, 4));
         $this->assertSame('unchanged', $this->statusOf($plan, 5));
-        $this->assertSame(['total' => 5, 'changed' => 1, 'leaving_now' => 2, 'unchanged' => 2, 'without_date' => 1], $plan['summary']);
+        $this->assertSame(['total' => 5, 'changed' => 1, 'leaving_now' => 2, 'unchanged' => 2, 'without_date' => 1, 'pending' => 0], $plan['summary']);
     }
 
     public function testAPlanOnlyReadsAndNeverWrites(): void
@@ -187,7 +203,7 @@ class RelativeWaitRecalculatorTest extends TestCase
     public function testOnlyTheScheduledLogsOfTheEventAreRead(): void
     {
         $this->connection->expects($this->once())->method('fetchAllAssociative')
-            ->with($this->stringContains('l.event_id = :event AND l.is_scheduled = 1'), ['event' => 42])
+            ->with($this->stringContains('l.event_id = :event AND l.is_scheduled = 1'), ['event' => 42, 'last' => 0])
             ->willReturn([]);
 
         $this->recalculator()->plan($this->waitEvent(), $this->now);
@@ -238,6 +254,37 @@ class RelativeWaitRecalculatorTest extends TestCase
 
         $plan = $this->recalculator()->plan($this->waitEvent(), $this->now);
 
-        $this->assertSame(['total' => 0, 'changed' => 0, 'leaving_now' => 0, 'unchanged' => 0, 'without_date' => 0], $plan['summary']);
+        $this->assertSame(['total' => 0, 'changed' => 0, 'leaving_now' => 0, 'unchanged' => 0, 'without_date' => 0, 'pending' => 0], $plan['summary']);
+    }
+
+    public function testALargeBacklogIsPlannedUpToTheCapAndTheRestIsReportedAsPending(): void
+    {
+        $logs = [];
+        for ($i = 1; $i <= 12; ++$i) {
+            $logs[$i] = '2026-03-20 03:00:00';
+        }
+        $this->scheduledLogs($logs);
+        $this->ruleGives([]);
+
+        $plan = $this->recalculator()->plan($this->waitEvent(), $this->now, 5);
+
+        $this->assertSame(5, $plan['summary']['total']);
+        $this->assertCount(5, $plan['rows']);
+        $this->assertSame(7, $plan['summary']['pending']);
+    }
+
+    public function testNoCapPlansEveryLogAcrossBatchesWithNothingPending(): void
+    {
+        $logs = [];
+        for ($i = 1; $i <= 1200; ++$i) {
+            $logs[$i] = '2026-03-20 03:00:00';
+        }
+        $this->scheduledLogs($logs);
+        $this->ruleGives([]);
+
+        $plan = $this->recalculator()->plan($this->waitEvent(), $this->now, null);
+
+        $this->assertSame(1200, $plan['summary']['total']);
+        $this->assertSame(0, $plan['summary']['pending']);
     }
 }

@@ -85,7 +85,7 @@ class ApiTimingSubscriberTest extends TestCase
      *
      * @return array{string, array<string, mixed>}
      */
-    private function runRequest(string $path, array $query = [], float $startedAgo = 0.0, string $body = '', int $status = 200): array
+    private function runRequest(string $path, array $query = [], float $startedAgo = 0.0, string $body = '', int $status = 200, string $route = 'mautic_api_test'): array
     {
         $conn = $this->createMock(Connection::class);
         $conn->method('getConfiguration')->willReturn(new Configuration());
@@ -95,6 +95,9 @@ class ApiTimingSubscriberTest extends TestCase
         $request = Request::create($path, 'POST', $query);
         $request->server->set('REQUEST_TIME_FLOAT', microtime(true) - $startedAgo);
         $request->query->replace($query);
+        if ('' !== $route) {
+            $request->attributes->set('_route', $route);
+        }
 
         $sub->onRequest(new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST));
         $response = new Response($body, $status);
@@ -107,6 +110,29 @@ class ApiTimingSubscriberTest extends TestCase
         @rmdir($dir);
 
         return [(string) $response->headers->get('Server-Timing'), $entry];
+    }
+
+    public function testRequestsTurnedAwayAtTheDoorOrWithoutARouteAreNotLogged(): void
+    {
+        [, $unauthorized] = $this->runRequest('/api/contacts', [], 0.0, '', 401);
+        [, $forbidden]    = $this->runRequest('/api/contacts', [], 0.0, '', 403);
+        [, $noRoute]      = $this->runRequest('/api/nothing-here', [], 0.0, '', 404, '');
+        [, $served]       = $this->runRequest('/api/contacts', [], 0.0, '', 200);
+
+        $this->assertSame([], $unauthorized, 'an anonymous scanner must not fill the log');
+        $this->assertSame([], $forbidden);
+        $this->assertSame([], $noRoute);
+        $this->assertSame(200, $served['s']);
+    }
+
+    public function testLongValuesInTheLogLineAreCut(): void
+    {
+        $query = [str_repeat('k', 200) => 'v'];
+        [, $entry] = $this->runRequest('/api/'.str_repeat('a', 500), $query, 0.0, '', 200, str_repeat('r', 300));
+
+        $this->assertSame(100, mb_strlen($entry['r']));
+        $this->assertLessThanOrEqual(200, mb_strlen($entry['p']));
+        $this->assertSame(40, mb_strlen($entry['qs'][0]));
     }
 
     public function testTheLogLineCarriesWhatWasAskedAndAnswered(): void
@@ -122,7 +148,7 @@ class ApiTimingSubscriberTest extends TestCase
         $this->assertSame(404, $entry['s']);
         $this->assertEquals(2.0, $entry['kb']);
         $this->assertSame(0, $entry['q']);
-        $this->assertSame('', $entry['r']);
+        $this->assertSame('mautic_api_test', $entry['r']);
         $this->assertSame(array_slice(array_keys($query), 0, 10), $entry['qs'], 'names of the first ten filters, never the values');
         $this->assertGreaterThan(0, $entry['mem']);
         $this->assertLessThan(4096, $entry['mem'], 'in MB');

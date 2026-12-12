@@ -36,7 +36,7 @@ function element() {
 function recalcBox() {
     const attrs = {
         'data-text-intro': 'Com a regra atual:', 'data-text-changed': '%count% mudam', 'data-text-leaving_now': '%count% saem agora',
-        'data-text-unchanged': '%count% ficam', 'data-text-nothing': 'Nada a alterar.', 'data-text-applied': '%count% recalculadas',
+        'data-text-unchanged': '%count% ficam', 'data-text-nothing': 'Nada a alterar.', 'data-text-pending': '%count% nao checadas. Rode: --event-id=%id%', 'data-text-applied': '%count% recalculadas',
     };
     const out = element(); const running = element(); const start = element(); const apply = element(); const cancel = element();
     out.hidden = true; running.hidden = true; apply.hidden = true; cancel.hidden = true;
@@ -314,4 +314,29 @@ test('an Apply that answers after another step was loaded tells the write in a n
     assert.deepStrictEqual(t.calls.box.out.children, []);
     assert.strictEqual(t.calls.flash, 'flash:5 recalculadas');
     assert.deepStrictEqual(visible(t.calls.box), ['start']);
+});
+
+test('a partial simulation (more waiting contacts than one run handles) says so with the command for the step and offers no Apply', () => {
+    const t = load();
+    t.click(badge('waiting', '41'));
+    t.calls.box.start.onclick();
+
+    t.calls.jsonCb({summary: {total: 5000, changed: 3, leaving_now: 2, unchanged: 4995, without_date: 0, pending: 120}, eventId: 41, canApply: false});
+
+    assert.strictEqual(messages(t.calls.box.out)[0], '120 nao checadas. Rode: --event-id=41');
+    assert.ok(!visible(t.calls.box).includes('apply'), 'a partial list is never applied from the screen');
+});
+
+test('an Apply refused with 409 (logs appeared after the simulation) shows the partial summary and takes Apply away', () => {
+    const t = load();
+    t.click(badge('waiting', '41'));
+    t.calls.box.start.onclick();
+    t.calls.jsonCb(plan);
+    t.calls.box.apply.onclick();
+
+    t.calls.ajaxFail({status: 409, responseJSON: {applied: 0, eventId: 41, summary: {total: 5000, changed: 3, leaving_now: 2, unchanged: 4995, without_date: 0, pending: 9}}}, 'error', 'Conflict');
+
+    assert.strictEqual(t.calls.error, undefined, 'not a generic error');
+    assert.strictEqual(messages(t.calls.box.out)[0], '9 nao checadas. Rode: --event-id=41');
+    assert.ok(!visible(t.calls.box).includes('apply'));
 });
