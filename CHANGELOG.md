@@ -2,6 +2,9 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-14
+- Segmentos: as ajudas de Configurações e Distinct na tela de detalhes e na janela de detalhes do segmento agora também são avisos recolhidos, iguais ao da edição
+
 ## 2026-12-12
 <!-- v0.27.0 -->
 <!-- v0.28.0 -->

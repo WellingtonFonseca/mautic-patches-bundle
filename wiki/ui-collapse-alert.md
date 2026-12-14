@@ -5,3 +5,4 @@ regras:
 - Behaviour: click opens, auto-closes after 2s, mouse over keeps it open (bar full), mouse out counts 2s again, click closes at once.
 - Colors and icon come from Mautic alert classes (info / warning / danger, dark theme included).
 - The script can be injected twice (segment page + ajax navigation): `init` is safe to repeat and wires an alert once.
+- Alerts that arrive later (ajax tabs, modal bodies set with innerHTML, where inline scripts do not run) are wired automatically by a MutationObserver in collapse-alert.js; no manual `init` call needed. Re-measured on `shown.bs.modal` too.
