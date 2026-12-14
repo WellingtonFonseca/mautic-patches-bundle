@@ -89,6 +89,16 @@
             all.forEach(size);
         }
     };
+    // alerts that arrive later (ajax tabs, modal bodies set with innerHTML, where inline scripts do not run) are wired as they appear
+    if (root.MutationObserver) {
+        var pending = false;
+        new root.MutationObserver(function () {
+            if (pending) { return; }
+            pending = true;
+            setTimeout(function () { pending = false; root.mpCollapseAlert.init(document); }, 0);
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    root.mpCollapseAlert.init(document);
     root.addEventListener('resize', root.mpCollapseAlert.remeasure);
-    if (root.mQuery) { root.mQuery(document).on('shown.bs.tab', root.mpCollapseAlert.remeasure); }
+    if (root.mQuery) { root.mQuery(document).on('shown.bs.tab shown.bs.modal', root.mpCollapseAlert.remeasure); }
 }(window));

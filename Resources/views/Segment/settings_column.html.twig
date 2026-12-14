@@ -19,5 +19,4 @@
     {{ _self.title('ri-number-1', 'distinct', 'mautic.patches.segment.distinct.badge'|trans) }}
     {% for item in distinct %}{{ _self.toggle(item) }}{% endfor %}
     <div class="row"><div class="form-group col-xs-12"><label class="control-label">{{ fieldsLabel }}</label><div class="choice-wrapper">{% if fields %}{% for field in fields %}<span class="label label-gray patches-segment-settings-field" style="display: inline-block; margin: 0 4px 4px 0; padding: 4px 8px; font-size: 12px; font-weight: normal; white-space: normal; text-align: left;">{{ field }}</span>{% endfor %}{% else %}<span class="patches-segment-settings-value">-</span>{% endif %}</div></div></div>
-    <script>(function(){var r=document.currentScript.parentNode;function go(){if(window.mpCollapseAlert){mpCollapseAlert.init(r);mpCollapseAlert.remeasure();}}go();setTimeout(go,300);if(window.mQuery){mQuery(r).closest('.modal').on('shown.bs.modal',go);}}());</script>
 </div>
