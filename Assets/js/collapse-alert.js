@@ -82,7 +82,9 @@
 
     root.mpCollapseAlert = {
         init: function (scope) {
-            Array.prototype.forEach.call((scope || document).querySelectorAll('.mp-collapse-alert'), wire);
+            var s = scope || document;
+            if (!s.querySelectorAll) { return; }
+            Array.prototype.forEach.call(s.querySelectorAll('.mp-collapse-alert'), wire);
         },
         remeasure: function () {
             all = all.filter(function (el) { return document.documentElement.contains(el); });
@@ -91,11 +93,14 @@
     };
     // alerts that arrive later (ajax tabs, modal bodies set with innerHTML, where inline scripts do not run) are wired as they appear
     if (root.MutationObserver) {
-        var pending = false;
-        new root.MutationObserver(function () {
-            if (pending) { return; }
-            pending = true;
-            setTimeout(function () { pending = false; root.mpCollapseAlert.init(document); }, 0);
+        new root.MutationObserver(function (mutations) {
+            mutations.forEach(function (m) {
+                Array.prototype.forEach.call(m.addedNodes, function (n) {
+                    if (n.nodeType !== 1) { return; }
+                    if (n.matches && n.matches('.mp-collapse-alert')) { wire(n); }
+                    root.mpCollapseAlert.init(n);
+                });
+            });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
     root.mpCollapseAlert.init(document);
