@@ -74,7 +74,7 @@ trait ContactsTableTrait
             'outer'         => $outer,
             'toolbar'       => $withBar,
             'toolbarActions' => $spec['toolbarActions'] ?? '',
-            'noSearch'      => isset($spec['ids']),
+            'noSearch'      => false,
             'searchId'      => 'search-'.ltrim($outer, '#'),
             'searchValue'   => '',
             'searchAction'  => $baseUrl,
@@ -162,22 +162,27 @@ trait ContactsTableTrait
     private function findContacts(array $spec, array $query): array
     {
         if (isset($spec['ids'])) {
-            // The contacts of one page are the ones `ids` names (the bulk delete page: the contacts the filters match); the order is kept.
-            $page = $spec['ids']($query['start'], $query['limit']);
+            // The contacts are the ones `ids` names (the bulk delete page: the contacts the filters match). A search in the bar narrows
+            // them: the search runs on the contact list's own query, limited to those ids (filters AND search, one result).
+            $search = (string) ($query['filter']['string'] ?? '');
+            $page   = '' === $search ? $spec['ids']($query['start'], $query['limit']) : ['ids' => $spec['ids'](0, PHP_INT_MAX)['ids'], 'count' => 0];
 
             if ([] === $page['ids']) {
                 return ['results' => [], 'count' => $page['count']];
             }
 
-            $found = $this->getModel('lead')->getEntities([
-                'filter'     => ['force' => [['column' => 'l.id', 'expr' => 'in', 'value' => $page['ids']]]],
-                'start'      => 0,
-                'limit'      => count($page['ids']),
-                'orderBy'    => $query['orderBy'],
-                'orderByDir' => $query['orderByDir'],
-            ]);
+            $force = [['column' => 'l.id', 'expr' => 'in', 'value' => $page['ids']]];
 
-            return ['results' => $found, 'count' => $page['count']];
+            if ('' === $search) {
+                $found = $this->getModel('lead')->getEntities([
+                    'filter' => ['force' => $force], 'start' => 0, 'limit' => count($page['ids']),
+                    'orderBy' => $query['orderBy'], 'orderByDir' => $query['orderByDir'],
+                ]);
+
+                return ['results' => $found, 'count' => $page['count']];
+            }
+
+            return $this->getModel('lead')->getEntities(['filter' => ['string' => $search, 'force' => $force]] + $query);
         }
 
         if (!isset($spec['joinTable'])) {

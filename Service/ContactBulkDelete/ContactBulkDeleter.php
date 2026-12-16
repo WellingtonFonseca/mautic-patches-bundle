@@ -54,7 +54,8 @@ class ContactBulkDeleter
         $query->select('DISTINCT l.id');
         $query->orderBy('l.id', 'ASC');
         $query->setFirstResult($start);
-        $query->setMaxResults($limit);
+        // (the biggest limit means every id: the search of the table narrows them)
+        $query->setMaxResults(PHP_INT_MAX === $limit ? null : $limit);
 
         return ['ids' => array_map('intval', $query->executeQuery()->fetchFirstColumn()), 'count' => $count];
     }

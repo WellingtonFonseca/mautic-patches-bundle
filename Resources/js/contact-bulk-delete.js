@@ -2,8 +2,8 @@
  * The page "Excluir em lote" of the contact list (ContactBulkDeleteController, Resources/views/Contact/bulk_delete.html.twig holds the
  * markup and the texts as data- attributes). Two tabs: Filtros, the filters of a segment (the form of core's segment screen, drawn by
  * segment-filter-ui.js; nothing is saved), and Contatos, the contact list table of the contacts the filters match. Opening Contatos sends the
- * filters to the server (kept in the session for the table's sorting and paging) and loads the table; its response carries the total
- * (`contactsTotal`), which turns the red Excluir button on. The delete posts the filters, one batch at a time until the server says it is
+ * filters to the server (kept in the session for the table's sorting and paging), which answers their total, and loads the table. The
+ * search of the table only narrows what is shown (filters AND search); the red Excluir button and its count are always the filters'. The delete posts the filters, one batch at a time until the server says it is
  * done, behind core's confirmation modal with a box for the word of the language.
  *
  * The first part is plain functions (tested with node: Tests/js/contact-bulk-delete.test.js); `install` is the glue with the page, covered
@@ -120,6 +120,10 @@
             $('#contact-bulk-delete-result').empty();
             post(text('filters-url'), filtersBody()).then(function (data) {
                 if (!data.filters) { showBanner('info', text('no-filter')); return; }
+                // the total is the one of the FILTERS: what the delete takes. The search of the table only narrows what is shown.
+                total = Number(data.total);
+                counted = true;
+                showBanner(total > 0 ? 'danger' : 'info', foundText({none: text('found-none'), one: text('found-one'), many: text('found')}, total));
                 $.get(text('table-url'), {search: ''}, function (response) {
                     response.target = '#contact-bulk-delete-result';
                     Mautic.processPageContent(response);
@@ -127,12 +131,10 @@
             }, function () { showBanner('danger', text('error-load')); });
         }
 
-        // Core calls this after every load of the table (mauticContent contactBulkDeleteContacts), with the response of the server.
-        function onTable(response) {
-            if (!el('contact-bulk-delete') || !response || typeof response.contactsTotal === 'undefined') { return; }
-            total = Number(response.contactsTotal);
-            counted = true;
-            showBanner(total > 0 ? 'danger' : 'info', foundText({none: text('found-none'), one: text('found-one'), many: text('found')}, total));
+        // Core calls this after every load of the table (mauticContent contactBulkDeleteContacts): the button is part of the table, so it
+        // comes back off; it is on for the total of the filters, whatever the search of the table shows.
+        function onTable() {
+            if (!el('contact-bulk-delete') || !counted || !runBtn()) { return; }
             $(runBtn()).data('message', fill(text('confirm'), {count: total}));
             setRunEnabled(total > 0);
         }
@@ -210,7 +212,7 @@
         };
 
         // core calls this after every load of the table (mauticContent contactBulkDeleteContacts), with the response
-        Mautic.contactBulkDeleteContactsOnLoad = function (container, response) { onTable(response); };
+        Mautic.contactBulkDeleteContactsOnLoad = function () { onTable(); };
     }
 
     var api = {fill: fill, foundText: foundText, percent: percent, wordMatches: wordMatches, runBatches: runBatches, install: install};
