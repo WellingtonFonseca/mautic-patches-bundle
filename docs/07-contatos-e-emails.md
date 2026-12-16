@@ -53,16 +53,16 @@ grupo: Uso
 
 - Para limpar importações erradas. Na engrenagem da lista de contatos, o item vermelho **Excluir em lote** abre a página.
 - Exige a permissão de excluir contatos de outros (`lead:leads:deleteother`).
-- A barra de filtro da página é a busca. Ao digitar:
-  - o botão **Excluir** desliga e o aviso some;
-  - a tabela atualiza com o resultado, o botão liga e um aviso vermelho mostra o total.
-- Digite e pressione Enter para filtrar.
-- A exclusão atinge só a busca que foi contada. Busca vazia nunca exclui.
+- A página tem duas abas:
+  - **Filtros**: monte os filtros como no segmento (campo, condição e valor).
+  - **Contatos**: a tabela de quem será excluído. Ao abrir, um aviso vermelho mostra o total dos filtros.
+- Sem nenhum filtro, nada é contado nem excluído.
+- A busca da tabela só reduz o que aparece. O total e a exclusão seguem sempre os filtros.
 - Visitantes anônimos ficam fora, como na lista.
 - Ao clicar em **Excluir**, uma confirmação pede para digitar a palavra do idioma (EXCLUIR ou DELETE). Enter confirma.
 - A exclusão roda em lotes (de 200 em 200). Uma barra mostra "N de M excluídos".
-- No fim, a tabela volta com busca vazia e um aviso verde mostra o resultado.
-- Se um lote falhar, um aviso vermelho diz quantos foram excluídos antes. Busque de novo e repita.
+- No fim, volta a aba Filtros e um aviso verde mostra o resultado.
+- Se um lote falhar, um aviso vermelho diz quantos foram excluídos antes. Confira os filtros e repita.
 
 :::aviso
 A exclusão não tem volta. Confira o total do aviso vermelho antes de confirmar.

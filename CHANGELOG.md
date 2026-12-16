@@ -2,6 +2,9 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-16
+- Excluir em lote: a página agora tem a aba Filtros, igual à do segmento (campo, condição e valor), e a aba Contatos com a tabela de quem será excluído. Sem nenhum filtro, nada é contado nem excluído
+
 ## 2026-12-14
 <!-- v0.32.0 -->
 - Segmentos: as ajudas de Configurações e Distinct na tela de detalhes e na janela de detalhes do segmento agora também são avisos recolhidos, iguais ao da edição
