@@ -1,17 +1,16 @@
 /*
  * The page "Excluir em lote" of the contact list (ContactBulkDeleteController, Resources/views/Contact/bulk_delete.html.twig holds the
- * markup and the texts as data- attributes). The filter bar of the contact list table IS the search: every load of the table (the bar's
- * live search, sorting, paging) brings the total and the search it answered in its response (`contactsTotal`, `contactsSearch`), core hands
- * the response to Mautic.contactBulkDeleteContactsOnLoad, and that total turns the red Excluir button on. The delete posts one batch at a time
- * until the server says it is done, behind core's confirmation modal with a box for the word of the language.
+ * markup and the texts as data- attributes). Two tabs: Filtros, the filters of a segment (the form of core's segment screen, drawn by
+ * segment-filter-ui.js; nothing is saved), and Contatos, the contact list table of the contacts the filters match. Opening Contatos sends the
+ * filters to the server (kept in the session for the table's sorting and paging) and loads the table; its response carries the total
+ * (`contactsTotal`), which turns the red Excluir button on. The delete posts the filters, one batch at a time until the server says it is
+ * done, behind core's confirmation modal with a box for the word of the language.
  *
  * The first part is plain functions (tested with node: Tests/js/contact-bulk-delete.test.js); `install` is the glue with the page, covered
  * by the browser spec (scripts/<version>/e2e/tests/contact-bulk-delete.spec.js).
  */
 (function (root) {
     'use strict';
-
-    var BAR = '#search-contact-bulk-delete-result';
 
     function fill(text, vars) {
         Object.keys(vars).forEach(function (key) { text = text.replace('%' + key + '%', vars[key]); });
@@ -58,25 +57,19 @@
     }
 
     function install($, Mautic) {
-        var total = 0;      // the total of the counted search
-        var searched = '';  // the search that was counted: the only one the delete may post
+        var total = 0;       // the total of the filters that were counted
+        var counted = false; // true when the table answered for the filters now in the form: the only case the delete may run
 
         function el(id) { return document.getElementById(id); }
 
         // the button is part of the table, which is loaded again at the end: always looked up when used
         function runBtn() { return el('contact-bulk-delete-run'); }
 
-        function barText() {
-            var field = document.querySelector(BAR);
-
-            return field ? field.value.trim() : '';
-        }
-
         function setRunEnabled(enabled) {
             if (runBtn()) { runBtn().disabled = !enabled; }
         }
 
-        // The one alert slot, above the guide text: the count (red, to catch the eye), a failure, the result of the delete.
+        // The one alert slot, above the tabs: the count (red, to catch the eye), a failure, the result of the delete.
         function showBanner(type, text) {
             var banner = el('contact-bulk-delete-banner');
             banner.className = 'alert alert-' + type;
@@ -88,7 +81,15 @@
 
         function text(name) { return el('contact-bulk-delete').getAttribute('data-' + name); }
 
-        function postBatch(search) {
+        /** The filters of the form (leadlist[filters][n][...]): the only part of the page the server reads. */
+        function filtersBody() {
+            return $('form[name="leadlist"]').serializeArray()
+                .filter(function (field) { return field.name.indexOf('leadlist[filters]') === 0; })
+                .map(function (field) { return encodeURIComponent(field.name) + '=' + encodeURIComponent(field.value); })
+                .join('&');
+        }
+
+        function post(url, body) {
             var options = {
                 method: 'POST',
                 credentials: 'same-origin',
@@ -97,39 +98,40 @@
                     'X-CSRF-Token': window.mauticAjaxCsrf, // core's ajax calls send it; the server refuses a POST without it
                     'Content-Type': 'application/x-www-form-urlencoded'
                 },
-                body: 'search=' + encodeURIComponent(search)
+                body: body
             };
 
-            return fetch(text('batch-url'), options).then(function (response) {
+            return fetch(url, options).then(function (response) {
                 if (!response.ok) { throw new Error(response.status); }
 
                 return response.json();
             });
         }
 
-        // The table of the contact list with its bar. Its first load keeps the search in the session; the bar's live search, sorting and
-        // paging read it there.
-        function loadTable() {
-            $.get(text('table-url'), {search: ''}, function (response) {
-                response.target = '#contact-bulk-delete-result';
-                Mautic.processPageContent(response);
-            }).fail(function (request, status, error) { Mautic.processAjaxError(request, status, error); });
-        }
-
-        // The delete is on only for the search whose total came with the table: any change of the bar turns it off until the next answer.
         function reset() {
             setRunEnabled(false);
-            searched = '';
+            counted = false;
         }
 
-        // Core calls this after every load of the table, with the response of the server.
+        // The Contatos tab: the filters go to the server first (the table reads them from the session), then the table loads.
+        function showContacts() {
+            reset();
+            hideBanner();
+            $('#contact-bulk-delete-result').empty();
+            post(text('filters-url'), filtersBody()).then(function (data) {
+                if (!data.filters) { showBanner('info', text('no-filter')); return; }
+                $.get(text('table-url'), {search: ''}, function (response) {
+                    response.target = '#contact-bulk-delete-result';
+                    Mautic.processPageContent(response);
+                }).fail(function (request, status, error) { Mautic.processAjaxError(request, status, error); });
+            }, function () { showBanner('danger', text('error-load')); });
+        }
+
+        // Core calls this after every load of the table (mauticContent contactBulkDeleteContacts), with the response of the server.
         function onTable(response) {
-            if (!el('contact-bulk-delete') || !response || typeof response.contactsSearch !== 'string') { return; }
-            var search = barText();
-            if (response.contactsSearch.trim() !== search) { return; } // the answer of an older text: the newer one is on its way
-            if (!search) { return; } // (the button is already off: the change of the text turned it off)
-            total = response.contactsTotal;
-            searched = search;
+            if (!el('contact-bulk-delete') || !response || typeof response.contactsTotal === 'undefined') { return; }
+            total = Number(response.contactsTotal);
+            counted = true;
             showBanner(total > 0 ? 'danger' : 'info', foundText({none: text('found-none'), one: text('found-one'), many: text('found')}, total));
             $(runBtn()).data('message', fill(text('confirm'), {count: total}));
             setRunEnabled(total > 0);
@@ -147,20 +149,21 @@
         function stop(type, message) {
             el('contact-bulk-delete-progress').hidden = true;
             el('contact-bulk-delete-form').hidden = false;
-            loadTable(); // the table again, from an empty search, with what is left
+            $('#contact-bulk-delete-result').empty();
+            $('a[href="#filters"]').tab('show'); // back to the filters, to look again and repeat
             showBanner(type, message);
         }
 
         function run() {
-            var search = searched;
+            var body = filtersBody();
             reset();
-            // the form (guide, table with its bar and button) gives its place to the progress: the eye has one thing to follow
+            // the form (tabs, table with its button) gives its place to the progress: the eye has one thing to follow
             hideBanner();
             el('contact-bulk-delete-form').hidden = true;
             el('contact-bulk-delete-progress').hidden = false;
             setProgress(0);
 
-            runBatches(function () { return postBatch(search); }, setProgress).then(function (deleted) {
+            runBatches(function () { return post(text('batch-url'), body); }, setProgress).then(function (deleted) {
                 var message = fill(text('done'), {count: deleted});
                 stop('success', message);
                 Mautic.setFlashes(Mautic.addInfoFlashMessage(message));
@@ -170,7 +173,7 @@
         // the confirm button of core's confirmation modal calls this by name
         Mautic.patchesBulkDeleteRun = function () {
             Mautic.dismissConfirmation();
-            if (searched) { run(); }
+            if (counted) { run(); }
         };
 
         // core's modal has the question and the buttons; the box goes between them and keeps the confirm button off until the word is typed
@@ -192,15 +195,18 @@
         }
 
         // core calls this when the page itself has loaded (mauticContent patchesContactBulkDelete)
-        Mautic.patchesContactBulkDeleteOnLoad = function () {
+        Mautic.patchesContactBulkDeleteOnLoad = function (container, response) {
             var box = el('contact-bulk-delete');
             if (!box) { return; }
             total = 0;
-            searched = '';
+            counted = false;
+            // the Filters tab is the one of the segment screen: core's own start of it (add a filter, sort, events of each row)
+            if (typeof Mautic.leadlistOnLoad === 'function') { Mautic.leadlistOnLoad(container, response); }
+            // Enter in a field must not submit the segment form
+            $('form[name="leadlist"]').on('submit', function () { return false; });
             $(box).on('click', '#contact-bulk-delete-run', askTheWord);
-            // a change of the text: the old count and the delete go; the new total comes with the table the live search loads
-            $(box).on('input', BAR, function () { reset(); hideBanner(); });
-            loadTable();
+            $(box).on('shown.bs.tab', '#contact-bulk-delete-contacts-tab', showContacts);
+            $(box).on('shown.bs.tab', 'a[href="#filters"]', function () { reset(); hideBanner(); });
         };
 
         // core calls this after every load of the table (mauticContent contactBulkDeleteContacts), with the response

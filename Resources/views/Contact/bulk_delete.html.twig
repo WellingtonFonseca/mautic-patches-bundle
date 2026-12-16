@@ -4,6 +4,11 @@
   the red Excluir button). The behavior is Resources/js/contact-bulk-delete.js, injected by ContactBulkDeleteScriptSubscriber: core calls
   Mautic.patchesContactBulkDeleteOnLoad when this page loads (mauticContent patchesContactBulkDelete).
 #}
+{% form_theme form with [
+      '@MauticLead/FormTheme/Filter/_leadlist_filters_entry_widget.html.twig',
+      '@MauticLead/FormTheme/Filter/_leadlist_filters_widget.html.twig',
+] %}
+
 {% extends '@MauticCore/Default/content.html.twig' %}
 
 {% block mauticContent %}patchesContactBulkDelete{% endblock %}
@@ -17,6 +22,9 @@
     <div class="col-md-9 bg-auto height-auto bg-white">
         <div class="pa-md" id="contact-bulk-delete"
              data-batch-url="{{ path('mautic_patches_contact_bulk_delete_batch') }}"
+             data-filters-url="{{ path('mautic_patches_contact_bulk_delete_filters') }}"
+             data-error-load="{{ 'mautic.patches.contact_bulk_delete.error.load'|trans }}"
+             data-no-filter="{{ 'mautic.patches.contact_bulk_delete.no_filter'|trans }}"
              data-table-url="{{ path('mautic_patches_contact_bulk_delete_contacts', {'objectId': 0, 'page': 1}) }}"
              data-found="{{ 'mautic.patches.contact_bulk_delete.found'|trans }}"
              data-found-one="{{ 'mautic.patches.contact_bulk_delete.found_one'|trans }}"
@@ -36,8 +44,50 @@
                 <p class="text-muted mt-sm" id="contact-bulk-delete-count"></p>
             </div>
             <div id="contact-bulk-delete-form">
-                <div id="contact-bulk-delete-guide" class="mb-md">{{ 'mautic.patches.contact_bulk_delete.guide'|trans }}</div>
-                <div class="page-list" id="contact-bulk-delete-result"></div>
+                {# the segment form (name leadlist), only for its Filters tab: core's own widgets and script; nothing of it is saved #}
+                {% set index = form.filters.vars.value|length > 0 ? max(form.filters.vars.value|keys) : 0 %}
+                {{ form_start(form) }}
+                <ul class="nav nav-tabs nav-tabs-contained">
+                    <li class="active"><a href="#filters" role="tab" data-toggle="tab">{{ 'mautic.core.filters'|trans }}</a></li>
+                    <li><a href="#contact-bulk-delete-contacts" role="tab" data-toggle="tab" id="contact-bulk-delete-contacts-tab">{{ 'mautic.patches.contact_bulk_delete.tab_contacts'|trans }}</a></li>
+                </ul>
+                <div class="tab-content pa-md">
+                    <div class="tab-pane fade in active bdr-w-0" id="filters">
+                        <div class="alert alert-info"><p>{{ 'mautic.patches.contact_bulk_delete.guide'|trans }}</p></div>
+                        <div class="form-group">
+                            <div class="available-filters mb-md pl-0 col-md-4" data-prototype="{{ form_widget(form.filters.vars.prototype)|e }}" data-index="{{ index + 1 }}">
+                                <select class="chosen form-control" id="available_segment_filters">
+                                    <option value=""></option>
+                                    {% for object, field in form.vars.fields %}
+                                      {% set icon = 'company' == object ? 'building' : 'user' %}
+                                      {% set header = translatorHasId('mautic.lead.' ~ object) ? ('mautic.lead.' ~ object)|trans : object|trans %}
+                                      <optgroup label="{{ header }}">
+                                          {% for value, params in field %}
+                                              {% set operators = params.operators is not empty ? params.operators|json_encode() : '{}' %}
+                                              <option value="{{ value|e }}"
+                                                      id="available_{{ object }}_{{ value }}"
+                                                      data-field-object="{{ object }}"
+                                                      data-field-type="{{ params.properties.type }}"
+                                                      data-field-operators="{{ operators|e }}"
+                                                      class="segment-filter {{ icon }}">
+                                                      {{ params.label|trans }}
+                                              </option>
+                                          {% endfor %}
+                                      </optgroup>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="selected-filters" id="leadlist_filters">
+                            {{ form_widget(form.filters) }}
+                        </div>
+                    </div>
+                    <div class="tab-pane fade bdr-w-0" id="contact-bulk-delete-contacts">
+                        <div class="page-list" id="contact-bulk-delete-result"></div>
+                    </div>
+                </div>
+                {{ form_end(form, {'render_rest': false}) }}
             </div>
         </div>
     </div>

@@ -4,50 +4,79 @@ declare(strict_types=1);
 
 namespace MauticPlugin\MauticPatchesBundle\Service\ContactBulkDelete;
 
+use Mautic\LeadBundle\Entity\LeadList;
 use Mautic\LeadBundle\Model\LeadModel;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Mautic\LeadBundle\Segment\ContactSegmentFilterFactory;
+use Mautic\LeadBundle\Segment\Query\ContactSegmentQueryBuilder;
+use Mautic\LeadBundle\Segment\Query\QueryBuilder;
 
 /**
- * Deletes the contacts of a contact-list search in batches. The search is the one of the contact
- * list. LeadModel::getEntities() gives the repository its translator and current user; without them the search
- * commands (email:x) fail.
+ * Finds and deletes the contacts that match the filters of the bulk delete page. The filters are the ones of a segment (the same
+ * format core saves in a segment), so the contacts are found with the query core uses to build a segment (its filter factory and query
+ * builder): nothing is saved, the segment built here only carries the filters. Anonymous visitors are left out, as the contact list does.
  */
 class ContactBulkDeleter
 {
     private const BATCH_SIZE = 200;
 
-    public function __construct(private LeadModel $leadModel, private TranslatorInterface $translator)
+    public function __construct(private LeadModel $leadModel, private ContactSegmentFilterFactory $filterFactory, private ContactSegmentQueryBuilder $queryBuilder)
     {
     }
 
     /**
-     * What the contact list adds to a search: anonymous visitors are left out unless the search asks for them (core's LeadController).
-     * One rule for the table and the delete, so the two always agree on which contacts a search means.
+     * @param array<int|string, mixed> $filters
      */
-    public function force(string $search): string
+    public function hasFilters(array $filters): bool
     {
-        $anonymous = $this->translator->trans('mautic.lead.lead.searchcommand.isanonymous');
-
-        return str_contains($search, $anonymous) ? '' : ' !'.$anonymous;
+        return [] !== $filters;
     }
 
     /**
-     * Deletes up to $limit contacts of the search. The deleted ones leave the result set, so the next call finds the next ones.
-     * `done` is true when the batch was not full: nothing is left, so the caller does not need one more (empty) request, and the
-     * batch does not pay for a count of the whole search each time.
+     * The ids of one page of the contacts the filters match (ordered by id) and the total.
+     *
+     * @param array<int|string, mixed> $filters
+     *
+     * @return array{ids: int[], count: int}
+     */
+    public function page(array $filters, int $start, int $limit): array
+    {
+        if (!$this->hasFilters($filters)) {
+            return ['ids' => [], 'count' => 0];
+        }
+
+        $query = $this->query($filters);
+        $total = clone $query;
+        $total->resetQueryPart('select');
+        $total->select('COUNT(DISTINCT l.id)');
+        $count = (int) $total->executeQuery()->fetchOne();
+
+        // a join can repeat a contact
+        $query->select('DISTINCT l.id');
+        $query->orderBy('l.id', 'ASC');
+        $query->setFirstResult($start);
+        $query->setMaxResults($limit);
+
+        return ['ids' => array_map('intval', $query->executeQuery()->fetchFirstColumn()), 'count' => $count];
+    }
+
+    /**
+     * Deletes up to $limit contacts the filters match. The deleted ones leave the result set, so the next call finds the next ones.
+     * `done` is true when the batch was not full: nothing is left.
+     *
+     * @param array<int|string, mixed> $filters
      *
      * @return array{deleted: int, done: bool}
      *
-     * @throws \InvalidArgumentException when the search is blank
+     * @throws \InvalidArgumentException when there is no filter
      */
-    public function deleteBatch(string $search, int $limit = self::BATCH_SIZE): array
+    public function deleteBatch(array $filters, int $limit = self::BATCH_SIZE): array
     {
-        // A blank search matches every contact. The controller answers 400 first; this is the second layer, so that no caller can delete them all.
-        if ('' === trim($search)) {
-            throw new \InvalidArgumentException('A blank search matches every contact: nothing is deleted.');
+        // No filter matches every contact. The controller answers 400 first; this is the second layer, so that no caller can delete them all.
+        if (!$this->hasFilters($filters)) {
+            throw new \InvalidArgumentException('No filter matches every contact: nothing is deleted.');
         }
 
-        $ids = array_keys($this->leadModel->getEntities($this->query($search, $limit)));
+        $ids = $this->page($filters, 0, $limit)['ids'];
 
         if ([] === $ids) {
             return ['deleted' => 0, 'done' => true];
@@ -59,16 +88,18 @@ class ContactBulkDeleter
     }
 
     /**
-     * @return array<string, mixed>
+     * @param array<int|string, mixed> $filters
      */
-    private function query(string $search, int $limit): array
+    private function query(array $filters): QueryBuilder
     {
-        return [
-            'filter'     => ['string' => $search, 'force' => $this->force($search)],
-            'start'      => 0,
-            'limit'      => $limit,
-            'orderBy'    => 'l.id',
-            'orderByDir' => 'ASC',
-        ];
+        $segment = new LeadList();
+        $segment->setFilters(array_values($filters));
+
+        // the id 0 is no segment: nothing to resolve (a segment id would look up the segments it depends on)
+        $query = $this->queryBuilder->assembleContactsSegmentQueryBuilder(0, $this->filterFactory->getSegmentFilters($segment));
+        // anonymous visitors are not contacts of the list (core's excludeVisitors of the segment build)
+        $query->andWhere($query->expr()->isNotNull('l.date_identified'));
+
+        return $query;
     }
 }

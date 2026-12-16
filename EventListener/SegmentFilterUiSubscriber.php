@@ -29,6 +29,8 @@ class SegmentFilterUiSubscriber implements EventSubscriberInterface
 {
     public const PARAMETER = 'patches_segment_filters_ui';
     public const ROUTE     = 'mautic_segment_action';
+    // the bulk delete page draws the same Filters tab (its form is the segment form, never saved)
+    public const BULK_DELETE_ROUTE = 'mautic_patches_contact_bulk_delete';
 
     // one row on the 12 slots, as the filter of Mautic's list had it: E/OU 1, field name 4, condition 2, value with the badges 5 (each box keeps an 8px gap inside its slots)
     // the floating add bar of the segment filters (used by the new screen only)
@@ -141,7 +143,7 @@ class SegmentFilterUiSubscriber implements EventSubscriberInterface
         }
 
         $route = $this->requestStack?->getCurrentRequest()?->attributes->get('_route');
-        if (null !== $route && self::ROUTE !== $route) {
+        if (null !== $route && self::ROUTE !== $route && self::BULK_DELETE_ROUTE !== $route) {
             return;
         }
 

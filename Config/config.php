@@ -175,6 +175,12 @@ return [
                 'requirements' => ['objectId' => '\\d+', 'page' => '\\d+'],
                 'defaults'     => ['objectId' => 0, 'page' => 1],
             ],
+            // The filters of the Filters tab: kept for the table, and the count of what they match.
+            'mautic_patches_contact_bulk_delete_filters' => [
+                'path'       => '/contacts-bulk-delete/filters',
+                'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\ContactBulkDeleteController::filtersAction',
+                'method'     => 'POST',
+            ],
             'mautic_patches_contact_bulk_delete_batch' => [
                 'path'       => '/contacts-bulk-delete/batch',
                 'controller' => 'MauticPlugin\\MauticPatchesBundle\\Controller\\ContactBulkDeleteController::deleteAction',

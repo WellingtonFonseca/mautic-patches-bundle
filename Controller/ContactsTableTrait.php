@@ -42,13 +42,14 @@ trait ContactsTableTrait
      * @param array{
      *     entityId: int, page: int, sessionVar: string, route: string, container: string,
      *     permission: string|string[], joinTable?: string, idColumn?: string, contactFilter?: array<int|string, int|array<string, bool|string>>,
-     *     orderBy: string, orderByDir?: string, additionalJoins?: array<int, array<string, string>>, routeId?: int, toolbarActions?: string, forceFilter?: callable(string): string
+     *     orderBy: string, orderByDir?: string, additionalJoins?: array<int, array<string, string>>, routeId?: int, toolbarActions?: string, forceFilter?: callable(string): string, ids?: callable(int, int): array{ids: int[], count: int}
      * } $spec container = the selector of the tab pane the table is loaded into (the target of sorting/paging);
      *         orderByDir = the direction of the default order (DESC); additionalJoins = extra joins of the query (core's format);
      *         routeId = the `objectId` of the route, when it is not the id the join table is filtered by (entityId);
      *         forceFilter = the `force` part of the search for a given search text (the contact list's own rule);
      *         toolbarActions = HTML of buttons at the end of the search bar (the place of "Novo" in the contact list);
-     *         no joinTable = every contact of the search, like the contact list (the bulk delete page)
+     *         ids = the contacts of a page come from this callable (start, limit), not from a search;
+         no joinTable = every contact of the search, like the contact list (the bulk delete page)
      */
     private function contactsTable(Request $request, PageHelperFactoryInterface $pageHelperFactory, array $spec)
     {
@@ -73,6 +74,7 @@ trait ContactsTableTrait
             'outer'         => $outer,
             'toolbar'       => $withBar,
             'toolbarActions' => $spec['toolbarActions'] ?? '',
+            'noSearch'      => isset($spec['ids']),
             'searchId'      => 'search-'.ltrim($outer, '#'),
             'searchValue'   => '',
             'searchAction'  => $baseUrl,
@@ -159,6 +161,25 @@ trait ContactsTableTrait
      */
     private function findContacts(array $spec, array $query): array
     {
+        if (isset($spec['ids'])) {
+            // The contacts of one page are the ones `ids` names (the bulk delete page: the contacts the filters match); the order is kept.
+            $page = $spec['ids']($query['start'], $query['limit']);
+
+            if ([] === $page['ids']) {
+                return ['results' => [], 'count' => $page['count']];
+            }
+
+            $found = $this->getModel('lead')->getEntities([
+                'filter'     => ['force' => [['column' => 'l.id', 'expr' => 'in', 'value' => $page['ids']]]],
+                'start'      => 0,
+                'limit'      => count($page['ids']),
+                'orderBy'    => $query['orderBy'],
+                'orderByDir' => $query['orderByDir'],
+            ]);
+
+            return ['results' => $found, 'count' => $page['count']];
+        }
+
         if (!isset($spec['joinTable'])) {
             // The contact list's own query (the model gives its repository the translator and the user for the search commands).
             return $this->getModel('lead')->getEntities($query);
