@@ -74,7 +74,6 @@ trait ContactsTableTrait
             'outer'         => $outer,
             'toolbar'       => $withBar,
             'toolbarActions' => $spec['toolbarActions'] ?? '',
-            'noSearch'      => false,
             'searchId'      => 'search-'.ltrim($outer, '#'),
             'searchValue'   => '',
             'searchAction'  => $baseUrl,
