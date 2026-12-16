@@ -32,32 +32,68 @@ class ContactBulkDeleter
     }
 
     /**
-     * The ids of one page of the contacts the filters match (ordered by id) and the total.
+     * The ids of one page of the contacts the filters match, in the order asked (the contact list's own sort; id ascending by default),
+     * and the total.
      *
      * @param array<int|string, mixed> $filters
      *
      * @return array{ids: int[], count: int}
      */
-    public function page(array $filters, int $start, int $limit): array
+    public function page(array $filters, int $start, int $limit, string $orderBy = 'l.id', string $orderByDir = 'ASC'): array
     {
         if (!$this->hasFilters($filters)) {
             return ['ids' => [], 'count' => 0];
         }
 
-        $query = $this->query($filters);
-        $total = clone $query;
+        return ['ids' => $this->ids($filters, $start, $limit, $orderBy, $orderByDir), 'count' => $this->count($filters)];
+    }
+
+    /**
+     * How many contacts the filters match.
+     *
+     * @param array<int|string, mixed> $filters
+     */
+    public function count(array $filters): int
+    {
+        if (!$this->hasFilters($filters)) {
+            return 0;
+        }
+
+        $total = $this->query($filters);
         $total->resetQueryPart('select');
         $total->select('COUNT(DISTINCT l.id)');
-        $count = (int) $total->executeQuery()->fetchOne();
 
-        // a join can repeat a contact
-        $query->select('DISTINCT l.id');
-        $query->orderBy('l.id', 'ASC');
-        $query->setFirstResult($start);
-        // (the biggest limit means every id: the search of the table narrows them)
-        $query->setMaxResults(PHP_INT_MAX === $limit ? null : $limit);
+        return (int) $total->executeQuery()->fetchOne();
+    }
 
-        return ['ids' => array_map('intval', $query->executeQuery()->fetchFirstColumn()), 'count' => $count];
+    /**
+     * The SQL of the query that selects the ids the filters match (the parameters written in), to narrow another query to them: the
+     * table's search runs in the database over these contacts, never over a list of ids held in PHP. Empty when there is no filter.
+     *
+     * @param array<int|string, mixed> $filters
+     */
+    public function idsSql(array $filters): string
+    {
+        if (!$this->hasFilters($filters)) {
+            return '';
+        }
+
+        $query = $this->query($filters);
+        $query->resetQueryPart('select');
+        $query->select('l.id');
+        $connection = $query->getConnection();
+        $params     = $query->getParameters();
+
+        return (string) preg_replace_callback('/:(\w+)/', static function (array $m) use ($params, $connection): string {
+            if (!array_key_exists($m[1], $params)) {
+                return $m[0];
+            }
+
+            $value  = $params[$m[1]];
+            $quote  = static fn ($v): string => null === $v ? 'NULL' : (is_bool($v) ? (string) (int) $v : (is_int($v) || is_float($v) ? (string) $v : (string) $connection->quote((string) $v)));
+
+            return is_array($value) ? implode(',', array_map($quote, $value ?: [null])) : $quote($value);
+        }, $query->getSQL());
     }
 
     /**
@@ -77,7 +113,8 @@ class ContactBulkDeleter
             throw new \InvalidArgumentException('No filter matches every contact: nothing is deleted.');
         }
 
-        $ids = $this->page($filters, 0, $limit)['ids'];
+        // the ids only: no count per batch
+        $ids = $this->ids($filters, 0, $limit);
 
         if ([] === $ids) {
             return ['deleted' => 0, 'done' => true];
@@ -86,6 +123,33 @@ class ContactBulkDeleter
         $this->leadModel->deleteEntities($ids);
 
         return ['deleted' => count($ids), 'done' => count($ids) < $limit];
+    }
+
+    /**
+     * @param array<int|string, mixed> $filters
+     *
+     * @return int[]
+     */
+    private function ids(array $filters, int $start, int $limit, string $orderBy = 'l.id', string $orderByDir = 'ASC'): array
+    {
+        $query = $this->query($filters);
+        // a join can repeat a contact
+        $query->select('DISTINCT l.id');
+        // only a column of the contact table (l.something), else the id: the sort comes from the session
+        $column = 1 === preg_match('/^l\.[a-z0-9_]+$/', $orderBy) ? $orderBy : 'l.id';
+        if ('l.id' !== $column) {
+            // the sort column must be in the select of a DISTINCT query
+            $query->addSelect($column);
+        }
+        $query->orderBy($column, 'DESC' === strtoupper($orderByDir) ? 'DESC' : 'ASC');
+        if ('l.id' !== $column) {
+            $query->addOrderBy('l.id', 'ASC');
+        }
+        $query->setFirstResult($start);
+        // (the biggest limit means every id)
+        $query->setMaxResults(PHP_INT_MAX === $limit ? null : $limit);
+
+        return array_map('intval', $query->executeQuery()->fetchFirstColumn());
     }
 
     /**

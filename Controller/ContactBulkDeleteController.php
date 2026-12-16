@@ -65,9 +65,14 @@ class ContactBulkDeleteController extends CommonController
         }
 
         $filters = $this->filtersOf($request, $listModel, $formFactory);
+
+        if (null === $filters) {
+            return new JsonResponse(['error' => 'invalid_filters'], Response::HTTP_BAD_REQUEST);
+        }
+
         $request->getSession()->set(self::SESSION_FILTERS, $filters);
 
-        return new JsonResponse(['filters' => count($filters), 'total' => $deleter->page($filters, 0, 1)['count']]);
+        return new JsonResponse(['filters' => count($filters), 'total' => $deleter->count($filters)]);
     }
 
     /**
@@ -91,7 +96,8 @@ class ContactBulkDeleteController extends CommonController
             'permission'     => self::PERMISSION,
             'orderBy'        => 'l.id',
             'orderByDir'     => 'ASC',
-            'ids'            => static fn (int $start, int $limit): array => $deleter->page($filters, $start, $limit),
+            'ids'            => static fn (int $start, int $limit, string $orderBy, string $orderByDir): array => $deleter->page($filters, $start, $limit, $orderBy, $orderByDir),
+            'idsSql'         => static fn (): string => $deleter->idsSql($filters),
             'toolbarActions' => $this->renderView('@MauticPatches/Contact/bulk_delete_button.html.twig'),
         ]);
     }
@@ -105,6 +111,10 @@ class ContactBulkDeleteController extends CommonController
         }
 
         $filters = $this->filtersOf($request, $listModel, $formFactory);
+
+        if (null === $filters) {
+            return new JsonResponse(['error' => 'invalid_filters'], Response::HTTP_BAD_REQUEST);
+        }
 
         if (!$deleter->hasFilters($filters)) {
             return new JsonResponse(['error' => 'no_filter'], Response::HTTP_BAD_REQUEST);
@@ -126,14 +136,19 @@ class ContactBulkDeleteController extends CommonController
      * The filters the form of the Filters tab posted (leadlist[filters][n][...]), read as core reads them to save a segment (the form's
      * own transformers), without saving anything.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array<string, mixed>>|null null when the form does not accept the filters (an incomplete or invalid row)
      */
-    private function filtersOf(Request $request, ListModel $listModel, FormFactoryInterface $formFactory): array
+    private function filtersOf(Request $request, ListModel $listModel, FormFactoryInterface $formFactory): ?array
     {
         $segment = new LeadList();
         $form    = $listModel->createForm($segment, $formFactory, null, ['csrf_protection' => false]);
         $data    = $request->request->all('leadlist');
         $form->submit(['filters' => $data['filters'] ?? []], false);
+
+        // only the filters count: the other fields of the segment form (name...) are not posted here
+        if (!$form->get('filters')->isValid()) {
+            return null;
+        }
 
         return array_values($segment->getFilters());
     }

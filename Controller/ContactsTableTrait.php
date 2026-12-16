@@ -42,7 +42,7 @@ trait ContactsTableTrait
      * @param array{
      *     entityId: int, page: int, sessionVar: string, route: string, container: string,
      *     permission: string|string[], joinTable?: string, idColumn?: string, contactFilter?: array<int|string, int|array<string, bool|string>>,
-     *     orderBy: string, orderByDir?: string, additionalJoins?: array<int, array<string, string>>, routeId?: int, toolbarActions?: string, forceFilter?: callable(string): string, ids?: callable(int, int): array{ids: int[], count: int}
+     *     orderBy: string, orderByDir?: string, additionalJoins?: array<int, array<string, string>>, routeId?: int, toolbarActions?: string, forceFilter?: callable(string): string, ids?: callable(int, int, string, string): array{ids: int[], count: int}, idsSql?: callable(): string
      * } $spec container = the selector of the tab pane the table is loaded into (the target of sorting/paging);
      *         orderByDir = the direction of the default order (DESC); additionalJoins = extra joins of the query (core's format);
      *         routeId = the `objectId` of the route, when it is not the id the join table is filtered by (entityId);
@@ -162,26 +162,38 @@ trait ContactsTableTrait
     {
         if (isset($spec['ids'])) {
             // The contacts are the ones `ids` names (the bulk delete page: the contacts the filters match). A search in the bar narrows
-            // them: the search runs on the contact list's own query, limited to those ids (filters AND search, one result).
+            // them in the database: the search runs on the contact list's own query, limited by the SQL of the filters (a subquery;
+            // filters AND search, one result).
             $search = (string) ($query['filter']['string'] ?? '');
-            $page   = '' === $search ? $spec['ids']($query['start'], $query['limit']) : ['ids' => $spec['ids'](0, PHP_INT_MAX)['ids'], 'count' => 0];
+
+            if ('' !== $search) {
+                $sql = $spec['idsSql']();
+
+                if ('' === $sql) {
+                    return ['results' => [], 'count' => 0];
+                }
+
+                /** @var LeadRepository $repo */
+                $repo = $this->getModel('lead')->getRepository();
+                $qb   = $repo->getEntitiesDbalQueryBuilder();
+                $qb->andWhere('l.id IN ('.$sql.')');
+
+                return $this->getModel('lead')->getEntities(['qb' => $qb] + $query);
+            }
+
+            // the page is cut and ordered by the database (the sort of the table), then read in the same order
+            $page = $spec['ids']($query['start'], $query['limit'], (string) $query['orderBy'], (string) $query['orderByDir']);
 
             if ([] === $page['ids']) {
                 return ['results' => [], 'count' => $page['count']];
             }
 
-            $force = [['column' => 'l.id', 'expr' => 'in', 'value' => $page['ids']]];
+            $found = $this->getModel('lead')->getEntities([
+                'filter' => ['force' => [['column' => 'l.id', 'expr' => 'in', 'value' => $page['ids']]]], 'start' => 0, 'limit' => count($page['ids']),
+                'orderBy' => $query['orderBy'], 'orderByDir' => $query['orderByDir'],
+            ]);
 
-            if ('' === $search) {
-                $found = $this->getModel('lead')->getEntities([
-                    'filter' => ['force' => $force], 'start' => 0, 'limit' => count($page['ids']),
-                    'orderBy' => $query['orderBy'], 'orderByDir' => $query['orderByDir'],
-                ]);
-
-                return ['results' => $found, 'count' => $page['count']];
-            }
-
-            return $this->getModel('lead')->getEntities(['filter' => ['string' => $search, 'force' => $force]] + $query);
+            return ['results' => $found, 'count' => $page['count']];
         }
 
         if (!isset($spec['joinTable'])) {

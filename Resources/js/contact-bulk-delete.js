@@ -108,7 +108,11 @@
             });
         }
 
+        // each leaving of a tab or new count bumps it: an answer of an older count finds another number and drops itself
+        var sequence = 0;
+
         function reset() {
+            sequence++;
             setRunEnabled(false);
             counted = false;
         }
@@ -116,19 +120,22 @@
         // The Contatos tab: the filters go to the server first (the table reads them from the session), then the table loads.
         function showContacts() {
             reset();
+            var token = sequence;
             hideBanner();
             $('#contact-bulk-delete-result').empty();
             post(text('filters-url'), filtersBody()).then(function (data) {
+                if (token !== sequence) { return; } // the tab was left (or counted again) meanwhile: this answer is stale
                 if (!data.filters) { showBanner('info', text('no-filter')); return; }
                 // the total is the one of the FILTERS: what the delete takes. The search of the table only narrows what is shown.
                 total = Number(data.total);
                 counted = true;
                 showBanner(total > 0 ? 'danger' : 'info', foundText({none: text('found-none'), one: text('found-one'), many: text('found')}, total));
                 $.get(text('table-url'), {search: ''}, function (response) {
+                    if (token !== sequence) { return; }
                     response.target = '#contact-bulk-delete-result';
                     Mautic.processPageContent(response);
                 }).fail(function (request, status, error) { Mautic.processAjaxError(request, status, error); });
-            }, function () { showBanner('danger', text('error-load')); });
+            }, function () { if (token === sequence) { showBanner('danger', text('error-load')); } });
         }
 
         // Core calls this after every load of the table (mauticContent contactBulkDeleteContacts): the button is part of the table, so it
