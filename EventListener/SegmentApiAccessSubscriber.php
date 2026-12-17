@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticPatchesBundle\EventListener;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Mautic\ApiBundle\Helper\BatchIdToEntityHelper;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\LeadBundle\Controller\Api\ListApiController;
 use Mautic\LeadBundle\Entity\LeadList;
@@ -82,25 +83,40 @@ class SegmentApiAccessSubscriber implements EventSubscriberInterface
     private function canEditBatch(Request $request): bool
     {
         $items = $request->request->all();
-
         $isPut = 'PUT' === $request->getMethod();
 
-        foreach ($items as $item) {
-            if (!\is_array($item)) {
-                // Fail closed: a PUT item core cannot match to an entity may create one.
-                if ($isPut && !$this->security->isGranted(self::CREATE)) {
+        // Mirror core (FetchCommonApiController::getBatchEntities + editEntitiesAction): same id extraction,
+        // same entity lookup, same key mapping, so the item we check is the entity core will edit.
+        $helper = new BatchIdToEntityHelper($items);
+        $ids    = $helper->getIds();
+        $found  = [];
+
+        if ($helper->hasIds()) {
+            foreach ($ids as $id) {
+                if (!\is_scalar($id)) {
+                    return false; // fail closed: core cannot match it either
+                }
+            }
+
+            $found = $this->em->getRepository(LeadList::class)->findBy(['id' => $ids]);
+        }
+
+        $helper->setIsAssociative(true);
+        $map = $helper->orderByOriginalKey($found);
+
+        foreach ($items as $key => $_) {
+            $segment = $map[$key] ?? null;
+
+            if ($segment instanceof LeadList) {
+                if (!$this->security->hasEntityAccess(self::OWN, self::OTHER, $segment->getCreatedBy())) {
                     return false;
                 }
 
                 continue;
             }
 
-            $rawId = $item['id'] ?? null;
-            // Core matches the raw id string; only a canonical integer id is an existing segment.
-            $canonical = \is_int($rawId) || (\is_string($rawId) && ctype_digit($rawId) && (string) (int) $rawId === $rawId);
-            $id        = $canonical ? (int) $rawId : 0;
-
-            if (!$this->canEdit($request, $id, $isPut)) {
+            // Core answers 404 on PATCH; a PUT creates the segment, so it needs the create permission.
+            if ($isPut && !$this->security->isGranted(self::CREATE)) {
                 return false;
             }
         }
