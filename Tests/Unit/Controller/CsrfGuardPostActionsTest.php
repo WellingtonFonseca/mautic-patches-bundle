@@ -11,6 +11,9 @@ use MauticPlugin\MauticPatchesBundle\Service\CampaignRebuilder;
 use MauticPlugin\MauticPatchesBundle\Service\ContactBulkDelete\ContactBulkDeleter;
 use MauticPlugin\MauticPatchesBundle\Service\SegmentRebuilder;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+use Mautic\LeadBundle\Model\ListModel;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -93,13 +96,20 @@ class CsrfGuardPostActionsTest extends TestCase
     public function testBulkDelete(string $case, array $server, array $post, bool $valid): void
     {
         $deleter = $this->createMock(ContactBulkDeleter::class);
-        $deleter->expects($valid ? $this->once() : $this->never())->method('deleteBatch')->with('email:x')->willReturn(['deleted' => 1]);
+        $deleter->expects($valid ? $this->once() : $this->never())->method('deleteBatch')->with([])->willReturn(['deleted' => 1]);
+        $deleter->method('hasFilters')->willReturn(true);
+        $filtersForm = $this->createMock(FormInterface::class);
+        $filtersForm->method('isValid')->willReturn(true);
+        $form = $this->createMock(FormInterface::class);
+        $form->method('get')->willReturn($filtersForm);
+        $listModel = $this->createMock(ListModel::class);
+        $listModel->method('createForm')->willReturn($form);
         $security = $this->createMock(CorePermissions::class);
         $security->method('isGranted')->willReturn(true);
         $c = (new \ReflectionClass(ContactBulkDeleteControllerCsrfDouble::class))->newInstanceWithoutConstructor();
         (new \ReflectionProperty($c, 'security'))->setValue($c, $security);
 
-        $r = $c->deleteAction($this->request($server, $post), $deleter);
+        $r = $c->deleteAction($this->request($server, $post), $listModel, $this->createMock(FormFactoryInterface::class), $deleter);
 
         if ($valid) {
             $this->assertSame(200, $r->getStatusCode());
@@ -117,7 +127,7 @@ class CsrfGuardPostActionsTest extends TestCase
         $c = (new \ReflectionClass(ContactBulkDeleteControllerCsrfDouble::class))->newInstanceWithoutConstructor();
         (new \ReflectionProperty($c, 'security'))->setValue($c, $security);
 
-        $r = $c->deleteAction($this->request(['HTTP_X_CSRF_TOKEN' => 'good'], []), $deleter);
+        $r = $c->deleteAction($this->request(['HTTP_X_CSRF_TOKEN' => 'good'], []), $this->createMock(ListModel::class), $this->createMock(FormFactoryInterface::class), $deleter);
 
         $this->assertSame('{"error":"access_denied"}', $r->getContent());
     }
