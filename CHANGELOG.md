@@ -2,6 +2,9 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-17
+- API de segmentos: criar segmento agora exige a permissão de criar, e editar exige editar os próprios ou editar os de outros (conforme quem criou o segmento). Sem a permissão, a API responde 403; em edição em lote, se um item não for permitido, nada é salvo
+
 ## 2026-12-16
 <!-- v0.33.0 -->
 - Excluir em lote: a página agora tem a aba Filtros, igual à do segmento (campo, condição e valor), e a aba Contatos com a tabela de quem será excluído. Sem nenhum filtro, nada é contado nem excluído
