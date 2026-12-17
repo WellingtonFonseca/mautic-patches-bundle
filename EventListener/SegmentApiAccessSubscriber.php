@@ -93,8 +93,9 @@ class SegmentApiAccessSubscriber implements EventSubscriberInterface
 
         if ($helper->hasIds()) {
             foreach ($ids as $id) {
-                if (!\is_scalar($id)) {
-                    return false; // fail closed: core cannot match it either
+                // fail closed: core binds ids as strings, so only canonical positive ints may reach findBy
+                if (!(\is_int($id) && $id > 0) && !(\is_string($id) && 1 === preg_match('/^[1-9][0-9]*$/', $id))) {
+                    return false;
                 }
             }
 
