@@ -83,12 +83,24 @@ class SegmentApiAccessSubscriber implements EventSubscriberInterface
     {
         $items = $request->request->all();
 
+        $isPut = 'PUT' === $request->getMethod();
+
         foreach ($items as $item) {
             if (!\is_array($item)) {
+                // Fail closed: a PUT item core cannot match to an entity may create one.
+                if ($isPut && !$this->security->isGranted(self::CREATE)) {
+                    return false;
+                }
+
                 continue;
             }
 
-            if (!$this->canEdit($request, (int) ($item['id'] ?? 0), 'PUT' === $request->getMethod())) {
+            $rawId = $item['id'] ?? null;
+            // Core matches the raw id string; only a canonical integer id is an existing segment.
+            $canonical = \is_int($rawId) || (\is_string($rawId) && ctype_digit($rawId) && (string) (int) $rawId === $rawId);
+            $id        = $canonical ? (int) $rawId : 0;
+
+            if (!$this->canEdit($request, $id, $isPut)) {
                 return false;
             }
         }
