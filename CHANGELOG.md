@@ -3,6 +3,7 @@
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
 ## 2026-12-17
+<!-- v0.34.0 -->
 - API de segmentos: criar segmento agora exige a permissão de criar, e editar exige editar os próprios ou editar os de outros (conforme quem criou o segmento). Sem a permissão, a API responde 403; em edição em lote, se um item não for permitido, nada é salvo
 
 ## 2026-12-16
