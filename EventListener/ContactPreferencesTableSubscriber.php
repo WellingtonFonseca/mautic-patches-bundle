@@ -43,6 +43,7 @@ class ContactPreferencesTableSubscriber implements EventSubscriberInterface
         $t = ':root .patches-prefs-panel';
 
         return $width
+            .':root form[name="lead_contact_frequency_rules"] #channels table.table:not([data-patches-prefs]),:root form[name="contact_channels"] table.table:not([data-patches-prefs]){visibility:hidden}'
             .$t.'{margin-top:15px}'
             .$t.' .patches-prefs-table{width:100%;table-layout:fixed}'
             .$t.' .patches-prefs-table :is(th,td){vertical-align:middle;overflow-wrap:anywhere}'
@@ -53,7 +54,7 @@ class ContactPreferencesTableSubscriber implements EventSubscriberInterface
             .$t.' .patches-prefs-freq-cell{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}'
             .$t.' .patches-prefs-freq-cell>div,'.$t.' .patches-prefs-freq-cell .pull-left,'.$t.' .patches-prefs-freq-cell [id^="frequency_"]>div'
             .'{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;float:none;width:auto}'
-            .$t.' .patches-prefs-freq-cell [id^="frequency_"]{display:flex!important;flex-wrap:nowrap;align-items:center;gap:8px;float:none}'
+            .$t.' .patches-prefs-freq-cell [id^="frequency_"]{display:flex!important;flex-wrap:nowrap;align-items:center;gap:8px;float:none;height:auto!important;overflow:visible!important;opacity:1!important;margin:0!important;padding:0!important;visibility:visible!important}'
             .$t.' input[type=radio]{display:none!important}'
             .$t.' input[type=checkbox]{margin:0;width:auto}'
             .$t.' label{position:static;margin:0;white-space:nowrap;float:none;width:auto}'
