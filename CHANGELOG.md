@@ -6,6 +6,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 <!-- v0.34.1 -->
 - Modais de preferências do contato (um contato e o Alterar Preferências do cabeçalho da lista): agora mostram uma tabela de canais (Alterar, Preferido, Ativo, Canais, Frequência), com a mesma largura do modal de detalhes do segmento
 - Alterar Preferências em lote: só os canais marcados com Alterar são mudados; os outros ficam como estão
+- Alterar Preferências em lote: mudar só a frequência (período escolhido) ou só a data de pausa (seletor de data) agora marca Alterar e salva; o Ativo do cabeçalho atualiza o Preferido de cada linha; o canal preferido só é aplicado quando você muda o Preferido
 
 ## 2026-12-17
 <!-- v0.34.0 -->
