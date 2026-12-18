@@ -19,6 +19,7 @@
 
     function cell(row, node, cls) { var td = el('td', cls); if (node) { td.appendChild(node); } row.appendChild(td); return td; }
 
+    var mq = null; // mQuery, handed to install()
     function build(form, many, texts) {
         var host = form.querySelector('#channels') || form;
         var old = host.querySelector('table.table');
@@ -70,6 +71,7 @@
 
             function sync() { if (radio) { pref.disabled = radio.disabled; pref.checked = radio.checked; } }
             active.addEventListener('click', function () { setTimeout(sync, 0); });
+            active.addEventListener('change', function () { setTimeout(sync, 0); });
             pref.addEventListener('change', function () {
                 proxies.forEach(function (p) { if (p[0] !== pref) { p[0].checked = false; p[1].checked = false; } });
                 if (radio) { radio.checked = pref.checked; }
@@ -79,7 +81,7 @@
                 tr.addEventListener('change', touch);
                 tr.addEventListener('input', touch);
                 // chosen / the date picker fire jQuery-only events that never reach addEventListener
-                if (root.jQuery) { root.jQuery(tr).on('change input dp.change', function (e) { if (e.target !== alter) { alter.checked = true; mark(); } }); }
+                if (mq) { mq(tr).on('change input dp.change', function (e) { if (e.target !== alter) { alter.checked = true; mark(); } }); }
                 alter.addEventListener('change', mark);
                 pref.addEventListener('change', function () { preferredTouched.value = '1'; });
             }
@@ -95,8 +97,6 @@
                 box.checked = all.checked;
                 if (root.Mautic && root.Mautic.setPreferredChannel) { root.Mautic.setPreferredChannel(box.value); }
                 box.dispatchEvent(new root.Event('change', {bubbles: true}));
-                var rowEl = box.closest('tr.patches-prefs-row');
-                if (rowEl && root.jQuery) { root.jQuery(rowEl).trigger('change'); }
             });
         });
         table.appendChild(body);
@@ -118,6 +118,7 @@
         install: function ($, texts) {
             if (root.mauticPatchesPrefsInstalled) { return; }
             root.mauticPatchesPrefsInstalled = true;
+            mq = $;
             var run = function () { scan(texts); };
             $(doc).on('shown.bs.modal', '#MauticSharedModal', function () { run(); setTimeout(run, 300); });
             $(doc).ajaxComplete(run);
