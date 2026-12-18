@@ -4,6 +4,7 @@ Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD`
 
 ## 2026-12-18
 <!-- v0.34.2 -->
+- Segmento (aba Filtros dos detalhes e modal de detalhes): os filtros agora aparecem com o mesmo design da tela Editar, somente leitura, sem os botões de mover, remover, clonar e duplicar
 - Modais de preferências do contato (um contato e o Alterar Preferências do cabeçalho da lista): agora mostram uma tabela de canais (Alterar, Preferido, Ativo, Canais, Frequência), com a mesma largura do modal de detalhes do segmento
 - Alterar Preferências em lote: só os canais marcados com Alterar são mudados; os outros ficam como estão
 - Alterar Preferências em lote: mudar só a frequência (período escolhido) ou só a data de pausa (seletor de data) agora marca Alterar e salva; o Ativo do cabeçalho atualiza o Preferido de cada linha; o canal preferido só é aplicado quando você muda o Preferido
