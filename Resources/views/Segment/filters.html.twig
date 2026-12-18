@@ -1,26 +1,33 @@
-{# The "Filtros" tab of the segment page: the filters the segment applies, read-only. rows = SegmentFilterPresenter::present(). #}
+{# The "Filtros" tab of the segment page and of its details modal: the filters the segment applies, read-only, drawn like the rows of the edit screen (segment-filter-ui.js: same classes and the same STYLE) without the move / clone / duplicate / remove badges and the add bar. rows = SegmentFilterPresenter::present(). #}
 {% if rows|length > 0 %}
-    <div class="table-responsive">
-        <table class="table table-hover mb-0 segment-filters-table">
-            <thead>
-                <tr>
-                    <th style="width: 6%"></th>
-                    <th>{{ 'mautic.patches.segment.filters.field'|trans }}</th>
-                    <th>{{ 'mautic.patches.segment.filters.operator'|trans }}</th>
-                    <th>{{ 'mautic.core.value'|trans }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in rows %}
-                    <tr>
-                        <td class="text-muted">{% if not loop.first %}{{ ('mautic.core.'~row.glue)|trans }}{% endif %}</td>
-                        <td>{{ row.field }}</td>
-                        <td>{{ row.operator }}</td>
-                        <td>{% if row.values|length > 0 %}{% for value in row.values %}<span class="label label-gray segment-filter-badge" style="display: inline-block; margin: 0 4px 4px 0; padding: 4px 8px; font-size: 12px; font-weight: normal; white-space: normal; text-align: left;">{{ value }}</span>{% endfor %}{% else %}{{ row.value }}{% endif %}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <style>{{ constant('MauticPlugin\\MauticPatchesBundle\\EventListener\\SegmentFilterUiSubscriber::STYLE')|raw }}.patches-sf-ro .patches-sf-main>.patches-sf-move{display:none}.patches-sf-ro .patches-sf-head__move,.patches-sf-ro .patches-sf-head__actions{display:none}.patches-sf-ro .patches-sf-value{display:block}.patches-sf-ro .patches-sf-valuecell{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:34px;box-sizing:border-box;padding:3px 8px}.patches-sf-ro .patches-sf-valuecell.form-control{height:auto}.patches-sf-ro .patches-sf-valuecell .label{margin:0;padding:4px 8px;font-size:12px;font-weight:normal;white-space:normal;text-align:left}.patches-sf-ro .form-control[readonly]{cursor:default}</style>
+    <div class="patches-sf patches-sf-ro segment-filters-table">
+        {% for row in rows %}
+            {% set joined = not loop.first and row.glue == 'and' %}
+            {% set next_joined = not loop.last and rows[loop.index].glue == 'and' %}
+            {% if not joined %}
+                <div class="patches-sf-head" aria-hidden="true"><div class="patches-sf-head__main"><span class="patches-sf-head__glue">Operador</span><span class="patches-sf-head__field">Campo</span><span class="patches-sf-head__operator">Condição</span><span class="patches-sf-head__value">Valor</span></div></div>
+            {% endif %}
+            {% set group = '' %}
+            {% set field = row.field %}
+            {% if ' : ' in field %}{% set group = field|split(' : ')|first %}{% set field = field|slice(group|length + 3) %}{% endif %}
+            <div class="panel patches-sf-row{{ joined ? ' in-group patches-sf-join-up' : '' }}{{ next_joined ? ' patches-sf-join-down' : '' }}">
+                <div class="panel-body">
+                    <div class="patches-sf-main">
+                        <div class="patches-sf-glue{{ loop.first ? ' is-first' : '' }}"><input type="text" class="form-control" readonly tabindex="-1" value="{{ loop.first ? '' : ('mautic.core.'~row.glue)|trans }}"></div>
+                        <div class="patches-sf-field"><div class="input-group patches-field-group">{% if group != '' %}<span class="input-group-addon"><b>{{ group }}</b></span>{% endif %}<input type="text" class="form-control patches-field-input" readonly tabindex="-1" value="{{ field }}" title="{{ group != '' ? group~': ' : '' }}{{ field }}"></div></div>
+                        <div class="patches-sf-operator"><input type="text" class="form-control" readonly tabindex="-1" value="{{ row.operator }}"></div>
+                        <div class="patches-sf-value">
+                            {% if row.values|length > 0 %}
+                                <div class="patches-sf-valuecell form-control">{% for value in row.values %}<span class="label label-gray segment-filter-badge">{{ value }}</span>{% endfor %}</div>
+                            {% else %}
+                                <div class="patches-sf-valuecell"><input type="text" class="form-control" readonly tabindex="-1" value="{{ row.value }}" title="{{ row.value }}"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
     </div>
 {% else %}
     <p class="text-muted mb-0">{{ 'mautic.patches.segment.filters.none'|trans }}</p>
