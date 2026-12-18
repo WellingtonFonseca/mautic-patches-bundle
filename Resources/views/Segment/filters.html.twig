@@ -8,9 +8,9 @@
             {% if not joined %}
                 <div class="patches-sf-head" aria-hidden="true"><div class="patches-sf-head__main"><span class="patches-sf-head__glue">Operador</span><span class="patches-sf-head__field">Campo</span><span class="patches-sf-head__operator">Condição</span><span class="patches-sf-head__value">Valor</span></div></div>
             {% endif %}
-            {% set group = '' %}
+            {% set group = {'lead': 'Contato', 'company': 'Empresa'}[row.object] ?? '' %}
             {% set field = row.field %}
-            {% if ' : ' in field %}{% set group = field|split(' : ')|first %}{% set field = field|slice(group|length + 3) %}{% endif %}
+            {% if group == '' and ' : ' in field %}{% set group = field|split(' : ')|first %}{% set field = field|slice(group|length + 3) %}{% endif %}
             <div class="panel patches-sf-row{{ joined ? ' in-group patches-sf-join-up' : '' }}{{ next_joined ? ' patches-sf-join-down' : '' }}">
                 <div class="panel-body">
                     <div class="patches-sf-main">

@@ -176,7 +176,7 @@
 
     /** The header of the group on screen is shown fixed under the top bar; when the last filter of the group reaches it, it rides above that filter and leaves with it (it never covers it). */
     function stickyUpdate($) {
-        var $list = $('.patches-sf');
+        var $list = $('.patches-sf:not(.patches-sf-ro)');
         var $sticky = $('.patches-sf-sticky');
         if (!$list.length || !Form.active($) || !$('#filters').hasClass('active')) { $sticky.remove(); return; }
         var top = topOffset($);

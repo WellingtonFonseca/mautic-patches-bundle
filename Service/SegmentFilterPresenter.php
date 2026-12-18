@@ -49,7 +49,7 @@ class SegmentFilterPresenter
      * @param array<int, array<string, mixed>>                $filters
      * @param array<string, array<string, array<string, mixed>>> $choices
      *
-     * @return list<array{glue: string, field: string, operator: string, value: string, values: list<string>}>
+     * @return list<array{glue: string, object: string, field: string, operator: string, value: string, values: list<string>}>
      */
     public function present(array $filters, array $choices): array
     {
@@ -62,6 +62,7 @@ class SegmentFilterPresenter
 
             $rows[] = [
                 'glue'     => 'or' === ($filter['glue'] ?? 'and') ? 'or' : 'and',
+                'object'   => $object,
                 'field'    => (string) ($choice['label'] ?? $alias),
                 'operator' => $this->operatorLabel($operator, $choice['operators'] ?? []),
                 'value'    => in_array($operator, self::NO_VALUE, true) ? '' : $this->value($filter, $choice['properties']['list'] ?? []),
