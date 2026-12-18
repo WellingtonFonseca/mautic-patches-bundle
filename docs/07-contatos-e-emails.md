@@ -44,10 +44,12 @@ grupo: Uso
 - O menu de três pontos de cada contato ganha **Preferências**.
 - Abre o modal do Mautic: canais Email e SMS ligados ou desligados, frequência e canal preferido.
 - Canal desmarcado vira registro de Do Not Contact (motivo manual).
+- Os canais aparecem numa tabela (Alterar, Preferido, Ativo, Canais, Frequência), no mesmo tamanho do modal de detalhes do segmento.
 - Ao salvar, você continua na lista, na mesma página e com a mesma busca.
 - Salvar pela página do contato funciona como antes.
 - Só aparece para quem pode editar o contato.
 - A opção existe só na lista de contatos, não nas tabelas de segmento ou campanha.
+- No cabeçalho da lista, **Alterar Preferências** (em lote) usa a mesma tabela: só os canais com **Alterar** marcado são mudados; os demais ficam como estão. Em um contato só, Alterar vem marcado e travado.
 
 ## 38. Excluir em lote {#excluir-lote}
 

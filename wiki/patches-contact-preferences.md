@@ -13,8 +13,17 @@ The three-dots menu of each row of the contact list has "Preferências". It open
 }
 ```
 
+## Channels table and batch
+
+- Both preferences modals (one contact: form lead_contact_frequency_rules; list header batch: form contact_channels) get a table Alterar | Preferido | Ativo | Canais | Frequência. EventListener/ContactPreferencesTableSubscriber.php + Resources/js/contact-preferences-table.js MOVE core's inputs into the new cells (core keeps posting and its handlers keep working); only Alterar and the Preferido box are new. The old table is hidden, not removed.
+- Width = segment details modal (see ui-modal.md). Columns are fixed (Alterar 80, Preferido 100, Ativo 56, Canais 150); Frequência takes the rest and its row must not grow.
+- Alterar: one contact = disabled and checked; batch = starts unchecked, any change in the row checks it.
+- Batch: ContactChannelsBatchRouteSubscriber swaps the controller of core route mautic_channel_batch_contact_set for ContactChannelsBatchController (Service/ContactChannels/AlteredChannelsBatch.php). Core's batch writes EVERY channel (an unchecked one becomes Do Not Contact and loses its frequency); this one touches only channels with Alterar, and the preferred channel changes only when Preferido is on a channel with Alterar.
+- The header label (pt_BR) is "Alterar Preferências": override of mautic.lead.batch.channels in Resources/translation-overrides/pt_BR.
+
 ## Traps
 
+- Core slides #frequency_* open and closed (slideToggle sets inline height / overflow / opacity); the table CSS neutralises it with !important, so do not remove those declarations.
 - The modal answer with `closeModal` and WITHOUT `newContent` closes the modal and leaves the page as it is (Mautic.processModalContent). With `newContent` the page content is replaced. That is why the list's own JSON is used, not a bare close.
 - The form's action is fixed by core (no way to pass "come back to the list" in it), so the Referer is the only signal. It is the URL of the page that made the ajax call.
 - The option exists only on route mautic_contact_index. The contact tables of a segment or campaign (ContactsTableTrait) use other routes and get no button.

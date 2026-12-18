@@ -2,6 +2,10 @@
 
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-18
+- Modais de preferências do contato (um contato e o Alterar Preferências do cabeçalho da lista): agora mostram uma tabela de canais (Alterar, Preferido, Ativo, Canais, Frequência), com a mesma largura do modal de detalhes do segmento
+- Alterar Preferências em lote: só os canais marcados com Alterar são mudados; os outros ficam como estão
+
 ## 2026-12-17
 <!-- v0.34.0 -->
 - API de segmentos: criar segmento agora exige a permissão de criar, e editar exige editar os próprios ou editar os de outros (conforme quem criou o segmento). Sem a permissão, a API responde 403; em edição em lote, se um item não for permitido, nada é salvo
