@@ -43,7 +43,7 @@ class ContactPreferencesTableSubscriber implements EventSubscriberInterface
         $t = ':root .patches-prefs-panel';
 
         return $width
-            .':root form[name="lead_contact_frequency_rules"] #channels table.table:not([data-patches-prefs]),:root form[name="contact_channels"] table.table:not([data-patches-prefs]){visibility:hidden}'
+            .':root form[name="lead_contact_frequency_rules"] #channels table.table:not([data-patches-prefs]):not(.patches-prefs-table),:root form[name="contact_channels"] table.table:not([data-patches-prefs]):not(.patches-prefs-table){visibility:hidden}'
             .$t.'{margin-top:15px}'
             .$t.' .patches-prefs-table{width:100%;table-layout:fixed}'
             .$t.' .patches-prefs-table :is(th,td){vertical-align:middle;overflow-wrap:anywhere}'
