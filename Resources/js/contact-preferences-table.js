@@ -27,14 +27,14 @@
         var boxes = [].slice.call(old.querySelectorAll('tbody input[type=checkbox][name$="[subscribed_channels][]"]'));
         if (!boxes.length) { return; }
 
-        var all = old.querySelector('thead input[name=check_all]');
+        var all = old.querySelector('thead input[name=check_all]') || el('input');
+        all.type = 'checkbox'; all.removeAttribute('onclick'); all.removeAttribute('id'); all.className = 'patches-prefs-all';
         var panel = el('div', 'panel shd-none mb-0 patches-prefs-panel');
         var table = el('table', 'table table-hover mb-0 patches-prefs-table');
         var head = el('tr');
         ['alter', 'preferred', 'active', 'channels', 'frequency'].forEach(function (key) {
             var th = el('th', 'patches-prefs-' + key);
-            th.textContent = texts[key];
-            if (key === 'active' && all) { th.insertBefore(all, th.firstChild); all.style.marginRight = '6px'; }
+            if (key === 'active') { th.appendChild(all); } else { th.textContent = texts[key]; }
             head.appendChild(th);
         });
         var thead = el('thead'); thead.appendChild(head); table.appendChild(thead);
@@ -82,6 +82,16 @@
             body.appendChild(tr);
         });
 
+        // The box of the header turns every Ativo on or off (core's own handler only knows the list header form and would also hit Alterar / Preferido).
+        all.addEventListener('change', function () {
+            boxes.forEach(function (box) {
+                if (box.checked === all.checked) { return; }
+                box.checked = all.checked;
+                if (root.Mautic && root.Mautic.setPreferredChannel) { root.Mautic.setPreferredChannel(box.value); }
+                box.dispatchEvent(new root.Event('change', {bubbles: true}));
+                
+            });
+        });
         table.appendChild(body);
         panel.appendChild(table);
         old.setAttribute('data-patches-prefs', '1');
