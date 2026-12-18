@@ -43,7 +43,8 @@ class AlteredChannelsBatch
         }
 
         $subscribed = (array) ($params['subscribed_channels'] ?? []);
-        $preferred  = $params['preferred_channel'] ?? null;
+        // Core's form always posts a preferred channel (a select without placeholder): only trust it when the user touched Preferido.
+        $preferred  = !empty($params['preferred_touched']) ? ($params['preferred_channel'] ?? null) : null;
         $changed    = 0;
 
         foreach ($this->contactModel->getLeadsByIds($contactIds) as $contact) {

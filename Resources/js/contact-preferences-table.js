@@ -41,6 +41,8 @@
         var body = el('tbody');
         var proxies = [];
         var name = form.getAttribute('name');
+        var preferredTouched = el('input'); preferredTouched.type = 'hidden'; preferredTouched.name = name + '[preferred_touched]'; preferredTouched.value = '';
+        if (many) { panel.appendChild(preferredTouched); }
 
         boxes.forEach(function (active) {
             var ch = active.value, tr = el('tr', 'patches-prefs-row');
@@ -73,9 +75,13 @@
                 if (radio) { radio.checked = pref.checked; }
             });
             if (many) {
-                tr.addEventListener('change', function (e) { if (e.target !== alter) { alter.checked = true; mark(); } });
-                tr.addEventListener('input', function (e) { if (e.target !== alter) { alter.checked = true; mark(); } });
+                var touch = function (e) { if (e.target !== alter) { alter.checked = true; mark(); } };
+                tr.addEventListener('change', touch);
+                tr.addEventListener('input', touch);
+                // chosen / the date picker fire jQuery-only events that never reach addEventListener
+                if (root.jQuery) { root.jQuery(tr).on('change input dp.change', function (e) { if (e.target !== alter) { alter.checked = true; mark(); } }); }
                 alter.addEventListener('change', mark);
+                pref.addEventListener('change', function () { preferredTouched.value = '1'; });
             }
             function mark() { tr.classList.toggle('patches-prefs-off', !alter.checked); }
             if (many) { mark(); }
@@ -89,7 +95,8 @@
                 box.checked = all.checked;
                 if (root.Mautic && root.Mautic.setPreferredChannel) { root.Mautic.setPreferredChannel(box.value); }
                 box.dispatchEvent(new root.Event('change', {bubbles: true}));
-                
+                var rowEl = box.closest('tr.patches-prefs-row');
+                if (rowEl && root.jQuery) { root.jQuery(rowEl).trigger('change'); }
             });
         });
         table.appendChild(body);
