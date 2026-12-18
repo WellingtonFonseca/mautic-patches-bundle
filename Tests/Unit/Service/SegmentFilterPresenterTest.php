@@ -39,7 +39,7 @@ class SegmentFilterPresenterTest extends TestCase
             ['glue' => 'and', 'object' => 'lead', 'field' => 'email', 'operator' => '=', 'properties' => ['filter' => 'a@b.com']],
         ], self::CHOICES);
 
-        $this->assertSame([['glue' => 'and', 'field' => 'Email', 'operator' => 'é igual a', 'value' => 'a@b.com', 'values' => []]], $rows);
+        $this->assertSame([['glue' => 'and', 'object' => 'lead', 'field' => 'Email', 'operator' => 'é igual a', 'value' => 'a@b.com', 'values' => []]], $rows);
     }
 
     public function testNoValueForEmptyOperators(): void
@@ -90,7 +90,22 @@ class SegmentFilterPresenterTest extends TestCase
             ['object' => 'lead', 'field' => 'gone', 'operator' => 'zzz', 'filter' => 'x'],
         ], self::CHOICES);
 
-        $this->assertSame([['glue' => 'and', 'field' => 'gone', 'operator' => 'zzz', 'value' => 'x', 'values' => []]], $rows);
+        $this->assertSame([['glue' => 'and', 'object' => 'lead', 'field' => 'gone', 'operator' => 'zzz', 'value' => 'x', 'values' => []]], $rows);
+    }
+
+    public function testRowKeepsTheObjectOwnerOfTheField(): void
+    {
+        // Arrange
+        $filters = [
+            ['glue' => 'and', 'object' => 'lead', 'field' => 'email', 'operator' => '=', 'properties' => ['filter' => 'a@b.com']],
+            ['glue' => 'and', 'object' => 'custom_object', 'field' => 'cmf_13', 'operator' => 'lt', 'properties' => ['filter' => 'today']],
+        ];
+
+        // Act
+        $rows = $this->presenter()->present($filters, self::CHOICES);
+
+        // Assert
+        $this->assertSame(['lead', 'custom_object'], array_column($rows, 'object'));
     }
 
     public function testNoFiltersNoRows(): void
