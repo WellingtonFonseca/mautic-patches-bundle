@@ -3,6 +3,7 @@
 Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
 ## 2026-12-18
+<!-- v0.34.1 -->
 - Modais de preferências do contato (um contato e o Alterar Preferências do cabeçalho da lista): agora mostram uma tabela de canais (Alterar, Preferido, Ativo, Canais, Frequência), com a mesma largura do modal de detalhes do segmento
 - Alterar Preferências em lote: só os canais marcados com Alterar são mudados; os outros ficam como estão
 
